@@ -2,7 +2,6 @@ package com.github.knokko.bitser.kwik;
 
 import com.github.knokko.bitser.connection.BitServerContext;
 import tech.kwik.core.QuicConnection;
-import tech.kwik.core.QuicStream;
 import tech.kwik.core.server.ApplicationProtocolConnection;
 
 import java.io.*;
@@ -41,14 +40,11 @@ class BikServerConnection implements ApplicationProtocolConnection {
 				return;
 			}
 
-			var keepAliveThread = new Thread(() -> this.runKeepAlive(mainStream));
-			keepAliveThread.setName("BikServerConnection.keepAlive");
-			keepAliveThread.setDaemon(true);
-			keepAliveThread.start();
-
 			var dataInput = new DataInputStream(mainStream.getInputStream());
 			while (true) {
 				int requestedStreamID = dataInput.readInt();
+				if (requestedStreamID == -1) continue; // -1 indicates a keep-alive signal
+
 				long controllerID = dataInput.readLong();
 				int viewID = dataInput.readInt();
 				var controller = context.controllerMapping().getControllerById(controllerID);
@@ -71,23 +67,6 @@ class BikServerConnection implements ApplicationProtocolConnection {
 			}
 		} catch (IOException disconnected) {
 			System.out.println("BikServerConnection disconnected: " + disconnected.getMessage());
-		} finally {
-			clientConnection.close();
-		}
-	}
-
-	private void runKeepAlive(QuicStream mainStream) {
-		try {
-			while (true) {
-				mainStream.getOutputStream().write(123);
-				mainStream.getOutputStream().flush();
-				//noinspection BusyWait
-				Thread.sleep(10_000L);
-			}
-		} catch (Throwable died) {
-			if (!(died instanceof IOException)) {
-				System.err.println("BikServerConnection keep-alive died unexpectedly: " + died.getMessage());
-			}
 		} finally {
 			clientConnection.close();
 		}

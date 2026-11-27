@@ -4,7 +4,6 @@ import com.github.knokko.bitser.connection.BitClientStruct;
 import com.github.knokko.bitser.connection.BitStructConnectionView;
 import tech.kwik.core.QuicClientConnection;
 import tech.kwik.core.QuicConnection;
-import tech.kwik.core.QuicStream;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -41,7 +40,8 @@ public class BikClient {
 
 					bikProtocol.runHandshake(stream);
 
-					streamFactory[0] = new BikClientStreamFactory(new DataOutputStream(stream.getOutputStream()));
+					var mainStreamOutput = new DataOutputStream(stream.getOutputStream());
+					streamFactory[0] = new BikClientStreamFactory(mainStreamOutput);
 
 					var rootConnection = new BitClientStruct(
 							rootView,
@@ -50,11 +50,11 @@ public class BikClient {
 							0
 					);
 					rootStructFuture.complete(rootConnection);
+					runKeepAliveThread(connection, mainStreamOutput);
 				} catch (Throwable failed) {
 					rootStructFuture.completeExceptionally(failed);
 				}
 
-				runKeepAliveThread(connection, stream);
 			} else {
 				streamFactory[0].addStream(stream);
 			}
@@ -68,18 +68,23 @@ public class BikClient {
 		}
 	}
 
-	private static void runKeepAliveThread(QuicConnection connection, QuicStream stream) {
+	private static void runKeepAliveThread(QuicConnection connection, DataOutputStream mainStreamOutput) {
 		var keepAliveThread = new Thread(() -> {
 			try {
 				while (true) {
-					if (stream.getInputStream().read() != 123) { // TODO BITSER Make it client-to-server instead?
-						System.err.println("Keep-alive stream sent unexpected byte");
-						return;
+					synchronized (mainStreamOutput) {
+						mainStreamOutput.writeInt(-1);
+						mainStreamOutput.flush();
 					}
+					//noinspection BusyWait
+					Thread.sleep(10_000L);
 				}
 			} catch (IOException lostConnection) {
 				System.err.println("Keep-alive thread lost connection: " + lostConnection.getMessage());
-			} finally {
+			} catch (InterruptedException interrupted) {
+				System.err.println("Keep-alive thread was interrupted");
+			}
+			finally {
 				connection.close();
 			}
 		});
