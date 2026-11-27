@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructList
-import mardek.editor.EditorView
 import mardek.editor.client.component.info.BitserInt
 import mardek.editor.client.component.info.BitserText
 import mardek.editor.client.component.tracking.StructReference
 import mardek.editor.client.component.tracking.TrackStruct
 import mardek.editor.client.template.StructListOverview
+import mardek.editor.view.ItemView
 import mardek.editor_client.shared.generated.resources.Res
 import mardek.editor_client.shared.generated.resources.edit_24px
 import org.jetbrains.compose.resources.painterResource
@@ -73,7 +73,7 @@ class ItemOverview(
 		})
 
 		bottomButtons.add {
-			Button(onClick = { list.executeOperation(EditorView.operationAddWeapon) {} }) {
+			Button(onClick = { list.executeOperation(ItemView.operationAddWeapon) {} }) {
 				Text("Add weapon")
 			}
 		}

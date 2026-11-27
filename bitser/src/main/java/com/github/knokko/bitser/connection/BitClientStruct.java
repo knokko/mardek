@@ -67,6 +67,11 @@ public class BitClientStruct {
 	}
 
 	private void processInput(BitInputStream fromServer) throws Throwable {
+		if (!view.hasAtLeastOneInitiallyDownloadableField()) {
+			fromServer.close();
+			return;
+		}
+
 		for (var field : fields) {
 			if (field != null) field.readFromServerInitial(fromServer);
 		}
@@ -76,7 +81,10 @@ public class BitClientStruct {
 			if (field != null) field.postReadFromServerInitial();
 		}
 
-		if (!view.hasAtLeastOneDownloadableField()) return;
+		if (!view.hasAtLeastOneLateDownloadableField()) {
+			fromServer.close();
+			return;
+		}
 
 		//noinspection InfiniteLoopStatement
 		while (true) {

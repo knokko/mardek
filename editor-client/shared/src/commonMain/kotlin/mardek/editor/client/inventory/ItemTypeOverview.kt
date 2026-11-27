@@ -7,10 +7,10 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStructList
-import mardek.editor.EditorView
 import mardek.editor.client.component.input.BitserTextField
 import mardek.editor.client.component.tracking.InlineStructsSaveButton
 import mardek.editor.client.template.StructListOverview
+import mardek.editor.view.ItemTypeView
 
 class ItemTypeOverview(list: BitClientStructList) : StructListOverview(list) {
 
@@ -33,7 +33,7 @@ class ItemTypeOverview(list: BitClientStructList) : StructListOverview(list) {
 		})
 
 		bottomButtons.add {
-			Button(onClick = { list.executeOperation(EditorView.operationAddItemType) {} }) {
+			Button(onClick = { list.executeOperation(ItemTypeView.operationAdd) {} }) {
 				Text("Add new")
 			}
 		}

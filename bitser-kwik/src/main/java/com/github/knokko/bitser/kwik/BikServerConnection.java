@@ -5,9 +5,7 @@ import tech.kwik.core.QuicConnection;
 import tech.kwik.core.QuicStream;
 import tech.kwik.core.server.ApplicationProtocolConnection;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
+import java.io.*;
 
 class BikServerConnection implements ApplicationProtocolConnection {
 
@@ -53,15 +51,19 @@ class BikServerConnection implements ApplicationProtocolConnection {
 				int requestedStreamID = dataInput.readInt();
 				long controllerID = dataInput.readLong();
 				int viewID = dataInput.readInt();
-				var nextStream = clientConnection.createStream(true);
-				var dataOutput = new DataOutputStream(nextStream.getOutputStream());
+				var controller = context.controllerMapping().getControllerById(controllerID);
+
+				var nextStream = clientConnection.createStream(controller.shouldBeBidirectional(viewID));
+				OutputStream toClient = nextStream.getOutputStream();
+				var dataOutput = new DataOutputStream(toClient);
 				dataOutput.writeInt(requestedStreamID);
 				dataOutput.flush();
 
-				var controller = context.controllerMapping().getControllerById(controllerID);
+				InputStream fromClient = null;
+				if (nextStream.isBidirectional()) fromClient = nextStream.getInputStream();
 				controller.addClient(
-						nextStream.getOutputStream(),
-						nextStream.getInputStream(),
+						toClient,
+						fromClient,
 						() -> nextStream.resetStream(0L),
 						clientConnection,
 						viewID

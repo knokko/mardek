@@ -4,6 +4,7 @@ import com.github.knokko.bitser.RecursionNode;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.Objects;
 
 /**
  * <p>
@@ -27,7 +28,7 @@ public class BitOutputStream {
 	 * Constructs a new {@link BitOutputStream} that writes to {@code byteStream}
 	 */
 	public BitOutputStream(OutputStream byteStream) {
-		this.byteStream = byteStream;
+		this.byteStream = Objects.requireNonNull(byteStream);
 	}
 
 	private void maybeFlushBuffer() throws IOException {

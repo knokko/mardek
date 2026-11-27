@@ -73,11 +73,12 @@ public class BitServerStructListController<T> extends BitServerController {
 			OutputStream toClient, InputStream fromClient, Runnable closeStream,
 			Object connectionHandle, int viewID
 	) {
+		BitInputStream fromClientBits = null;
+		if (fromClient != null) fromClientBits = new BitInputStream(fromClient);
 		var nestedView = nestedViews.stream().filter(view -> view.localId == viewID).findAny();
 		if (nestedView.isPresent()) {
 			var connection = new NestedConnection(
-					new BitOutputStream(toClient), new BitInputStream(fromClient), closeStream,
-					nestedView.get()
+					new BitOutputStream(toClient), fromClientBits, closeStream, nestedView.get()
 			);
 
 			context.globalLock().readLock().lock();
@@ -101,7 +102,7 @@ public class BitServerStructListController<T> extends BitServerController {
 			var flatView = flatViews.stream().filter(view -> view.localId == viewID).findAny();
 			if (flatView.isEmpty()) throw new UnsupportedOperationException("No view has local ID " + viewID);
 			var connection = new FlatConnection(
-					new BitOutputStream(toClient), new BitInputStream(fromClient), closeStream,
+					new BitOutputStream(toClient), fromClientBits, closeStream,
 					flatView.get()
 			);
 
@@ -109,20 +110,18 @@ public class BitServerStructListController<T> extends BitServerController {
 			try {
 				synchronized (this) {
 					flatConnections.add(connection);
-
-					if (true) { // TODO BITSER Find a way to not need this
-						var fromClientThread = new Thread(connection::readFromClient);
-						fromClientThread.setName("BitServerStructListController.fromFlatClient");
-						fromClientThread.setDaemon(true);
-						fromClientThread.start();
-					}
-
 					connection.writeToClient();
 				}
 			} finally {
 				context.globalLock().readLock().unlock();
 			}
 		}
+	}
+
+	@Override
+	public boolean shouldBeBidirectional(int viewID) {
+		var nestedView = nestedViews.stream().filter(view -> view.localId == viewID).findAny();
+		return nestedView.isPresent() && nestedView.get().getNumOperations() > 0;
 	}
 
 	private void checkNoDuplicateLocalIDs(int newViewID) {
@@ -182,6 +181,12 @@ public class BitServerStructListController<T> extends BitServerController {
 			}
 			destinationSemaphores.add(new BitServerControllerMapping.SemaphorePair(element, hasFlatUpdatesSemaphore));
 		}
+	}
+
+	@Override
+	void close() {
+		for (var connection : nestedConnections) connection.close();
+		for (var connection : flatConnections) connection.close();
 	}
 
 	private byte[] generatePacketForNestedClients() throws Throwable {
@@ -250,6 +255,7 @@ public class BitServerStructListController<T> extends BitServerController {
 						toClient.flush();
 					}
 				} catch (Throwable failed) {
+					close();
 					throw new RuntimeException(failed);
 				}
 			});
@@ -291,7 +297,7 @@ public class BitServerStructListController<T> extends BitServerController {
 			try {
 				toClientQueue.add(CANCEL_TOKEN);
 				closeStream.run();
-				fromClient.close();
+				if (fromClient != null) fromClient.close();
 				toClient.finish();
 			} catch (IOException alreadyClosed) {
 				// Do nothing when the connections were already dead/closed
@@ -368,6 +374,7 @@ public class BitServerStructListController<T> extends BitServerController {
 						toClient.flush();
 					}
 				} catch (Throwable failed) {
+					close();
 					throw new RuntimeException(failed);
 				}
 			});
@@ -376,23 +383,11 @@ public class BitServerStructListController<T> extends BitServerController {
 			toClientThread.start();
 		}
 
-		void readFromClient() {
-			try {
-				fromClient.read();
-			} catch (Throwable failed) {
-				if (!(failed instanceof IOException)) {
-					System.err.println("StructListController.FlatConnection.readFromClient thread died: " + failed.getMessage());
-				}
-			} finally {
-				close();
-			}
-		}
-
 		void close() {
 			try {
 				toClientQueue.add(CANCEL_TOKEN);
 				closeStream.run();
-				fromClient.close();
+				if (fromClient != null) fromClient.close();
 				toClient.finish();
 			} catch (IOException alreadyClosed) {
 				// Do nothing when the connections were already dead/closed

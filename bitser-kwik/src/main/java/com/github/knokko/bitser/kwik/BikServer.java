@@ -62,8 +62,8 @@ public class BikServer {
 		var globalLock = new ReentrantReadWriteLock();
 		var globalQueue = createGlobalQueueWithDrainingThread(globalLock);
 
+		var controllerMapping = new BitServerControllerMapping();
 		try (var connector = connectorBuilder.build()) {
-			var controllerMapping = new BitServerControllerMapping();
 			var serverContext = new BitServerContext(
 					rootStruct, controllerMapping, operationRegistry,
 					globalLock, globalQueue, BikServer::respondToClient
@@ -82,6 +82,8 @@ public class BikServer {
 				System.err.println("Interrupted during SERVER_STOPPED insertion");
 			}
 		}
+
+		controllerMapping.close();
 	}
 
 	private static BlockingQueue<BitServerContext.GlobalRunnable> createGlobalQueueWithDrainingThread(ReadWriteLock lock) {

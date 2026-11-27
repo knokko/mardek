@@ -18,7 +18,8 @@ public class BitStructConnectionView extends BitConnectionView {
 	private int numOperations;
 
 	private boolean finishedRegistration;
-	private boolean hasDownloadableFields;
+	private boolean hasInitialDownloadableFields;
+	private boolean hasLateDownloadableFields;
 	private boolean hasUploadableFields;
 
 	public BitStructConnectionView(int viewID, BitStructProtocol protocol) {
@@ -187,7 +188,10 @@ public class BitStructConnectionView extends BitConnectionView {
 		finishedRegistration = true;
 
 		for (int fieldID = 0; fieldID < protocol.getNumFields(); fieldID++) {
-			if (canDownloadFlat[fieldID] && !isConstant[fieldID]) hasDownloadableFields = true;
+			if (canDownloadFlat[fieldID]) {
+				hasInitialDownloadableFields = true;
+				if (!isConstant[fieldID]) hasLateDownloadableFields = true;
+			}
 			if (canUploadFlat[fieldID]) {
 				if (isConstant[fieldID]) throw new IllegalStateException("Writable fields must NOT be constant");
 				hasUploadableFields = true;
@@ -254,8 +258,12 @@ public class BitStructConnectionView extends BitConnectionView {
 		return List.of(referenceStructs[fieldID]);
 	}
 
-	boolean hasAtLeastOneDownloadableField() {
-		return hasDownloadableFields;
+	boolean hasAtLeastOneInitiallyDownloadableField() {
+		return hasInitialDownloadableFields;
+	}
+
+	boolean hasAtLeastOneLateDownloadableField() {
+		return hasLateDownloadableFields;
 	}
 
 	boolean hasAtLeastOneUploadableField() {

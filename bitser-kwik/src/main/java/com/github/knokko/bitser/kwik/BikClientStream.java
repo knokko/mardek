@@ -37,11 +37,10 @@ class BikClientStream implements BitClientStream {
 			var readThread = new Thread(() -> {
 				try {
 					processInput.read(new BitInputStream(quicStream.getInputStream()));
-				} catch(Throwable closed) {
+				} catch (Throwable closed) {
 					if (!(closed instanceof IOException)) {
 						System.err.println("BikClientStream.start: read thread died: " + closed.getMessage());
 					}
-				} finally {
 					quicStream.resetStream(0L);
 				}
 			});

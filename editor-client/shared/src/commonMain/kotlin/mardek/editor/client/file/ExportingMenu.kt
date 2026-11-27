@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import mardek.content.BITSER
 import mardek.content.ContentWrapper
-import mardek.editor.EditorView
+import mardek.editor.view.EditorView
 import mardek.editor.client.TestRunState
 import java.nio.file.Files
 import kotlin.time.Instant

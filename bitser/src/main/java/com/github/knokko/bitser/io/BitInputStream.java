@@ -5,6 +5,7 @@ import com.github.knokko.bitser.exceptions.UnexpectedBitserException;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 import static java.lang.Math.min;
 
@@ -32,7 +33,7 @@ public class BitInputStream {
 	 * Constructs a new {@link BitInputStream} that reads bits from {@code byteStream}
 	 */
 	public BitInputStream(InputStream byteStream) {
-		this.byteStream = byteStream;
+		this.byteStream = Objects.requireNonNull(byteStream);
 	}
 
 	private void readNextByte() throws IOException {

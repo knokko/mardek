@@ -91,4 +91,13 @@ public class BitServerControllerMapping {
 		//noinspection unchecked
 		return (BitServerStructListController<T>) getControllerByTarget(target);
 	}
+
+	public void close() {
+		lock.writeLock().lock();
+		idToController.values().forEach(BitServerController::close);
+		idToController.clear();
+		targetToController.clear();
+		controllerToID.clear();
+		lock.writeLock().unlock();
+	}
 }

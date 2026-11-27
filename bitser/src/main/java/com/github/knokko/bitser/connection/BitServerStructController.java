@@ -35,28 +35,47 @@ public class BitServerStructController<T> extends BitServerController {
 	}
 
 	@Override
+	public boolean shouldBeBidirectional(int viewID) {
+		var view = views.stream().filter(candidate -> candidate.localId == viewID).findAny();
+		if (view.isEmpty()) throw new IllegalArgumentException("No view has local ID " + viewID);
+		return view.get().hasAtLeastOneUploadableField() || view.get().getNumOperations() > 0;
+	}
+
+	@Override
 	public void addClient(
 			OutputStream toClient, InputStream fromClient, Runnable closeStream,
 			Object connectionHandle, int viewID
 	) {
 		var view = views.stream().filter(candidate -> candidate.localId == viewID).findAny();
 		if (view.isEmpty()) throw new IllegalArgumentException("No view has local ID " + viewID);
-		var connection = new Connection(view.get(), toClient, new BitInputStream(fromClient), closeStream, connectionHandle);
+
+		BitInputStream fromClientBits = null;
+		if (fromClient != null) fromClientBits = new BitInputStream(fromClient);
+		var connection = new Connection(view.get(), toClient, fromClientBits, closeStream, connectionHandle);
+
+		boolean shouldReadFromClient = shouldBeBidirectional(viewID);
+		if (shouldReadFromClient && fromClient == null) {
+			throw new NullPointerException("fromClient is required for " + view);
+		}
+		if (!shouldReadFromClient && fromClient != null) {
+			throw new IllegalArgumentException("fromClient should be null for " + view);
+		}
 
 		context.globalLock().readLock().lock();
 		try {
 			lock.writeLock().lock();
 			try {
 				connections.add(connection);
+				if (connection.view.hasAtLeastOneInitiallyDownloadableField()) {
+					connection.writeToClient();
+				}
 
-				if (connection.view.hasAtLeastOneUploadableField() || connection.view.getNumOperations() > 0) {
+				if (shouldReadFromClient) {
 					var fromClientThread = new Thread(connection::readFromClient);
 					fromClientThread.setName("BitServerStructController.fromClient");
 					fromClientThread.setDaemon(true);
 					fromClientThread.start();
 				}
-
-				connection.writeToClient();
 			} finally {
 				lock.writeLock().unlock();
 			}
@@ -139,6 +158,12 @@ public class BitServerStructController<T> extends BitServerController {
 		for (var semaphore : onChangeSemaphores) semaphore.release();
 	}
 
+	@Override
+	public void close() {
+		for (var connection : connections) connection.close();
+		connections.clear();
+	}
+
 	private class Connection {
 
 		private static final byte[] CANCEL_TOKEN = new byte[0];
@@ -192,24 +217,31 @@ public class BitServerStructController<T> extends BitServerController {
 				throw new RuntimeException(failed);
 			}
 
-			var toClientThread = new Thread(() -> {
-				try {
-					toClient.write(initialBytes);
-					toClient.flush();
-
-					while (true) {
-						var nextPacket = toClientQueue.take();
-						if (nextPacket == CANCEL_TOKEN) return;
-						toClient.write(nextPacket);
-						toClient.flush();
-					}
-				} catch (Throwable failed) {
-					throw new RuntimeException(failed);
-				}
-			});
+			var toClientThread = new Thread(() -> runToClientThread(initialBytes));
 			toClientThread.setName("BitServerStructController.writeToClient");
 			toClientThread.setDaemon(true);
 			toClientThread.start();
+		}
+
+		private void runToClientThread(byte[] initialBytes) {
+			try {
+				toClient.write(initialBytes);
+				toClient.flush();
+
+				if (!view.hasAtLeastOneLateDownloadableField()) {
+					toClient.close();
+					return;
+				}
+
+				while (true) {
+					var nextPacket = toClientQueue.take();
+					if (nextPacket == CANCEL_TOKEN) return;
+					toClient.write(nextPacket);
+					toClient.flush();
+				}
+			} catch (Throwable failed) {
+				throw new RuntimeException(failed);
+			}
 		}
 
 		private void refreshClient(boolean[] hasChanges) {
@@ -340,7 +372,7 @@ public class BitServerStructController<T> extends BitServerController {
 			try {
 				toClientQueue.add(CANCEL_TOKEN);
 				closeStream.run();
-				fromClient.close();
+				if (fromClient != null) fromClient.close();
 				toClient.close();
 			} catch (IOException alreadyClosed) {
 				// Do nothing when the connections were already dead/closed

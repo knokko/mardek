@@ -11,7 +11,7 @@ public class BitCountStream extends BitOutputStream {
 	private int counter;
 
 	public BitCountStream() {
-		super(new ByteArrayOutputStream());
+		super(new ByteArrayOutputStream(0));
 	}
 
 	@Override

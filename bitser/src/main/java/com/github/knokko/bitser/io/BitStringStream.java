@@ -1,5 +1,7 @@
 package com.github.knokko.bitser.io;
 
+import java.io.ByteArrayOutputStream;
+
 /**
  * An implementation of {@link BitOutputStream} that writes all bits to a string containing only the characters '0' and
  * '1'. Note that this is a massive waste of memory/space (1 byte per bit), but it is convenient for unit tests, as well
@@ -13,7 +15,7 @@ public class BitStringStream extends BitOutputStream {
 	 * Constructs a new (initially empty) {@link BitStringStream}
 	 */
 	public BitStringStream() {
-		super(null);
+		super(new ByteArrayOutputStream(0));
 	}
 
 	@Override

@@ -21,6 +21,8 @@ public abstract class BitServerController {
 			Object connectionHandle, int viewID
 	);
 
+	public abstract boolean shouldBeBidirectional(int viewID);
+
 	abstract boolean addViewIfNotPresent(BitConnectionView view);
 
 	abstract void addOnChangeSemaphoreIfNotPresent(Semaphore semaphore);
@@ -29,4 +31,6 @@ public abstract class BitServerController {
 			Deque<BitServerControllerMapping.ViewPair> destination,
 			Collection<BitServerControllerMapping.SemaphorePair> destinationSemaphores
 	);
+
+	abstract void close();
 }
