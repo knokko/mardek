@@ -28,6 +28,8 @@ public class BitServerStructListController<T> extends BitServerController {
 	final List<FlatConnection> flatConnections = new ArrayList<>();
 	private final Semaphore hasFlatUpdatesSemaphore = new Semaphore(0);
 
+	private volatile boolean isClosed;
+
 	public BitServerStructListController(
 			BitServerContext context, List<T> structList, BitStructProtocol elementsProtocol
 	) {
@@ -38,7 +40,7 @@ public class BitServerStructListController<T> extends BitServerController {
 		var flatUpdateThread = new Thread(this::runFlatUpdateThread);
 		flatUpdateThread.setName("BitServerStructListController.runFlatUpdateThread");
 		flatUpdateThread.setDaemon(true);
-		flatUpdateThread.start(); // TODO BITSER Stop the thread after this controller is closed
+		flatUpdateThread.start();
 	}
 
 	@Override
@@ -50,6 +52,8 @@ public class BitServerStructListController<T> extends BitServerController {
 		while (true) {
 			hasFlatUpdatesSemaphore.acquireUninterruptibly();
 			hasFlatUpdatesSemaphore.drainPermits();
+
+			if (isClosed) break;
 
 			context.globalLock().readLock().lock();
 			try {
@@ -187,6 +191,8 @@ public class BitServerStructListController<T> extends BitServerController {
 	void close() {
 		for (var connection : nestedConnections) connection.close();
 		for (var connection : flatConnections) connection.close();
+		isClosed = true;
+		hasFlatUpdatesSemaphore.release();
 	}
 
 	private byte[] generatePacketForNestedClients() throws Throwable {
