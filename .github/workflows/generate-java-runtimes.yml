@@ -1,4 +1,4 @@
-name: Generate Java runtimes for Windows x64 and Linux x64
+name: Generate Java runtimes for Windows and Linux x64 and ARM64
 
 on: push
 
