@@ -10,7 +10,8 @@ import mardek.content.inventory.WeaponProperties
 
 object ItemView {
 
-	val item = BitStructConnectionView(1, BITSER.getProtocol(Item::class.java))
+	val fullItem = BitStructConnectionView(1, BITSER.getProtocol(Item::class.java))
+	val itemInfo = BitStructConnectionView(2, fullItem.protocol)
 	val weapon = BitStructConnectionView(
 		1, BITSER.getProtocol(WeaponProperties::class.java)
 	)
@@ -22,16 +23,6 @@ object ItemView {
 	val operationAddWeapon: BitStructListOperation<Item>
 
 	init {
-		item.markAllSimpleFields(true, true)
-		item.markStructReferenceField(
-			null, "type",
-			listOf(ItemTypeView.nameOnlyReference), true, true
-		)
-		item.markChildStructField(
-			null, "equipment", listOf(equipment), true
-		)
-		item.finishRegistration()
-
 		weapon.markAllSimpleFields(true, true)
 		weapon.finishRegistration()
 
@@ -41,8 +32,27 @@ object ItemView {
 		)
 		equipment.finishRegistration()
 
-		list = BitStructListConnectionView<Item>(1, item.protocol)
-		list.addElementsView(item)
+		fullItem.markAllSimpleFields(true, true)
+		fullItem.markStructReferenceField(
+			null, "type",
+			listOf(ItemTypeView.nameOnlyReference), true, true
+		)
+		fullItem.markChildStructField(
+			null, "equipment", listOf(equipment), true
+		)
+		fullItem.finishRegistration()
+
+		itemInfo.markSimpleField(null, "displayName", true, false)
+		itemInfo.markStructReferenceField(
+			null, "type",
+			listOf(ItemTypeView.nameOnlyReference), true, false,
+		)
+		itemInfo.markSimpleField(null, "cost", true, false)
+		itemInfo.finishRegistration()
+
+		list = BitStructListConnectionView<Item>(1, fullItem.protocol)
+		list.addElementsView(fullItem)
+		list.addElementsView(itemInfo)
 		operationAddWeapon = list.addOperation()
 		list.finishRegistration()
 	}

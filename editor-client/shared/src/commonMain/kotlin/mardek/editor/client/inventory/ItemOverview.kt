@@ -85,7 +85,7 @@ class ItemOverview(
 		itemControllerToEdit = remember { mutableStateOf(null) }
 	}
 
-	override fun getViewId() = 1
+	override fun getViewId() = 2
 
 	@Composable
 	override fun RenderListOrChildScreen(controllerIDs: List<Long>) {
