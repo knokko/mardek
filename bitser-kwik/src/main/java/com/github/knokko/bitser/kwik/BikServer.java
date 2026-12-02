@@ -9,16 +9,9 @@ import tech.kwik.core.server.ServerConnector;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.security.cert.CertificateException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class BikServer {
-
-	private static final BitServerContext.GlobalRunnable SERVER_STOPPED = () -> {};
 
 	private static void respondToClient(
 			Object connectionHandle, int responseID, ConnectionHelper.BitWriter writeResponse
@@ -59,63 +52,17 @@ public class BikServer {
 
 		bikProtocol.configureConnector(connectorBuilder);
 
-		var globalLock = new ReentrantReadWriteLock();
-		var globalQueue = createGlobalQueueWithDrainingThread(globalLock);
+		var bitServer = new BitServer<>(rootStruct, rootViews, operationRegistry, BikServer::respondToClient);
 
-		var controllerMapping = new BitServerControllerMapping();
 		try (var connector = connectorBuilder.build()) {
-			var serverContext = new BitServerContext(
-					rootStruct, controllerMapping, operationRegistry,
-					globalLock, globalQueue, BikServer::respondToClient
-			);
-			controllerMapping.addIfNotPresent(serverContext, List.of(rootStruct), rootViews, new ArrayList<>());
-
 			connector.registerApplicationProtocol(
-					protocolName, new BikServerConnectionFactory(bikProtocol, serverContext)
+					protocolName, new BikServerConnectionFactory(bikProtocol, bitServer.context)
 			);
+			bitServer.start();
 			connector.start();
-			bikProtocol.waitUntilServerShouldStop(serverContext);
+			bikProtocol.waitUntilServerShouldStop(bitServer.context);
 		} finally {
-			try {
-				globalQueue.put(SERVER_STOPPED);
-			} catch (InterruptedException e) {
-				System.err.println("Interrupted during SERVER_STOPPED insertion");
-			}
+			bitServer.stop();
 		}
-
-		controllerMapping.close();
-	}
-
-	private static BlockingQueue<BitServerContext.GlobalRunnable> createGlobalQueueWithDrainingThread(ReadWriteLock lock) {
-		// TODO BITSER Move this logic to BitServer?
-		var queue = new ArrayBlockingQueue<BitServerContext.GlobalRunnable>(100);
-
-		var thread = new Thread(() -> {
-			while (true) {
-				BitServerContext.GlobalRunnable nextTask;
-				try {
-					nextTask = queue.take();
-				} catch (InterruptedException e) {
-					throw new RuntimeException(e);
-				}
-				if (nextTask == SERVER_STOPPED) return;
-
-				lock.writeLock().lock();
-				try {
-					nextTask.run();
-				} catch (Throwable taskFailed) {
-					System.err.println("Global task failed:");
-					//noinspection CallToPrintStackTrace
-					taskFailed.printStackTrace();
-				} finally {
-					lock.writeLock().unlock();
-				}
-			}
-		});
-		thread.setName("BikServer.globalQueue");
-		thread.setDaemon(true);
-		thread.start();
-
-		return queue;
 	}
 }
