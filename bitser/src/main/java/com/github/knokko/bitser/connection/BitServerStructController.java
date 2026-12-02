@@ -10,6 +10,7 @@ import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import static java.lang.Math.toIntExact;
@@ -65,6 +66,7 @@ public class BitServerStructController<T> extends BitServerController {
 		try {
 			lock.writeLock().lock();
 			try {
+				connections.removeIf(oldConnection -> oldConnection.wasClosed);
 				connections.add(connection);
 				if (connection.view.hasAtLeastOneInitiallyDownloadableField()) {
 					connection.writeToClient();
@@ -175,6 +177,8 @@ public class BitServerStructController<T> extends BitServerController {
 		final Object connectionHandle;
 		final BlockingQueue<byte[]> toClientQueue = new LinkedBlockingQueue<>();
 
+		volatile boolean wasClosed;
+
 		Connection(
 				BitStructConnectionView view, OutputStream toClient, BitInputStream fromClient,
 				Runnable closeStream, Object connectionHandle
@@ -233,14 +237,22 @@ public class BitServerStructController<T> extends BitServerController {
 					return;
 				}
 
+				boolean[] noChanges = new boolean[view.protocol.getNumFields()];
 				while (true) {
-					var nextPacket = toClientQueue.take();
+					var nextPacket = toClientQueue.poll(WRITE_KEEP_ALIVE_TEST_PERIOD, TimeUnit.SECONDS);
+					if (nextPacket == null) {
+						refreshClient(noChanges);
+						continue;
+					}
 					if (nextPacket == CANCEL_TOKEN) return;
 					toClient.write(nextPacket);
 					toClient.flush();
 				}
 			} catch (Throwable failed) {
-				throw new RuntimeException(failed);
+				close();
+				if (!(failed instanceof IOException)) {
+					throw new RuntimeException(failed);
+				}
 			}
 		}
 
@@ -360,17 +372,17 @@ public class BitServerStructController<T> extends BitServerController {
 					}
 				}
 			} catch (Throwable failed) {
-				if (!(failed instanceof IOException)) {
-					System.err.println("StructController.readFromClient thread died: " + failed.getMessage());
-				}
-			} finally {
 				close();
+				if (!(failed instanceof IOException)) {
+					System.err.println("StructController.readFromClient thread died for " + getTargetObject() + ": " + failed.getMessage());
+				}
 			}
 		}
 
 		void close() {
+			wasClosed = true;
+			toClientQueue.add(CANCEL_TOKEN);
 			try {
-				toClientQueue.add(CANCEL_TOKEN);
 				closeStream.run();
 				if (fromClient != null) fromClient.close();
 				toClient.close();

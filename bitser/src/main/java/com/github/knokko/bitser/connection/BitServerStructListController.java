@@ -14,10 +14,14 @@ import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 
 public class BitServerStructListController<T> extends BitServerController {
 
 	private static final byte[] CANCEL_TOKEN = new byte[0];
+	private static final byte[] KEEP_ALIVE_DUMMY_PACKET = ConnectionHelper.captureUnchecked(
+			dummy -> dummy.write(false)
+	);
 
 	public final List<T> structList;
 	final BitStructProtocol elementsProtocol;
@@ -58,6 +62,7 @@ public class BitServerStructListController<T> extends BitServerController {
 			context.globalLock().readLock().lock();
 			try {
 				synchronized (this) {
+					flatConnections.removeIf(oldConnection -> oldConnection.wasClosed);
 					for (var connection : flatConnections) {
 						try {
 							connection.toClientQueue.add(connection.generatePacketForClient());
@@ -88,6 +93,7 @@ public class BitServerStructListController<T> extends BitServerController {
 			context.globalLock().readLock().lock();
 			try {
 				synchronized (this) {
+					nestedConnections.removeIf(oldConnection -> oldConnection.wasClosed);
 					nestedConnections.add(connection);
 
 					if (connection.view.getNumOperations() > 0) {
@@ -197,6 +203,7 @@ public class BitServerStructListController<T> extends BitServerController {
 
 	private byte[] generatePacketForNestedClients() throws Throwable {
 		return ConnectionHelper.capture(toClients -> {
+			toClients.write(true);
 			IntegerBitser.encodeUnknownLength(structList.size(), toClients);
 			for (var element : structList) {
 				var childController = context.controllerMapping().getControllerByTarget(element);
@@ -231,6 +238,8 @@ public class BitServerStructListController<T> extends BitServerController {
 		final BitStructListConnectionView<T> view;
 		final BlockingQueue<byte[]> toClientQueue = new LinkedBlockingQueue<>();
 
+		volatile boolean wasClosed;
+
 		NestedConnection(
 				BitOutputStream toClient, BitInputStream fromClient, Runnable closeStream,
 				BitStructListConnectionView<T> view
@@ -255,14 +264,17 @@ public class BitServerStructListController<T> extends BitServerController {
 					toClient.flush();
 
 					while (true) {
-						var nextPacket = toClientQueue.take();
+						var nextPacket = toClientQueue.poll(WRITE_KEEP_ALIVE_TEST_PERIOD, TimeUnit.SECONDS);
+						if (nextPacket == null) nextPacket = KEEP_ALIVE_DUMMY_PACKET;
 						if (nextPacket == CANCEL_TOKEN) return;
 						toClient.write(nextPacket);
 						toClient.flush();
 					}
 				} catch (Throwable failed) {
 					close();
-					throw new RuntimeException(failed);
+					if (!(failed instanceof IOException)) {
+						throw new RuntimeException(failed);
+					}
 				}
 			});
 			toClientThread.setName("BitServerStructListController.toNestedClient");
@@ -300,8 +312,9 @@ public class BitServerStructListController<T> extends BitServerController {
 		}
 
 		void close() {
+			wasClosed = true;
+			toClientQueue.add(CANCEL_TOKEN);
 			try {
-				toClientQueue.add(CANCEL_TOKEN);
 				closeStream.run();
 				if (fromClient != null) fromClient.close();
 				toClient.finish();
@@ -319,6 +332,8 @@ public class BitServerStructListController<T> extends BitServerController {
 		final BitFlatStructListConnectionView<T> view;
 		final BlockingQueue<byte[]> toClientQueue = new LinkedBlockingQueue<>();
 
+		volatile boolean wasClosed;
+
 		FlatConnection(
 				BitOutputStream toClient, BitInputStream fromClient, Runnable closeStream,
 				BitFlatStructListConnectionView<T> view
@@ -331,6 +346,7 @@ public class BitServerStructListController<T> extends BitServerController {
 
 		private byte[] generatePacketForClient() throws Throwable {
 			return ConnectionHelper.capture(toClient -> {
+				toClient.write(true);
 				IntegerBitser.encodeUnknownLength(structList.size(), toClient);
 				for (var element : structList) {
 					var childController = (BitServerStructController<?>) context.controllerMapping().getControllerByTarget(element);
@@ -374,14 +390,17 @@ public class BitServerStructListController<T> extends BitServerController {
 					toClient.flush();
 
 					while (true) {
-						var nextPacket = toClientQueue.take();
+						var nextPacket = toClientQueue.poll(WRITE_KEEP_ALIVE_TEST_PERIOD, TimeUnit.SECONDS);
+						if (nextPacket == null) nextPacket = KEEP_ALIVE_DUMMY_PACKET;
 						if (nextPacket == CANCEL_TOKEN) return;
 						toClient.write(nextPacket);
 						toClient.flush();
 					}
 				} catch (Throwable failed) {
 					close();
-					throw new RuntimeException(failed);
+					if (!(failed instanceof IOException)) {
+						throw new RuntimeException(failed);
+					}
 				}
 			});
 			toClientThread.setName("BitServerStructListController.toFlatClient");
@@ -390,8 +409,9 @@ public class BitServerStructListController<T> extends BitServerController {
 		}
 
 		void close() {
+			wasClosed = true;
+			toClientQueue.add(CANCEL_TOKEN);
 			try {
-				toClientQueue.add(CANCEL_TOKEN);
 				closeStream.run();
 				if (fromClient != null) fromClient.close();
 				toClient.finish();

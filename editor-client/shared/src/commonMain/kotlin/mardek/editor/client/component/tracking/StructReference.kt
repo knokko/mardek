@@ -3,6 +3,10 @@ package mardek.editor.client.component.tracking
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.github.knokko.bitser.connection.BitClientStruct
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -12,13 +16,21 @@ fun StructReference(
 	mutateScope: CoroutineScope, parentStruct: BitClientStruct,
 	declaringClass: Class<*>?, fieldName: String, viewID: Int, callback: (BitClientStruct) -> Unit
 ) {
+	var currentReference by remember { mutableStateOf<BitClientStruct?>(null) }
+
 	DisposableEffect(parentStruct) {
 		val referenceField = parentStruct.getStructReferenceField(declaringClass, fieldName)
 		val childSubscription = referenceField.subscribe(false) {
-			mutateScope.launch { callback(referenceField.createConnectionToReference(it, viewID)) }
+			mutateScope.launch {
+				currentReference?.close()
+				val newReference = referenceField.createConnectionToReference(it, viewID)
+				currentReference = newReference
+				callback(newReference)
+			}
 		}
 		onDispose {
 			referenceField.cancelSubscription(childSubscription)
+			currentReference?.close()
 		}
 	}
 }

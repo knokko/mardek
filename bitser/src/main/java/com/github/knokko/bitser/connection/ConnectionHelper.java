@@ -26,4 +26,12 @@ public class ConnectionHelper {
 		bitOutput.finish();
 		return rememberBytes.toByteArray();
 	}
+
+	static byte[] captureUnchecked(BitWriter writer) {
+		try {
+			return capture(writer);
+		} catch (Throwable failed) {
+			throw new RuntimeException(failed);
+		}
+	}
 }

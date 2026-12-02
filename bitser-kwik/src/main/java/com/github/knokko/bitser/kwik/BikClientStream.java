@@ -16,7 +16,7 @@ class BikClientStream implements BitClientStream {
 	private final Supplier<CompletableFuture<QuicStream>> requestStream;
 	final Factory factory;
 	private final Object sendLock = new Object();
-	private CompletableFuture<QuicStream> stream;
+	private CompletableFuture<QuicStream> getStream;
 
 	BikClientStream(Supplier<CompletableFuture<QuicStream>> requestStream, Factory factory) {
 		this.requestStream = requestStream;
@@ -30,9 +30,9 @@ class BikClientStream implements BitClientStream {
 
 	@Override
 	public synchronized void start(ConnectionHelper.BitReader processInput) {
-		if (stream != null) throw new IllegalStateException("Already started");
-		stream = requestStream.get();
-		stream.whenComplete((quicStream, failed) -> {
+		if (getStream != null) throw new IllegalStateException("Already started");
+		getStream = requestStream.get();
+		getStream.whenComplete((quicStream, failed) -> {
 			if (quicStream == null) return;
 			var readThread = new Thread(() -> {
 				try {
@@ -42,6 +42,8 @@ class BikClientStream implements BitClientStream {
 						System.err.println("BikClientStream.start: read thread died: " + closed.getMessage());
 					}
 					quicStream.resetStream(0L);
+				} finally {
+					quicStream.abortReading(0L);
 				}
 			});
 			readThread.setName("BikClientStream.start.processInput");
@@ -52,11 +54,11 @@ class BikClientStream implements BitClientStream {
 
 	@Override
 	public void send(ConnectionHelper.BitWriter sendFrame) {
-		if (stream == null) throw new IllegalStateException("Not yet started");
+		if (getStream == null) throw new IllegalStateException("Not yet started");
 
 		synchronized(sendLock) {
 			try {
-				var output = new BitOutputStream(stream.get(5, TimeUnit.SECONDS).getOutputStream());
+				var output = new BitOutputStream(getStream.get(1, TimeUnit.MINUTES).getOutputStream());
 				sendFrame.write(output);
 				output.flush();
 			} catch (Throwable failed) {
@@ -67,9 +69,11 @@ class BikClientStream implements BitClientStream {
 
 	@Override
 	public void close() {
-		if (stream != null) {
+		if (getStream != null) {
 			try {
-				stream.get(1, TimeUnit.MINUTES).resetStream(0L);
+				var stream = getStream.get(1, TimeUnit.MINUTES);
+				stream.resetStream(0L);
+				stream.abortReading(0L);
 			} catch (Throwable e) {
 				throw new RuntimeException(e);
 			}

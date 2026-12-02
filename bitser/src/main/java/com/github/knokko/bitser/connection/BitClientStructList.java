@@ -33,6 +33,7 @@ public class BitClientStructList {
 	}
 
 	private void refreshListFromServer(BitInputStream fromServer) throws IOException {
+		if (!fromServer.read()) return;
 		int length = IntegerBitser.decodeUnknownLength(null, "BitClient.StructList", fromServer);
 		long[] newControllerIDs = new long[length];
 		for (int index = 0; index < length; index++) {

@@ -27,6 +27,7 @@ public class BitClientFlatStructList<T> {
 	}
 
 	private void refreshListFromServer(BitInputStream fromServer) throws Throwable {
+		if (!fromServer.read()) return;
 		var protocol = view.elementsView.protocol;
 
 		int length = IntegerBitser.decodeUnknownLength(null, "BitClient.StructList", fromServer);

@@ -60,7 +60,10 @@ class BikServerConnection implements ApplicationProtocolConnection {
 				controller.addClient(
 						toClient,
 						fromClient,
-						() -> nextStream.resetStream(0L),
+						() -> {
+							nextStream.resetStream(0L);
+							nextStream.abortReading(0L);
+						},
 						clientConnection,
 						viewID
 				);

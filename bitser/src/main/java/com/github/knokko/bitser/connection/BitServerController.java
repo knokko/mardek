@@ -8,6 +8,8 @@ import java.util.concurrent.Semaphore;
 
 public abstract class BitServerController {
 
+	static final int WRITE_KEEP_ALIVE_TEST_PERIOD = 100;
+
 	final BitServerContext context;
 
 	BitServerController(BitServerContext context) {

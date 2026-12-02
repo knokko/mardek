@@ -71,6 +71,7 @@ class EditorServerProtocol(
 			val command = readln()
 			if (command == "stop") break
 			if (command == "memory") MemorySnapshot.take().debugDump()
+			if (command == "pid") println(ProcessHandle.current().pid())
 			if (command == "save") {
 				if (!context.globalQueue.offer {
 						saveContent(context.rootStruct as ContentWrapper)

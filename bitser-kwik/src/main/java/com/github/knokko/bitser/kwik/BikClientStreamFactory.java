@@ -40,8 +40,10 @@ class BikClientStreamFactory implements BitClientStream.Factory {
 					readResponse.read(input);
 				} catch (Throwable failed) {
 					throw new RuntimeException(failed);
+				} finally {
+					stream.resetStream(0L);
+					stream.abortReading(0L);
 				}
-				stream.resetStream(0L);
 			});
 			processResponseThread.setName("BikClientStreamFactory.addResponseCallback.processResponse");
 			processResponseThread.start();
