@@ -17,10 +17,10 @@ jobs:
           - name: ubuntu-24.04-arm
             architecture: "linux-arm64"
     steps:
-      - name: Set up JDK 26
+      - name: Set up JDK 27
         uses: actions/setup-java@v5
         with:
-          java-version: 26
+          java-version: 27
           distribution: "zulu"
       - run: jlink --module-path "%JAVA_HOME%/jmods" --add-modules java.base,java.management,jdk.unsupported --output ./game-java-runtime
       - run: jlink --module-path "%JAVA_HOME%/jmods" --add-modules java.base,java.desktop,java.management,java.naming,jdk.unsupported --output ./editor-java-runtime
