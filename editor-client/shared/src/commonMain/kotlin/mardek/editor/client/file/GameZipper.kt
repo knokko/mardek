@@ -25,8 +25,7 @@ fun zipGame(contentWrapper: ContentWrapper, outputFile: File, os: MardekOS, repo
 
 	val gameJar = File("${Content.RESOURCES_DIRECTORY}/../game/build/libs/mardek.jar")
 	val musicFolder = File("${Content.RESOURCES_DIRECTORY}/music")
-	val gameWindowsRuntime = File("${Content.RESOURCES_DIRECTORY}/game-java-runtime-windows-x64.zip")
-	val gameLinuxRuntime = File("${Content.RESOURCES_DIRECTORY}/game-java-runtime-linux-x64.zip")
+	val gameRuntime = File("${Content.RESOURCES_DIRECTORY}/game-java-runtime-${os.resourceName}.zip")
 
 	val zipOutput = ZipArchiveOutputStream(BufferedOutputStream(Files.newOutputStream(outputFile.toPath())))
 
@@ -41,8 +40,10 @@ fun zipGame(contentWrapper: ContentWrapper, outputFile: File, os: MardekOS, repo
 
 			val osPrefixes = arrayOf("windows", "linux", "macos", "freebsd")
 			if (osPrefixes.any { gameEntry.name.startsWith("$it/") }) {
-				if (os == MardekOS.Windows && !gameEntry.name.startsWith("windows/x64/")) continue
-				if (os == MardekOS.Linux && !gameEntry.name.startsWith("linux/x64/")) continue
+				if (os == MardekOS.WindowsX64 && !gameEntry.name.startsWith("windows/x64/")) continue
+				if (os == MardekOS.LinuxX64 && !gameEntry.name.startsWith("linux/x64/")) continue
+				if (os == MardekOS.WindowsArm64 && !gameEntry.name.startsWith("windows/arm64/")) continue
+				if (os == MardekOS.LinuxArm64 && !gameEntry.name.startsWith("linux/arm64/")) continue
 			}
 
 			gameOutput.putNextEntry(gameEntry)
@@ -58,18 +59,21 @@ fun zipGame(contentWrapper: ContentWrapper, outputFile: File, os: MardekOS, repo
 	includeDirectory(zipOutput, musicFolder, "$prefix/resources/music/")
 
 	reportProgress("step 3 / $numSteps: bundling java runtime")
-	if (os == MardekOS.Windows) {
-		includeExtractedZipFile(zipOutput, gameWindowsRuntime, "$prefix/java-runtime/")
+	if (os != MardekOS.Java) includeExtractedZipFile(zipOutput, gameRuntime, "$prefix/java-runtime/")
+	if (os == MardekOS.WindowsX64 || os == MardekOS.WindowsArm64 || os == MardekOS.Java) {
+		val javaRuntime = if (os == MardekOS.Java) "java" else "java-runtime\\bin\\java.exe"
 		writeTextFile(zipOutput, "$prefix/run.bat", arrayOf(
-			"java-runtime/bin/javaw.exe -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar resources/mardek.jar"
+			"cd %~dp0",
+			"$javaRuntime -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar resources\\mardek.jar enable-logging %*",
 		))
 	}
 
-	if (os == MardekOS.Linux) {
-		includeExtractedZipFile(zipOutput, gameLinuxRuntime, "$prefix/java-runtime/")
+	if (os == MardekOS.LinuxX64 || os == MardekOS.LinuxArm64 || os == MardekOS.Java) {
+		val javaRuntime = if (os == MardekOS.Java) "java" else "./java-runtime/bin/java"
 		writeTextFile(zipOutput, "$prefix/run", arrayOf(
 			"#!/usr/bin/env bash",
-			"./java-runtime/bin/java -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar ./resources/mardek.jar"
+			"SCRIPT_DIR=\$( cd -- \"\$( dirname -- \"\${BASH_SOURCE[0]}\" )\" &> /dev/null && pwd )",
+			"cd \$SCRIPT_DIR && $javaRuntime -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar ./resources/mardek.jar enable-logging \$@",
 		), makeExecutable = true)
 	}
 

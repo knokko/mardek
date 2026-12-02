@@ -69,8 +69,13 @@ fun main(args: Array<String>) {
 	)
 	writeTextFile(zipOutput, "/mardek-editor-server/run", arrayOf(
 		"#!/usr/bin/env bash",
-		"java -XX:+UseZGC -XX:ZUncommitDelay=10 -XX:SoftMaxHeapSize=500m -jar ./resources/editor-server.jar"
+		"SCRIPT_DIR=\$( cd -- \"\$( dirname -- \"\${BASH_SOURCE[0]}\" )\" &> /dev/null && pwd )",
+		"cd \$SCRIPT_DIR && java -XX:+UseZGC -XX:ZUncommitDelay=10 -XX:SoftMaxHeapSize=500m -jar ./resources/editor-server.jar"
 	), makeExecutable = true)
+	writeTextFile(zipOutput, "/mardek-editor-server/run.bat", arrayOf(
+		"cd %~dp0",
+		"java -XX:+UseZGC -XX:ZUncommitDelay=10 -XX:SoftMaxHeapSize=500m -jar resources/editor-server.jar",
+	))
 
 	zipOutput.finish()
 	zipOutput.flush()

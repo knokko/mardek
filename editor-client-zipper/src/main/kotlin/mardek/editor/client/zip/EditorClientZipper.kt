@@ -27,10 +27,6 @@ fun main(args: Array<String>) {
 	val gameJar = File("${Content.RESOURCES_DIRECTORY}/../game/build/libs/mardek.jar")
 	val clientJar = File("${Content.RESOURCES_DIRECTORY}/../editor-client/desktopApp/build/libs/desktopApp-all.jar")
 	val musicFolder = File("${Content.RESOURCES_DIRECTORY}/music")
-	val gameWindowsRuntime = File("${Content.RESOURCES_DIRECTORY}/game-java-runtime-windows-x64.zip")
-	val gameLinuxRuntime = File("${Content.RESOURCES_DIRECTORY}/game-java-runtime-linux-x64.zip")
-	val editorWindowsRuntime = File("${Content.RESOURCES_DIRECTORY}/editor-java-runtime-windows-x64.zip")
-	val editorLinuxRuntime = File("${Content.RESOURCES_DIRECTORY}/editor-java-runtime-linux-x64.zip")
 
 	val zipOutput = ZipArchiveOutputStream(BufferedOutputStream(Files.newOutputStream(outputFile.toPath())))
 
@@ -38,21 +34,34 @@ fun main(args: Array<String>) {
 	includeFile(zipOutput, clientJar, "/mardek-editor-client/resources/editor-client.jar")
 	includeDirectory(zipOutput, musicFolder, "/mardek-editor-client/resources/music/")
 
-	includeFile(zipOutput, gameWindowsRuntime, "/mardek-editor-client/resources/game-java-runtime-windows-x64.zip")
-	includeFile(zipOutput, gameLinuxRuntime, "/mardek-editor-client/resources/game-java-runtime-linux-x64.zip")
+	for (gameOS in MardekOS.entries) {
+		if (gameOS == MardekOS.Java) continue
+		includeFile(
+			zipOutput,
+			File("${Content.RESOURCES_DIRECTORY}/game-java-runtime-${gameOS.resourceName}.zip"),
+			"/mardek-editor-client/resources/game-java-runtime-${gameOS.resourceName}.zip",
+		)
+	}
 
-	if (os == MardekOS.Windows) {
-		includeExtractedZipFile(zipOutput, editorWindowsRuntime, "/mardek-editor-client/java-runtime/")
+	if (os != MardekOS.Java) {
+		val editorRuntime = File("${Content.RESOURCES_DIRECTORY}/editor-java-runtime-${os.resourceName}.zip")
+		includeExtractedZipFile(zipOutput, editorRuntime, "/mardek-editor-client/java-runtime/")
+	}
+
+	if (os == MardekOS.WindowsX64 || os == MardekOS.WindowsArm64 || os == MardekOS.Java) {
+		val javaRuntime = if (os == MardekOS.Java) "java" else "java-runtime\\bin\\java.exe"
 		writeTextFile(zipOutput, "/mardek-editor-client/run.bat", arrayOf(
-			"java-runtime/bin/javaw.exe -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar resources/editor-client.jar"
+			"cd %~dp0",
+			"$javaRuntime -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar resources/editor-client.jar",
 		))
 	}
 
-	if (os == MardekOS.Linux) {
-		includeExtractedZipFile(zipOutput, editorLinuxRuntime, "/mardek-editor-client/java-runtime/")
+	if (os == MardekOS.LinuxX64 || os == MardekOS.LinuxArm64 || os == MardekOS.Java) {
+		val javaRuntime = if (os == MardekOS.Java) "java" else "./java-runtime/bin/java"
 		writeTextFile(zipOutput, "/mardek-editor-client/run", arrayOf(
 			"#!/usr/bin/env bash",
-			"./java-runtime/bin/java -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar ./resources/editor-client.jar"
+			"SCRIPT_DIR=\$( cd -- \"\$( dirname -- \"\${BASH_SOURCE[0]}\" )\" &> /dev/null && pwd )",
+			"cd \$SCRIPT_DIR && $javaRuntime -XX:+UseZGC -XX:ZUncommitDelay=5 -XX:SoftMaxHeapSize=500m -jar ./resources/editor-client.jar",
 		), makeExecutable = true)
 	}
 
