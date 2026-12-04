@@ -20,7 +20,7 @@ fun BitserText(field: BitClientSimpleFlatField<String>) {
 	val mutateScope = rememberCoroutineScope()
 	var value by remember { mutableStateOf("") }
 
-	Text(value, modifier = Modifier.padding(2.dp), fontSize = 1.05.em)
+	BitserText(value)
 
 	DisposableEffect(field) {
 		val valueSubscription = field.subscribe(true) {
@@ -31,4 +31,9 @@ fun BitserText(field: BitClientSimpleFlatField<String>) {
 			field.cancelSubscription(valueSubscription)
 		}
 	}
+}
+
+@Composable
+fun BitserText(value: String) {
+	Text(value, modifier = Modifier.padding(2.dp), fontSize = 1.05.em)
 }

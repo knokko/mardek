@@ -11,11 +11,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStruct
 import kotlinx.coroutines.CoroutineScope
-import mardek.content.inventory.ItemType
 import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor.view.ItemTypeView
+import mardek.editor.view.ItemView
 
 @Composable
 fun EditItemComponent(item: BitClientStruct, itemsContent: BitClientStruct, goBack: () -> Unit) {
@@ -29,9 +30,9 @@ fun EditItemComponent(item: BitClientStruct, itemsContent: BitClientStruct, goBa
 		// TODO BITSER Sprite
 		EditComponents.TextAreaRows(item, "description", "Description", 900.dp, 100.dp)
 		EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp)
-		EditComponents.ReferenceDropdownRow<ItemType>(
+		EditComponents.ReferenceDropdownRow(
 			item, "type", "Type", 200.dp,
-			itemsContent, "itemTypes", 2
+			itemsContent, "itemTypes", ItemTypeView.flatList,
 		) { it.displayName }
 		// TODO BITSER Element
 		equipment?.let { EquipmentPropertiesComponent(it, mutateScope) { newWeapon -> weapon = newWeapon } }
@@ -42,7 +43,7 @@ fun EditItemComponent(item: BitClientStruct, itemsContent: BitClientStruct, goBa
 	}
 
 	TrackStruct(item)
-	ChildStruct(mutateScope, item, null, "equipment", 1) { equipment = it }
+	ChildStruct(mutateScope, item, null, "equipment", ItemView.equipment) { equipment = it }
 }
 
 @Composable
@@ -56,8 +57,7 @@ fun EquipmentPropertiesComponent(equipment: BitClientStruct, mutateScope: Corout
 		50.dp,
 	)
 
-	TrackStruct(equipment)
-	ChildStruct(mutateScope, equipment, null, "weapon", 1, setWeapon)
+	ChildStruct(mutateScope, equipment, null, "weapon", ItemView.weapon, setWeapon)
 }
 
 @Composable
@@ -65,6 +65,4 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct) {
 	EditComponents.HeaderRow("Weapon properties")
 	EditComponents.IntFieldRow(weapon, "hitChance", "Hit chance", 50.dp)
 	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp)
-
-	TrackStruct(weapon)
 }

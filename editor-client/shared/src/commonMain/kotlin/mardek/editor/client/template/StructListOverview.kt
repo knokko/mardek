@@ -30,15 +30,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructList
+import com.github.knokko.bitser.connection.BitClientStruct
+import com.github.knokko.bitser.connection.BitStructConnectionView
+import com.github.knokko.bitser.connection.BitStructListConnectionView
+import kotlinx.coroutines.launch
 import mardek.editor.client.component.tracking.ChildStructList
+import mardek.editor.client.component.tracking.TrackNestedStructListElements
 import mardek.editor.client.component.tracking.TrackStruct
-import mardek.editor.client.component.tracking.TrackStructList
-import mardek.editor.client.component.tracking.TrackStructListElements
 
-abstract class StructListOverview(
-	protected val list: BitClientStructList
+abstract class StructListOverview<T>(
+	protected val list: BitClientStructList<T>
 ) {
 
 	protected val columns = mutableListOf<Column>()
@@ -53,6 +55,7 @@ abstract class StructListOverview(
 	fun Compose() {
 		initializeState()
 		lazyListState = rememberLazyListState()
+		val mutateScope = rememberCoroutineScope()
 		val controllerIDs = remember { mutableStateListOf<Long>() }
 		var isLoading by remember { mutableStateOf(true) }
 
@@ -62,11 +65,12 @@ abstract class StructListOverview(
 			RenderListOrChildScreen(controllerIDs)
 		}
 
-		TrackStructList(list)
-		TrackStructListElements(list) {
-			controllerIDs.clear()
-			controllerIDs.addAll(it.toList())
-			isLoading = false
+		TrackNestedStructListElements(list) {
+			mutateScope.launch {
+				controllerIDs.clear()
+				controllerIDs.addAll(it.toList())
+				isLoading = false
+			}
 		}
 	}
 
@@ -112,7 +116,7 @@ abstract class StructListOverview(
 	@Composable
 	private fun RenderOuterRow(controllerID: Long, scrollState: ScrollState) {
 		Row(modifier = Modifier.horizontalScroll(scrollState)) {
-			RenderInnerRow(list.createConnectionToElement(controllerID, getViewId()))
+			RenderInnerRow(list.createConnectionToElement(controllerID, getElementView()))
 		}
 	}
 
@@ -134,7 +138,7 @@ abstract class StructListOverview(
 		TrackStruct(element)
 	}
 
-	protected abstract fun getViewId(): Int
+	protected abstract fun getElementView(): BitStructConnectionView
 
 	class Column(
 		val title: String,
@@ -152,16 +156,16 @@ abstract class StructListOverview(
 	companion object {
 
 		@Composable
-		fun ComposeFromParent(
-			parent: BitClientStruct, fieldName: String, viewID: Int,
-			myConstructor: (BitClientStructList) -> StructListOverview
+		fun <T> ComposeFromParent(
+			parent: BitClientStruct, fieldName: String, view: BitStructListConnectionView<T>,
+			myConstructor: (BitClientStructList<T>) -> StructListOverview<T>
 		) {
 			val mutateScope = rememberCoroutineScope()
-			var elements by remember { mutableStateOf<BitClientStructList?>(null)}
+			var list by remember { mutableStateOf<BitClientStructList<T>?>(null)}
 
-			elements?.let { myConstructor(it).Compose() }
+			list?.let { myConstructor(it).Compose() }
 
-			ChildStructList(mutateScope, parent, null, fieldName, viewID) { elements = it }
+			ChildStructList(mutateScope, parent, null, fieldName, view) { list = it }
 		}
 	}
 }

@@ -52,7 +52,7 @@ public class BitStructProtocol {
 			BiConsumer<Object, Object> setFieldValue
 	) {}
 
-	private final Class<?> objectClass;
+	final Class<?> objectClass;
 	private final Bitser bitser;
 	private final Map<FieldKey, FieldInfo> mapping = new HashMap<>();
 	final PartialObjectFactory createPartialInstance;

@@ -133,22 +133,17 @@ public class BitClientStruct {
 	}
 
 	public Object subscribeChildStruct(
-			Class<?> declaringClass, String fieldName, int viewID, Consumer<BitClientStruct> updateChildStruct
+			Class<?> declaringClass, String fieldName, BitStructConnectionView view,
+			Consumer<BitClientStruct> updateChildStruct
 	) {
-		return getChildStructField(declaringClass, fieldName).subscribe(updateChildStruct, viewID);
+		return getChildStructField(declaringClass, fieldName).subscribe(updateChildStruct, view);
 	}
 
-	public Object subscribeNestedStructList(
-			Class<?> declaringClass, String fieldName, int viewID, Consumer<BitClientStructList> updateStructList
+	public <T> Object subscribeStructList(
+			Class<?> declaringClass, String fieldName, BitStructListConnectionView<T> listView,
+			Consumer<BitClientStructList<T>> updateStructList
 	) {
-		return getStructListField(declaringClass, fieldName).subscribeNested(viewID, updateStructList);
-	}
-
-	public <T> Object subscribeFlatStructList(
-			Class<?> declaringClass, String fieldName, int viewID,
-			Consumer<BitClientFlatStructList<T>> updateStructList
-	) {
-		return getStructListField(declaringClass, fieldName).subscribeFlat(viewID, updateStructList);
+		return getStructListField(declaringClass, fieldName).subscribe(listView, updateStructList);
 	}
 
 	public void cancelChildStructSubscription(Class<?> declaringClass, String fieldName, Object subscription) {

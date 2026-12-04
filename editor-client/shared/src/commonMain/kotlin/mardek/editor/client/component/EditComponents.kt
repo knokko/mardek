@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStruct
+import com.github.knokko.bitser.connection.BitStructListConnectionView
 import mardek.editor.client.component.input.BitserBigTextField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
@@ -51,12 +52,12 @@ object EditComponents {
 	@Composable
 	fun <T> ReferenceDropdownRow(
 		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp,
-		sourceStruct: BitClientStruct, sourceFieldName: String, sourceViewID: Int,
+		sourceStruct: BitClientStruct, sourceFieldName: String, sourceView: BitStructListConnectionView<T>,
 		createText: (T) -> String,
 	) = FieldRow(label) {
 		BitserReferenceDropdown(
 			structInstance.getStructReferenceField(null, fieldName),
-			sourceStruct, null, sourceFieldName, sourceViewID, width, createText,
+			sourceStruct, null, sourceFieldName, sourceView, width, createText,
 		)
 	}
 }

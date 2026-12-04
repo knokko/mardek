@@ -14,6 +14,8 @@ import mardek.editor.client.file.FileTabs
 import mardek.editor.client.inventory.ItemsContentTabs
 import mardek.editor.client.navbar.EditorClientNavbar
 import mardek.editor.client.navbar.NavbarTab
+import mardek.editor.view.ContentView
+import mardek.editor.view.ItemsContentView
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -28,7 +30,9 @@ fun App(wrappedContent: BitClientStruct, testRunState: TestRunState) {
     content?.let { InnerApp(wrappedContent, it, testRunState) }
 
     TrackStruct(wrappedContent)
-    ChildStruct(mutateScope, wrappedContent, null, "content", 1) { content = it }
+    ChildStruct(mutateScope, wrappedContent, null, "content", ContentView.content) {
+        content = it
+    }
 }
 
 @Composable
@@ -47,8 +51,9 @@ private fun InnerApp(
         FileTabs(wrappedContent, currentTab, testRunState)
     }
 
-    TrackStruct(content)
-    ChildStruct(mutateScope, content, null, "items", 1) { itemsContent = it }
+    ChildStruct(mutateScope, content, null, "items", ItemsContentView.itemsContent) {
+        itemsContent = it
+    }
 }
 
 fun launchEditorClientConnection(

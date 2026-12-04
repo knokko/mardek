@@ -9,16 +9,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class BitClientStructListField extends BitClientField {
+class BitClientStructListField extends BitClientField {
 
-	private record NestedListener(Consumer<BitClientStructList> callback, int viewID) {}
-	private record FlatListener<T>(Consumer<BitClientFlatStructList<T>> callback, int viewID) {}
+	private record Listener<T>(
+			Consumer<BitClientStructList<T>> callback,
+			BitStructListConnectionView<T> view
+	) {}
 
 	private boolean finishedInitialization = false;
 	private long serverControllerID = -1L;
 	private final BitClientStream.Factory streamFactory;
-	private final List<NestedListener> nestedListeners = new ArrayList<>();
-	private final List<FlatListener<?>> flatListeners = new ArrayList<>();
+	private final List<Listener<?>> listeners = new ArrayList<>();
 
 	BitClientStructListField(BitClientStream.Factory streamFactory, BitStructConnectionView view, int fieldID) {
 		super(view, fieldID);
@@ -35,26 +36,16 @@ public class BitClientStructListField extends BitClientField {
 	}
 
 	private void notifyListeners() {
-		var nestedChildViews = view.getStructListViewsOrNull(fieldID);
-		for (var listener : nestedListeners) {
-			var childStream = streamFactory.createStream(serverControllerID, listener.viewID);
-			assert nestedChildViews != null;
-
-			var nestedView = nestedChildViews.stream().filter(
-					candidate -> candidate.localId == listener.viewID
-			).findAny();
-			if (nestedView.isEmpty()) throw new IllegalArgumentException("No nested view has ID " + listener.viewID);
-			listener.callback.accept(new BitClientStructList(nestedView.get(), childStream, streamFactory));
-		}
-
-		var flatChildViews = view.getFlatStructListViewsOrNull(fieldID);
-		for (var listener : flatListeners) {
-			var flatView = flatChildViews.stream().filter(
-					candidate -> candidate.localId == listener.viewID
-			).findAny();
-			if (flatView.isEmpty()) throw new IllegalArgumentException("No flat view has ID " + listener.viewID);
-			var childStream = streamFactory.createStream(serverControllerID, listener.viewID);
-			listener.callback.accept(new BitClientFlatStructList<>(flatView.get(), childStream));
+		for (var listener : listeners) {
+			var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
+			//noinspection unchecked
+			var objectListener = (Listener<Object>) listener;
+			//noinspection unchecked
+			objectListener.callback.accept(new BitClientStructList<>(
+					(BitStructListConnectionView<Object>) listener.view,
+					streamFactory,
+					childStream
+			));
 		}
 	}
 
@@ -76,35 +67,20 @@ public class BitClientStructListField extends BitClientField {
 		// Struct list fields cannot be reassigned; only modified
 	}
 
-	public synchronized Object subscribeNested(int viewID, Consumer<BitClientStructList> updateStructList) {
-		var listener = new NestedListener(updateStructList, viewID);
-		nestedListeners.add(listener);
+	synchronized <T> Object subscribe(
+			BitStructListConnectionView<T> listView,
+			Consumer<BitClientStructList<T>> updateStructList
+	) {
+		var listener = new Listener<>(updateStructList, listView);
+		listeners.add(listener);
 
 		if (finishedInitialization) {
 			var childViews = Objects.requireNonNull(view.getStructListViewsOrNull(fieldID));
-			var childStream = streamFactory.createStream(serverControllerID, viewID);
-			var childView = childViews.stream().filter(
-					candidate -> candidate.localId == viewID
-			).findAny();
-			if (childView.isEmpty()) throw new IllegalArgumentException("No nested view has local ID " + viewID);
-			updateStructList.accept(new BitClientStructList(childView.get(), childStream, streamFactory));
-		}
-
-		return listener;
-	}
-
-	public synchronized <T> Object subscribeFlat(int viewID, Consumer<BitClientFlatStructList<T>> updateStructList) {
-		var listener = new FlatListener<>(updateStructList, viewID);
-		flatListeners.add(listener);
-
-		if (finishedInitialization) {
-			var childViews = Objects.requireNonNull(view.getFlatStructListViewsOrNull(fieldID));
-			var childView = childViews.stream().filter(
-					candidate -> candidate.localId == viewID
-			).findAny();
-			if (childView.isEmpty()) throw new IllegalArgumentException("No flat child view has local ID " + viewID);
-			var childStream = streamFactory.createStream(serverControllerID, viewID);
-			updateStructList.accept(new BitClientFlatStructList<>(childView.get(), childStream));
+			if (!childViews.contains(listView)) {
+				throw new IllegalArgumentException("Unexpected view " + listView + "; expected one of " + childViews);
+			}
+			var childStream = streamFactory.createStream(serverControllerID, listView.localId);
+			updateStructList.accept(new BitClientStructList<>(listView, streamFactory, childStream));
 		}
 
 		return listener;
@@ -112,7 +88,7 @@ public class BitClientStructListField extends BitClientField {
 
 	public synchronized void cancelSubscription(Object subscription) {
 		//noinspection SuspiciousMethodCalls
-		if (!nestedListeners.remove(subscription) && !flatListeners.remove(subscription)) {
+		if (!listeners.remove(subscription)) {
 			System.err.println("Warning: attempted to cancel missing StructListField subscription " +
 					"for field " + fieldID + " of " + view);
 		}

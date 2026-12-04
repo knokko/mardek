@@ -1,14 +1,15 @@
 package com.github.knokko.bitser.connection;
 
-import java.util.Queue;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public record BitServerContext(
 		Object rootStruct,
 		BitServerControllerMapping controllerMapping,
+		BitServerChangeNotifier changeNotifier,
 		BitServerOperationRegistry operationRegistry,
 		ReentrantReadWriteLock globalLock,
-		Queue<GlobalRunnable> globalQueue,
+		BlockingQueue<GlobalRunnable> globalQueue,
 		RespondToClient respondToClient
 ) {
 

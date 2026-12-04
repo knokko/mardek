@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class BitClientChildStructField extends BitClientField {
+class BitClientChildStructField extends BitClientField {
 
-	private record Listener(Consumer<BitClientStruct> callback, int viewID) {}
+	private record Listener(Consumer<BitClientStruct> callback, BitStructConnectionView view) {}
 
 	private boolean finishedInitialization = false;
 	private long serverControllerID = -1L;
@@ -36,17 +36,6 @@ public class BitClientChildStructField extends BitClientField {
 		}
 	}
 
-	private BitStructConnectionView getChildViewByID(int viewID) {
-		var childViews = Objects.requireNonNull(view.getChildStructViewsOrNull(fieldID));
-		var childView = childViews.stream().filter(
-				candidate -> candidate.localId == viewID
-		).findAny();
-		if (childView.isEmpty()) {
-			throw new IllegalArgumentException("No child struct has local ID " + viewID);
-		}
-		return childView.get();
-	}
-
 	@Override
 	synchronized void postReadFromServerInitial() {
 		finishedInitialization = true;
@@ -55,9 +44,9 @@ public class BitClientChildStructField extends BitClientField {
 				if (serverControllerID == -1) {
 					listener.callback.accept(null);
 				} else {
-					var childStream = streamFactory.createStream(serverControllerID, listener.viewID);
+					var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
 					listener.callback.accept(new BitClientStruct(
-							getChildViewByID(listener.viewID),
+							listener.view,
 							childStream,
 							streamFactory,
 							serverControllerID
@@ -77,9 +66,9 @@ public class BitClientChildStructField extends BitClientField {
 				if (serverControllerID == -1) {
 					listener.callback.accept(null);
 				} else {
-					var childStream = streamFactory.createStream(serverControllerID, listener.viewID);
+					var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
 					listener.callback.accept(new BitClientStruct(
-							getChildViewByID(listener.viewID), childStream, streamFactory, serverControllerID
+							listener.view, childStream, streamFactory, serverControllerID
 					));
 				}
 			}
@@ -91,17 +80,23 @@ public class BitClientChildStructField extends BitClientField {
 		// ClientStructField's cannot be saved; save their BitClient.Struct instead
 	}
 
-	public synchronized Object subscribe(Consumer<BitClientStruct> updateChildStruct, int viewID) {
-		var listener = new Listener(updateChildStruct, viewID);
+	synchronized Object subscribe(
+			Consumer<BitClientStruct> updateChildStruct, BitStructConnectionView childView
+	) {
+		var childViews = Objects.requireNonNull(this.view.getChildStructViewsOrNull(fieldID));
+		if (!childViews.contains(childView)) {
+			throw new IllegalArgumentException("Unexpected view " + childView + "; expected one of " + childViews);
+		}
+		var listener = new Listener(updateChildStruct, childView);
 		listeners.add(listener);
 
 		if (finishedInitialization) {
 			if (serverControllerID == -1) {
 				updateChildStruct.accept(null);
 			} else {
-				var childStream = streamFactory.createStream(serverControllerID, viewID);
+				var childStream = streamFactory.createStream(serverControllerID, childView.localId);
 				updateChildStruct.accept(new BitClientStruct(
-						getChildViewByID(listener.viewID), childStream, streamFactory, serverControllerID
+						listener.view, childStream, streamFactory, serverControllerID
 				));
 			}
 		}
@@ -109,7 +104,7 @@ public class BitClientChildStructField extends BitClientField {
 		return listener;
 	}
 
-	public synchronized void cancelSubscription(Object subscription) {
+	synchronized void cancelSubscription(Object subscription) {
 		//noinspection SuspiciousMethodCalls
 		if (!listeners.remove(subscription)) {
 			System.err.println("Warning: attempted to cancel missing subscription for field " + fieldID + " of " + view);

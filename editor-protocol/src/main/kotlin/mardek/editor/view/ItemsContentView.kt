@@ -12,7 +12,7 @@ object ItemsContentView {
 
 	init {
 		itemsContent.markStructListField(null, "itemTypes", ItemTypeView.mainList, true)
-		itemsContent.markFlatStructListField(null, "itemTypes", ItemTypeView.flatList, true)
+		itemsContent.markStructListField(null, "itemTypes", ItemTypeView.flatList, true)
 		itemsContent.markStructListField(null, "items", ItemView.list, true)
 		itemsContent.finishRegistration()
 	}

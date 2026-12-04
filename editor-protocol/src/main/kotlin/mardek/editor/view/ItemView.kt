@@ -1,17 +1,18 @@
 package mardek.editor.view
 
+import com.github.knokko.bitser.connection.BitFlatStructView
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
 import mardek.content.inventory.EquipmentProperties
 import mardek.content.inventory.Item
+import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
 
 object ItemView {
 
 	val fullItem = BitStructConnectionView(1, BITSER.getProtocol(Item::class.java))
-	val itemInfo = BitStructConnectionView(2, fullItem.protocol)
 	val weapon = BitStructConnectionView(
 		1, BITSER.getProtocol(WeaponProperties::class.java)
 	)
@@ -42,17 +43,18 @@ object ItemView {
 		)
 		fullItem.finishRegistration()
 
-		itemInfo.markSimpleField(null, "displayName", true, false)
-		itemInfo.markStructReferenceField(
-			null, "type",
-			listOf(ItemTypeView.nameOnlyReference), true, false,
-		)
-		itemInfo.markSimpleField(null, "cost", true, false)
-		itemInfo.finishRegistration()
+		val flatTypeInfo = BitFlatStructView(BITSER.getProtocol(ItemType::class.java))
+		flatTypeInfo.markSimpleField(null, "displayName")
+		flatTypeInfo.finishRegistration()
 
-		list = BitStructListConnectionView<Item>(1, fullItem.protocol)
+		val flatItemInfo = BitFlatStructView(fullItem.protocol)
+		flatItemInfo.markSimpleField(null, "displayName")
+		flatItemInfo.markStructField(null, "type", flatTypeInfo)
+		flatItemInfo.markSimpleField(null, "cost")
+		flatItemInfo.finishRegistration()
+
+		list = BitStructListConnectionView<Item>(1, fullItem.protocol, flatItemInfo)
 		list.addElementsView(fullItem)
-		list.addElementsView(itemInfo)
 		operationAddWeapon = list.addOperation()
 		list.finishRegistration()
 	}

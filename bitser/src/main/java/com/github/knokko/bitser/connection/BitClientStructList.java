@@ -3,84 +3,111 @@ package com.github.knokko.bitser.connection;
 import com.github.knokko.bitser.IntegerBitser;
 import com.github.knokko.bitser.io.BitInputStream;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.lang.reflect.Array;
+import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-public class BitClientStructList {
+public class BitClientStructList<T> {
 
-	private final BitStructListConnectionView<?> view;
-	private final BitClientStream stream;
+	private final BitStructListConnectionView<T> view;
 	private final BitClientStream.Factory streamFactory;
+	private final BitClientStream stream;
 
-	private long[] controllerIDs = new long[0];
-	private final List<Consumer<long[]>> listeners = new ArrayList<>();
+	private T[] elements = null;
+	private long[] controllerIDs = null;
+	private boolean finishedInitialization;
+	private final List<BiConsumer<T[], long[]>> listeners = new ArrayList<>();
 
 	public BitClientStructList(
-			BitStructListConnectionView<?> view,
-			BitClientStream stream,
-			BitClientStream.Factory streamFactory
+			BitStructListConnectionView<T> view,
+			BitClientStream.Factory streamFactory,
+			BitClientStream stream
 	) {
 		this.view = view;
-		this.stream = stream;
 		this.streamFactory = streamFactory;
+		this.stream = stream;
 	}
 
 	public void start() {
 		stream.start(this::processInput);
 	}
 
-	private void refreshListFromServer(BitInputStream fromServer) throws IOException {
+	private void refreshListFromServer(BitInputStream fromServer) throws Throwable {
 		if (!fromServer.read()) return;
+
 		int length = IntegerBitser.decodeUnknownLength(null, "BitClient.StructList", fromServer);
+		T[] newElements = null;
+
+		if (view.flatView != null) {
+			//noinspection unchecked
+			newElements = (T[]) Array.newInstance(view.elementsProtocol.objectClass, length);
+		}
 		long[] newControllerIDs = new long[length];
+
 		for (int index = 0; index < length; index++) {
 			newControllerIDs[index] = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
 					0L, Long.MAX_VALUE, fromServer
 			);
+			if (newElements == null) continue;
+
+			var deserializer = new FlatStructDeserializer(view.flatView);
+			//noinspection unchecked
+			newElements[index] = (T) deserializer.deserialize(fromServer);
 		}
 
 		fromServer.discardCurrentByte();
 
 		synchronized (listeners) {
+			finishedInitialization = true;
+			this.elements = newElements;
 			this.controllerIDs = newControllerIDs;
+
 			for (var listener : listeners) {
-				listener.accept(Arrays.copyOf(controllerIDs, controllerIDs.length));
+				listener.accept(
+						elements == null ? null : Arrays.copyOf(elements, elements.length),
+						Arrays.copyOf(controllerIDs, controllerIDs.length)
+				);
 			}
 		}
 	}
 
 	private void processInput(BitInputStream fromServer) throws Throwable {
-		refreshListFromServer(fromServer);
-
 		//noinspection InfiniteLoopStatement
 		while (true) {
 			refreshListFromServer(fromServer);
 		}
 	}
 
-	public BitClientStruct createConnectionToElement(long controllerID, int viewID) {
-		var elementView = view.getElementsViews().stream().filter(
-				candidate -> candidate.localId == viewID
-		).findAny();
-		if (elementView.isEmpty()) throw new IllegalArgumentException("No element view has local ID " + viewID);
+	public BitClientStruct createConnectionToElement(long controllerID, BitStructConnectionView elementView) {
+		var elementViews = view.getElementsViews();
+		if (!elementViews.contains(elementView)) {
+			throw new IllegalArgumentException("Unexpected view " + elementView + "; expected one of " + elementViews);
+		}
 		return new BitClientStruct(
-				elementView.get(),
-				streamFactory.createStream(controllerID, viewID),
+				elementView,
+				streamFactory.createStream(controllerID, elementView.localId),
 				streamFactory,
 				controllerID
 		);
 	}
 
-	public Object subscribe(Consumer<long[]> callback) {
+	public Object subscribeFlat(BiConsumer<T[], long[]> callback) {
 		synchronized (listeners) {
-			callback.accept(Arrays.copyOf(controllerIDs, controllerIDs.length));
+			if (finishedInitialization) {
+				callback.accept(
+						elements == null ? null : Arrays.copyOf(elements, elements.length),
+						Arrays.copyOf(controllerIDs, controllerIDs.length)
+				);
+			}
 			listeners.add(callback);
 		}
 
 		return callback;
+	}
+
+	public Object subscribeNested(Consumer<long[]> callback) {
+		return subscribeFlat((_, controllerIDs) -> callback.accept(controllerIDs));
 	}
 
 	public void cancelSubscription(Object subscription) {

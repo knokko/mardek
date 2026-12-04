@@ -7,12 +7,13 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStructList
+import mardek.content.inventory.ItemType
 import mardek.editor.client.component.input.BitserTextField
 import mardek.editor.client.component.tracking.InlineStructsSaveButton
 import mardek.editor.client.template.StructListOverview
 import mardek.editor.view.ItemTypeView
 
-class ItemTypeOverview(list: BitClientStructList) : StructListOverview(list) {
+class ItemTypeOverview(list: BitClientStructList<ItemType>) : StructListOverview<ItemType>(list) {
 
 	init {
 		columns.add(Column(
@@ -39,5 +40,5 @@ class ItemTypeOverview(list: BitClientStructList) : StructListOverview(list) {
 		}
 	}
 
-	override fun getViewId() = 1
+	override fun getElementView() = ItemTypeView.full
 }

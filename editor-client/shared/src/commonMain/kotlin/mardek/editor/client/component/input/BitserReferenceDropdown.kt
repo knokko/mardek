@@ -27,32 +27,31 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientChangeState
-import com.github.knokko.bitser.connection.BitClientFlatStructList
+import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructReferenceField
+import com.github.knokko.bitser.connection.BitStructListConnectionView
 import kotlinx.coroutines.launch
-import mardek.editor.client.component.tracking.TrackFlatStructList
+import mardek.editor.client.component.tracking.ChildStructList
+import mardek.editor.client.component.tracking.TrackFlatStructListElements
 
 @Composable
 fun <T> BitserReferenceDropdown(
 	field: BitClientStructReferenceField,
-	sourceStruct: BitClientStruct, sourceClass: Class<*>?, sourceFieldName: String, sourceViewID: Int,
+	sourceStruct: BitClientStruct,
+	sourceClass: Class<*>?,
+	sourceFieldName: String,
+	sourceView: BitStructListConnectionView<T>,
 	width: Dp,
 	createText: (T) -> String,
 ) {
 	val mutateScope = rememberCoroutineScope()
-	var options by remember { mutableStateOf<BitClientFlatStructList<T>?>(null) }
+	var optionsList by remember { mutableStateOf<BitClientStructList<T>?>(null) }
 
-	options?.let { InnerBitserReferenceDropdown(field, it, width, createText) }
+	optionsList?.let { InnerBitserReferenceDropdown(field, it, width, createText) }
 
-	DisposableEffect(field) {
-		val optionsSubscription = sourceStruct.subscribeFlatStructList(
-			sourceClass, sourceFieldName, sourceViewID
-		) { mutateScope.launch { options = it } }
-
-		onDispose {
-			sourceStruct.cancelStructListSubscription(sourceClass, sourceFieldName, optionsSubscription)
-		}
+	ChildStructList(mutateScope, sourceStruct, sourceClass, sourceFieldName, sourceView) {
+		optionsList = it
 	}
 }
 
@@ -60,7 +59,7 @@ fun <T> BitserReferenceDropdown(
 @OptIn(ExperimentalMaterial3Api::class)
 private fun <T> InnerBitserReferenceDropdown(
 	field: BitClientStructReferenceField,
-	options: BitClientFlatStructList<T>,
+	optionList: BitClientStructList<T>,
 	width: Dp,
 	createText: (T) -> String,
 ) {
@@ -79,15 +78,14 @@ private fun <T> InnerBitserReferenceDropdown(
 	val selectedIndex = selectableControllerIDs.indexOfFirst { it == selectedControllerID }
 	val textFieldState = rememberTextFieldState()
 
-	LaunchedEffect(selectedIndex) {
+	LaunchedEffect(selectedIndex, selectableOptions) {
 		if (selectedIndex != -1) {
 			textFieldState.edit { replace(0, length, createText(selectableOptions[selectedIndex])) }
 		}
 	}
 
 	ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = {
-		expanded = it
-		if (!expanded) filter = ""
+		if (changeState != BitClientChangeState.UNINITIALIZED) expanded = it
 	}, modifier = Modifier.padding(5.dp)) {
 		OutlinedTextField(
 			state = textFieldState,
@@ -105,11 +103,15 @@ private fun <T> InnerBitserReferenceDropdown(
 				filter = this.toString()
 				expanded = true
 			},
+			enabled = changeState != BitClientChangeState.UNINITIALIZED,
 		)
 
 		ExposedDropdownMenu(expanded = expanded, onDismissRequest = {
 			expanded = false
 			filter = ""
+			if (selectedIndex != -1) {
+				textFieldState.edit { replace(0, length, createText(selectableOptions[selectedIndex])) }
+			}
 		}) {
 			for (index in selectableOptions.indices) {
 				val item = selectableOptions[index]
@@ -128,7 +130,10 @@ private fun <T> InnerBitserReferenceDropdown(
 		}
 	}
 
-	TrackFlatStructList(options)
+	TrackFlatStructListElements(optionList) { newOptions, newControllerIDs -> mutateScope.launch {
+		selectableOptions = newOptions
+		selectableControllerIDs = newControllerIDs
+	} }
 
 	DisposableEffect(field) {
 		val selectedOptionSubscription = field.subscribe(true) { mutateScope.launch {
@@ -136,15 +141,10 @@ private fun <T> InnerBitserReferenceDropdown(
 			expanded = false
 		} }
 		val changeStateSubscription = field.subscribeChangeState { mutateScope.launch { changeState = it } }
-		val selectableOptionsSubscription = options.subscribe { newOptions, newControllerIDs -> mutateScope.launch {
-			selectableOptions = newOptions
-			selectableControllerIDs = newControllerIDs
-		} }
 
 		onDispose {
 			field.cancelSubscription(selectedOptionSubscription)
 			field.cancelSubscription(changeStateSubscription)
-			options.cancelSubscription(selectableOptionsSubscription)
 		}
 	}
 }

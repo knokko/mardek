@@ -6,6 +6,7 @@ import com.github.knokko.bitser.io.BitOutputStream;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 
@@ -100,14 +101,14 @@ public class BitClientStructReferenceField extends BitClientField {
 		return updateReference;
 	}
 
-	public BitClientStruct createConnectionToReference(long controllerID, int viewID) {
-		var childView = view.getStructReferenceViewsOrNull(fieldID).stream().filter(
-				candidate -> candidate.localId == viewID
-		).findAny();
-		if (childView.isEmpty()) throw new IllegalArgumentException("No local view has local ID " + viewID);
+	public BitClientStruct createConnectionToReference(long controllerID, BitStructConnectionView view) {
+		var referenceViews = Objects.requireNonNull(view.getStructReferenceViewsOrNull(fieldID));
+		if (!referenceViews.contains(view)) {
+			throw new IllegalArgumentException("Unexpected view " + view + "; expected one of " + referenceViews);
+		}
 		return new BitClientStruct(
-				childView.get(),
-				streamFactory.createStream(controllerID, viewID),
+				view,
+				streamFactory.createStream(controllerID, view.localId),
 				streamFactory,
 				controllerID
 		);

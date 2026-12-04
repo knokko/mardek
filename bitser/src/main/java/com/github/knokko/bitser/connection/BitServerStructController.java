@@ -9,7 +9,6 @@ import java.io.OutputStream;
 import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -22,7 +21,6 @@ public class BitServerStructController<T> extends BitServerController {
 	final List<BitStructConnectionView> views = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
 	public final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-	final List<Semaphore> onChangeSemaphores = new ArrayList<>();
 
 	public BitServerStructController(BitServerContext context, T structInstance, BitStructProtocol protocol) {
 		super(context);
@@ -102,15 +100,7 @@ public class BitServerStructController<T> extends BitServerController {
 	}
 
 	@Override
-	void addOnChangeSemaphoreIfNotPresent(Semaphore semaphore) {
-		if (!onChangeSemaphores.contains(semaphore)) onChangeSemaphores.add(semaphore);
-	}
-
-	@Override
-	void getChildViews(
-			Deque<BitServerControllerMapping.ViewPair> destination,
-			Collection<BitServerControllerMapping.SemaphorePair> destinationSemaphores
-	) {
+	void getChildViews(Deque<BitServerControllerMapping.ViewPair> destination) {
 		for (int fieldID = 0; fieldID < protocol.getNumFields(); fieldID++) {
 			for (var view : views) {
 
@@ -132,15 +122,6 @@ public class BitServerStructController<T> extends BitServerController {
 						destination.add(new BitServerControllerMapping.ViewPair(structList, structListView));
 					}
 				}
-
-				var flatStructListViews = view.getFlatStructListViewsOrNull(fieldID);
-				if (flatStructListViews != null) {
-					@SuppressWarnings("unchecked")
-					var structList = (List<T>) protocol.getFieldValue(structInstance, fieldID);
-					for (var structListView : flatStructListViews) {
-						destination.add(new BitServerControllerMapping.ViewPair(structList, structListView));
-					}
-				}
 			}
 		}
 	}
@@ -157,7 +138,7 @@ public class BitServerStructController<T> extends BitServerController {
 			Arrays.fill(hasChanges, true);
 		}
 		for (var connection : connections) connection.refreshClient(hasChanges);
-		for (var semaphore : onChangeSemaphores) semaphore.release();
+		context.changeNotifier().notify(protocol.objectClass);
 	}
 
 	@Override

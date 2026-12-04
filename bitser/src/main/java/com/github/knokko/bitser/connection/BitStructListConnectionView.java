@@ -6,14 +6,19 @@ import java.util.List;
 public class BitStructListConnectionView<T> extends BitConnectionView {
 
 	public final BitStructProtocol elementsProtocol;
+	public final BitFlatStructView flatView;
 	private final List<BitStructConnectionView> elementsViews = new ArrayList<>();
 	private int numOperations;
 
 	private boolean closedRegistration;
 
-	public BitStructListConnectionView(int viewID, BitStructProtocol elementsProtocol) {
+	public BitStructListConnectionView(int viewID, BitStructProtocol elementsProtocol, BitFlatStructView flatView) {
 		super(viewID);
+		this.flatView = flatView;
 		this.elementsProtocol = elementsProtocol;
+		if (flatView != null && flatView.protocol != elementsProtocol) {
+			throw new IllegalArgumentException("flatView.protocol must be elementsProtocol");
+		}
 	}
 
 	private void assertRegistrationIsOpen() {
@@ -42,7 +47,7 @@ public class BitStructListConnectionView<T> extends BitConnectionView {
 	}
 
 	private void assertRegistrationIsClosed() {
-		if (!closedRegistration) throw new IllegalStateException("Registration is still open");
+		if (!closedRegistration) throw new IllegalStateException("Registration is still open for " + this);
 	}
 
 	public int getNumOperations() {
@@ -58,5 +63,10 @@ public class BitStructListConnectionView<T> extends BitConnectionView {
 	@Override
 	public BitServerController initializeController(BitServerContext context, Object targetObject) {
 		return new BitServerStructListController<>(context, (List<?>) targetObject, elementsProtocol);
+	}
+
+	@Override
+	public String toString() {
+		return "BitStructListConnectionView(" + elementsProtocol + ")";
 	}
 }

@@ -13,7 +13,6 @@ public class BitStructConnectionView extends BitConnectionView {
 	private final boolean[] flatStructs;
 	private final BitStructConnectionView[][] childStructs;
 	private final List<BitStructListConnectionView<?>>[] structLists;
-	private final List<BitFlatStructListConnectionView<?>>[] flatStructLists;
 	private final BitStructConnectionView[][] referenceStructs;
 	private int numOperations;
 
@@ -34,8 +33,6 @@ public class BitStructConnectionView extends BitConnectionView {
 		this.childStructs = new BitStructConnectionView[numFields][];
 		//noinspection unchecked
 		this.structLists = new List[numFields];
-		//noinspection unchecked
-		this.flatStructLists = new List[numFields];
 		this.referenceStructs = new BitStructConnectionView[numFields][];
 	}
 
@@ -133,26 +130,6 @@ public class BitStructConnectionView extends BitConnectionView {
 		isConstant[fieldID] = constant;
 	}
 
-	public void markFlatStructListField(
-			Class<?> declaringClass, String fieldName,
-			BitFlatStructListConnectionView<?> listView, boolean constant
-	) {
-		assertRegistrationIsOpen();
-
-		int fieldID = protocol.getFieldId(declaringClass, fieldName);
-		var fieldType = protocol.getFieldType(fieldID);
-		if (fieldType != BitStructProtocol.FieldType.STRUCT_LIST) {
-			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct list field");
-		}
-		if (flatStructLists[fieldID] == null) flatStructLists[fieldID] = new ArrayList<>();
-		if (flatStructLists[fieldID].stream().anyMatch(
-				otherView -> otherView.localId == listView.localId
-		)) throw new IllegalArgumentException("Duplicate local ID " + listView.localId);
-		flatStructLists[fieldID].add(listView);
-		canDownloadFlat[fieldID] = true;
-		isConstant[fieldID] = constant;
-	}
-
 	public void markAllSimpleFields(boolean canRead, boolean canWrite) {
 		assertRegistrationIsOpen();
 
@@ -244,12 +221,6 @@ public class BitStructConnectionView extends BitConnectionView {
 		assertRegistrationIsClosed();
 		if (structLists[fieldID] == null) return null;
 		return new ArrayList<>(structLists[fieldID]);
-	}
-
-	List<BitFlatStructListConnectionView<?>> getFlatStructListViewsOrNull(int fieldID) {
-		assertRegistrationIsClosed();
-		if (flatStructLists[fieldID] == null) return null;
-		return new ArrayList<>(flatStructLists[fieldID]);
 	}
 
 	List<BitStructConnectionView> getStructReferenceViewsOrNull(int fieldID) {
