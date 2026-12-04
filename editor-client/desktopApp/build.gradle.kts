@@ -26,6 +26,8 @@ tasks.register("runEditorClient", JavaExec::class) {
     jvmArgs("-XX:+UseZGC")
     jvmArgs("-XX:ZUncommitDelay=1")
     jvmArgs("-XX:SoftMaxHeapSize=500m")
+    jvmArgs("--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED")
+    jvmArgs("--enable-native-access", "ALL-UNNAMED")
 }
 
 tasks.test {
