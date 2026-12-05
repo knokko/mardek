@@ -37,10 +37,14 @@ class FlatStructDeserializer {
 
 				var childView = nextJob.view.getStructOrNull(fieldID);
 				if (childView != null) {
-					hasChildStructs = true;
-					var childJob = new StructJob(childView, nextJob.depth + 1);
-					readStructJobs.add(childJob);
-					nextJob.fieldValues.put(field, childJob);
+					if (protocol.isFieldOptional(fieldID) && !input.read()) {
+						nextJob.fieldValues.put(field, null);
+					} else {
+						hasChildStructs = true;
+						var childJob = new StructJob(childView, nextJob.depth + 1);
+						readStructJobs.add(childJob);
+						nextJob.fieldValues.put(field, childJob);
+					}
 				}
 			}
 

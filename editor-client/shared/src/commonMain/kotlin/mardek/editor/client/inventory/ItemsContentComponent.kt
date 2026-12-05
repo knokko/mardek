@@ -9,13 +9,13 @@ import mardek.editor.view.ItemTypeView
 import mardek.editor.view.ItemView
 
 @Composable
-fun ItemsContentTabs(itemsContent: BitClientStruct, currentTab: NavbarTab) {
+fun ItemsContentTabs(itemsContent: BitClientStruct, statsContent: BitClientStruct, currentTab: NavbarTab) {
 	if (currentTab == NavbarTab.ItemTypes) StructListOverview.ComposeFromParent(
 		itemsContent, "itemTypes", ItemTypeView.mainList, ::ItemTypeOverview
 	)
 	if (currentTab == NavbarTab.Items) {
 		FlatStructListOverview.ComposeFromParent(itemsContent, "items", ItemView.list) {
-			ItemOverview(it, itemsContent)
+			ItemOverview(it, statsContent, itemsContent)
 		}
 	}
 }

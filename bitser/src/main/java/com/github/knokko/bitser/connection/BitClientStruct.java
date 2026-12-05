@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
+
 public class BitClientStruct {
 
 	private final BitStructConnectionView view;
@@ -97,7 +99,7 @@ public class BitClientStruct {
 					} else {
 						long newControllerId;
 						if (view.protocol.isFieldOptional(fieldID) && !fromServer.read()) {
-							newControllerId = -1;
+							newControllerId = NULL_CONTROLLER_ID;
 						} else {
 							newControllerId = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
 									0L, Long.MAX_VALUE, fromServer

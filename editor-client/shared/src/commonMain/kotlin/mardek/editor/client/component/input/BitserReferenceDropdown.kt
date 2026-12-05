@@ -31,6 +31,8 @@ import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructReferenceField
 import com.github.knokko.bitser.connection.BitStructListConnectionView
+import com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTROLLER_ID
+import com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID
 import kotlinx.coroutines.launch
 import mardek.editor.client.component.tracking.ChildStructList
 import mardek.editor.client.component.tracking.TrackFlatStructListElements
@@ -64,7 +66,7 @@ private fun <T> InnerBitserReferenceDropdown(
 	createText: (T) -> String,
 ) {
 	val mutateScope = rememberCoroutineScope()
-	var selectedControllerID by remember { mutableStateOf<Long?>(null) }
+	var selectedControllerID by remember { mutableStateOf(INVALID_CONTROLLER_ID) }
 	var changeState by remember { mutableStateOf(BitClientChangeState.UNINITIALIZED) }
 	var expanded by remember { mutableStateOf(false) }
 	var filter by remember { mutableStateOf("") }
@@ -78,9 +80,11 @@ private fun <T> InnerBitserReferenceDropdown(
 	val selectedIndex = selectableControllerIDs.indexOfFirst { it == selectedControllerID }
 	val textFieldState = rememberTextFieldState()
 
-	LaunchedEffect(selectedIndex, selectableOptions) {
+	LaunchedEffect(selectedIndex, selectableOptions, selectedControllerID) {
 		if (selectedIndex != -1) {
 			textFieldState.edit { replace(0, length, createText(selectableOptions[selectedIndex])) }
+		} else if (selectedControllerID == NULL_CONTROLLER_ID) {
+			textFieldState.edit { replace(0, length, "") }
 		}
 	}
 
@@ -111,8 +115,20 @@ private fun <T> InnerBitserReferenceDropdown(
 			filter = ""
 			if (selectedIndex != -1) {
 				textFieldState.edit { replace(0, length, createText(selectableOptions[selectedIndex])) }
+			} else if (selectedControllerID == NULL_CONTROLLER_ID) {
+				textFieldState.edit { replace(0, length, "") }
 			}
 		}) {
+			if (field.isOptional) {
+				DropdownMenuItem(
+					text = { Text("nothing") },
+					onClick = {
+						expanded = false
+						filter = ""
+						field.set(NULL_CONTROLLER_ID)
+					},
+				)
+			}
 			for (index in selectableOptions.indices) {
 				val item = selectableOptions[index]
 				val itemText = createText(item)

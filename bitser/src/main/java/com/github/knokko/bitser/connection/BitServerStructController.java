@@ -12,6 +12,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
 import static java.lang.Math.toIntExact;
 
 public class BitServerStructController<T> extends BitServerController {
@@ -311,9 +312,12 @@ public class BitServerStructController<T> extends BitServerController {
 								if (!view.canUploadReference(fieldID)) continue;
 								if (!fromClient.read()) continue;
 
-								long newControllerID = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
-										0L, Long.MAX_VALUE, fromClient
-								);
+								long newControllerID = NULL_CONTROLLER_ID;
+								if (!protocol.isFieldOptional(fieldID) || fromClient.read()) {
+									newControllerID = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
+											0L, Long.MAX_VALUE, fromClient
+									);
+								}
 								newValues[fieldID] = newControllerID;
 								hasChanges[fieldID] = true;
 							}
@@ -331,12 +335,16 @@ public class BitServerStructController<T> extends BitServerController {
 											view.protocol.setFieldValue(structInstance, fieldID, newValues[fieldID]);
 										} else {
 											long newControllerID = (Long) newValues[fieldID];
-											var newController = (BitServerStructController<?>) context.controllerMapping().getControllerById(newControllerID);
-											String expectedReferenceLabel = view.protocol.getFieldReferenceLabel(fieldID);
-											if (!expectedReferenceLabel.equals(newController.referenceTargetLabel)) {
-												throw new IllegalArgumentException("Expected reference label " + expectedReferenceLabel + "; but got " + newController.referenceTargetLabel);
+											if (newControllerID == NULL_CONTROLLER_ID) {
+												view.protocol.setFieldValue(structInstance, fieldID, null);
+											} else {
+												var newController = (BitServerStructController<?>) context.controllerMapping().getControllerById(newControllerID);
+												String expectedReferenceLabel = view.protocol.getFieldReferenceLabel(fieldID);
+												if (!expectedReferenceLabel.equals(newController.referenceTargetLabel)) {
+													throw new IllegalArgumentException("Expected reference label " + expectedReferenceLabel + "; but got " + newController.referenceTargetLabel);
+												}
+												view.protocol.setFieldValue(structInstance, fieldID, newController.structInstance);
 											}
-											view.protocol.setFieldValue(structInstance, fieldID, newController.structInstance);
 										}
 									}
 								}

@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import static com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTROLLER_ID;
+
 class BitClientStructListField extends BitClientField {
 
 	private record Listener<T>(
@@ -16,8 +18,7 @@ class BitClientStructListField extends BitClientField {
 			BitStructListConnectionView<T> view
 	) {}
 
-	private boolean finishedInitialization = false;
-	private long serverControllerID = -1L;
+	private long serverControllerID = INVALID_CONTROLLER_ID;
 	private final BitClientStream.Factory streamFactory;
 	private final List<Listener<?>> listeners = new ArrayList<>();
 
@@ -52,7 +53,6 @@ class BitClientStructListField extends BitClientField {
 	@Override
 	synchronized void postReadFromServerInitial() {
 		if (view.shouldDownloadDuringInitialization(fieldID)) notifyListeners();
-		finishedInitialization = true;
 	}
 
 	@Override
@@ -74,7 +74,7 @@ class BitClientStructListField extends BitClientField {
 		var listener = new Listener<>(updateStructList, listView);
 		listeners.add(listener);
 
-		if (finishedInitialization) {
+		if (serverControllerID != INVALID_CONTROLLER_ID) {
 			var childViews = Objects.requireNonNull(view.getStructListViewsOrNull(fieldID));
 			if (!childViews.contains(listView)) {
 				throw new IllegalArgumentException("Unexpected view " + listView + "; expected one of " + childViews);

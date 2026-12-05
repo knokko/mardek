@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientChangeState
 import com.github.knokko.bitser.connection.BitClientSimpleFlatField
 import kotlinx.coroutines.launch
+import java.lang.Float.parseFloat
 import java.lang.Integer.parseInt
 
 @Composable
@@ -94,6 +95,20 @@ fun BitserIntField(field: BitClientSimpleFlatField<Int>, width: Dp? = null) = Bi
 		try {
 			val intValue = parseInt(this.toString())
 			isValid.value = field.set(intValue)
+		} catch (_: NumberFormatException) {
+			isValid.value = false
+		}
+	},
+)
+
+@Composable
+fun BitserFloatField(field: BitClientSimpleFlatField<Float>, width: Dp? = null) = BitserEditField(
+	field = field,
+	modifier = baseModifier(width),
+	onChange = { isValid ->
+		try {
+			val floatValue = parseFloat(this.toString())
+			isValid.value = field.set(floatValue)
 		} catch (_: NumberFormatException) {
 			isValid.value = false
 		}

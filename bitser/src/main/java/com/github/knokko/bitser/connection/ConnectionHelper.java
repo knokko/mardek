@@ -7,6 +7,17 @@ import java.io.ByteArrayOutputStream;
 
 public class ConnectionHelper {
 
+	/**
+	 * This negative controller ID indicates that the corresponding controller/value is <b>null</b>.
+	 */
+	public static final long NULL_CONTROLLER_ID = -1L;
+
+	/**
+	 * This negative controller ID is invalid, and is typically used to indicate that the real controller ID hasn't
+	 * been fetched from the server yet.
+	 */
+	public static final long INVALID_CONTROLLER_ID = -2L;
+
 	@FunctionalInterface
 	public interface BitWriter {
 

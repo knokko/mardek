@@ -9,6 +9,7 @@ import mardek.content.inventory.EquipmentProperties
 import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
+import mardek.content.stats.Element
 
 object ItemView {
 
@@ -38,6 +39,10 @@ object ItemView {
 			null, "type",
 			listOf(ItemTypeView.nameOnlyReference), true, true
 		)
+		fullItem.markStructReferenceField(
+			null, "element",
+			listOf(ElementView.nameOnlyReference), true, true
+		)
 		fullItem.markChildStructField(
 			null, "equipment", listOf(equipment), true
 		)
@@ -47,9 +52,14 @@ object ItemView {
 		flatTypeInfo.markSimpleField(null, "displayName")
 		flatTypeInfo.finishRegistration()
 
+		val flatElementInfo = BitFlatStructView(BITSER.getProtocol(Element::class.java))
+		flatElementInfo.markSimpleField(null, "properName")
+		flatElementInfo.finishRegistration()
+
 		val flatItemInfo = BitFlatStructView(fullItem.protocol)
 		flatItemInfo.markSimpleField(null, "displayName")
 		flatItemInfo.markStructField(null, "type", flatTypeInfo)
+		flatItemInfo.markStructField(null, "element", flatElementInfo)
 		flatItemInfo.markSimpleField(null, "cost")
 		flatItemInfo.finishRegistration()
 

@@ -20,4 +20,8 @@ abstract class BitClientField {
 	abstract void setFromServer(Object newServerValue);
 
 	abstract void save(BitOutputStream output) throws Throwable;
+
+	public boolean isOptional() {
+		return view.protocol.isFieldOptional(fieldID);
+	}
 }

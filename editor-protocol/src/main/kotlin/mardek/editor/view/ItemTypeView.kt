@@ -9,7 +9,6 @@ import mardek.content.inventory.ItemType
 
 object ItemTypeView {
 
-	val nameOnly = BitFlatStructView(BITSER.getProtocol(ItemType::class.java))
 	val flatList: BitStructListConnectionView<ItemType>
 	val full = BitStructConnectionView(1, BITSER.getProtocol(ItemType::class.java))
 	val mainList: BitStructListConnectionView<ItemType>
@@ -17,11 +16,11 @@ object ItemTypeView {
 	val nameOnlyReference = BitStructConnectionView(
 		2, BITSER.getProtocol(ItemType::class.java)
 	)
-	val nameOnlyReferenceList: BitStructListConnectionView<ItemType>
 
 	val operationAdd: BitStructListOperation<ItemType>
 
 	init {
+		val nameOnly = BitFlatStructView(BITSER.getProtocol(ItemType::class.java))
 		nameOnly.markSimpleField(null, "displayName")
 		nameOnly.finishRegistration()
 
@@ -38,9 +37,5 @@ object ItemTypeView {
 
 		nameOnlyReference.markSimpleField(null, "displayName", true, false)
 		nameOnlyReference.finishRegistration()
-
-		nameOnlyReferenceList = BitStructListConnectionView<ItemType>(2, nameOnly.protocol, null)
-		nameOnlyReferenceList.addElementsView(nameOnlyReference)
-		nameOnlyReferenceList.finishRegistration()
 	}
 }

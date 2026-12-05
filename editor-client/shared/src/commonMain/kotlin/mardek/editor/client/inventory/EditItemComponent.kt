@@ -15,11 +15,17 @@ import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor.view.ElementView
 import mardek.editor.view.ItemTypeView
 import mardek.editor.view.ItemView
 
 @Composable
-fun EditItemComponent(item: BitClientStruct, itemsContent: BitClientStruct, goBack: () -> Unit) {
+fun EditItemComponent(
+	item: BitClientStruct,
+	itemsContent: BitClientStruct,
+	statsContent: BitClientStruct,
+	goBack: () -> Unit,
+) {
 	val mutateScope = rememberCoroutineScope()
 	var equipment by remember { mutableStateOf<BitClientStruct?>(null) }
 	var weapon by remember { mutableStateOf<BitClientStruct?>(null) }
@@ -34,7 +40,10 @@ fun EditItemComponent(item: BitClientStruct, itemsContent: BitClientStruct, goBa
 			item, "type", "Type", 200.dp,
 			itemsContent, "itemTypes", ItemTypeView.flatList,
 		) { it.displayName }
-		// TODO BITSER Element
+		EditComponents.ReferenceDropdownRow(
+			item, "element", "Element", 100.dp,
+			statsContent, "elements", ElementView.flatList,
+		) { it.properName }
 		equipment?.let { EquipmentPropertiesComponent(it, mutateScope) { newWeapon -> weapon = newWeapon } }
 		weapon?.let { WeaponPropertiesComponent(it) }
 
@@ -66,4 +75,6 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct) {
 	EditComponents.HeaderRow("Weapon properties")
 	EditComponents.IntFieldRow(weapon, "hitChance", "Hit chance", 50.dp, "%")
 	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp, "%")
+	EditComponents.FloatFieldRow(weapon, "hpDrain", "HP Drain", 50.dp, "(between 0.0 and 1.0)")
+	EditComponents.FloatFieldRow(weapon, "mpDrain", "MP Drain", 50.dp, "(between 0.0 and 1.0)")
 }

@@ -23,6 +23,7 @@ import org.jetbrains.compose.resources.painterResource
 
 class ItemOverview(
 	list: BitClientStructList<Item>,
+	private val statsContent: BitClientStruct,
 	private val itemsContent: BitClientStruct,
 ) : FlatStructListOverview<Item>(list) {
 
@@ -40,6 +41,12 @@ class ItemOverview(
 			modifier = Modifier.width(250.dp),
 		) { element, _ ->
 			BitserText(element.type.displayName)
+		})
+		columns.add(Column(
+			title = "Element",
+			modifier = Modifier.width(100.dp),
+		) { element, _ ->
+			BitserText(element.element?.properName ?: "")
 		})
 		columns.add(Column(
 			title = "Cost",
@@ -84,6 +91,6 @@ class ItemOverview(
 	@Composable
 	private fun RenderEditScreen(controllerToEdit: Long) {
 		val item = list.createConnectionToElement(controllerToEdit, ItemView.fullItem)
-		EditItemComponent(item, itemsContent) { itemControllerToEdit.value = null }
+		EditItemComponent(item, itemsContent, statsContent) { itemControllerToEdit.value = null }
 	}
 }

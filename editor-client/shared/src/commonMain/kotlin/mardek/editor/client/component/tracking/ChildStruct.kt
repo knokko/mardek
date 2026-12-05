@@ -22,7 +22,7 @@ fun ChildStruct(
 			mutateScope.launch {
 				currentChild?.close()
 				currentChild = it
-				it.start()
+				it?.start()
 				callback(it)
 			}
 		}

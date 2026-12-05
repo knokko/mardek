@@ -1,5 +1,6 @@
 package com.github.knokko.bitser.connection;
 
+import com.github.knokko.bitser.exceptions.InvalidBitValueException;
 import com.github.knokko.bitser.io.BitOutputStream;
 
 import java.util.ArrayList;
@@ -38,8 +39,14 @@ class FlatStructSerializer {
 
 				var childView = nextJob.view.getStructOrNull(fieldID);
 				if (childView != null) {
-					var childController = Objects.requireNonNull(controllerMapping.getControllerByTarget(fieldValue));
-					structJobs.add(new StructJob(fieldValue, childView, (BitServerStructController<?>) childController));
+					if (protocol.isFieldOptional(fieldID)) output.write(fieldValue != null);
+					if (fieldValue != null) {
+						var childController = controllerMapping.getControllerByTarget(fieldValue);
+						if (childController == null) {
+							throw new InvalidBitValueException("Can't find controller for " + fieldValue);
+						}
+						structJobs.add(new StructJob(fieldValue, childView, (BitServerStructController<?>) childController));
+					}
 				}
 			}
 		}

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import mardek.editor.client.component.input.BitserBigTextField
+import mardek.editor.client.component.input.BitserFloatField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
 import mardek.editor.client.component.input.BitserTextField
@@ -48,6 +49,13 @@ object EditComponents {
 		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp, suffix: String = ""
 	) = FieldRow(label, suffix) {
 		BitserIntField(structInstance.getSimpleField(null, fieldName), width)
+	}
+
+	@Composable
+	fun FloatFieldRow(
+		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp, suffix: String = ""
+	) = FieldRow(label, suffix) {
+		BitserFloatField(structInstance.getSimpleField(null, fieldName), width)
 	}
 
 	@Composable

@@ -9,12 +9,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import static com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTROLLER_ID;
+import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
+
 class BitClientChildStructField extends BitClientField {
 
 	private record Listener(Consumer<BitClientStruct> callback, BitStructConnectionView view) {}
 
-	private boolean finishedInitialization = false;
-	private long serverControllerID = -1L;
+	private long serverControllerID = INVALID_CONTROLLER_ID;
 	private final BitClientStream.Factory streamFactory;
 	private final List<Listener> listeners = new ArrayList<>();
 
@@ -27,7 +29,7 @@ class BitClientChildStructField extends BitClientField {
 	void readFromServerInitial(BitInputStream input) throws Throwable {
 		if (view.shouldDownloadDuringInitialization(fieldID)) {
 			if (view.protocol.isFieldOptional(fieldID) && !input.read()) {
-				serverControllerID = -1;
+				serverControllerID = NULL_CONTROLLER_ID;
 			} else {
 				serverControllerID = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
 						0L, Long.MAX_VALUE, input
@@ -38,10 +40,9 @@ class BitClientChildStructField extends BitClientField {
 
 	@Override
 	synchronized void postReadFromServerInitial() {
-		finishedInitialization = true;
 		if (view.shouldDownloadDuringInitialization(fieldID)) {
 			for (var listener : listeners) {
-				if (serverControllerID == -1) {
+				if (serverControllerID == NULL_CONTROLLER_ID) {
 					listener.callback.accept(null);
 				} else {
 					var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
@@ -63,7 +64,7 @@ class BitClientChildStructField extends BitClientField {
 
 		if (oldControllerID != serverControllerID) {
 			for (var listener : listeners) {
-				if (serverControllerID == -1) {
+				if (serverControllerID == NULL_CONTROLLER_ID) {
 					listener.callback.accept(null);
 				} else {
 					var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
@@ -90,8 +91,8 @@ class BitClientChildStructField extends BitClientField {
 		var listener = new Listener(updateChildStruct, childView);
 		listeners.add(listener);
 
-		if (finishedInitialization) {
-			if (serverControllerID == -1) {
+		if (serverControllerID != INVALID_CONTROLLER_ID) {
+			if (serverControllerID == NULL_CONTROLLER_ID) {
 				updateChildStruct.accept(null);
 			} else {
 				var childStream = streamFactory.createStream(serverControllerID, childView.localId);

@@ -16,6 +16,7 @@ import mardek.editor.client.navbar.EditorClientNavbar
 import mardek.editor.client.navbar.NavbarTab
 import mardek.editor.view.ContentView
 import mardek.editor.view.ItemsContentView
+import mardek.editor.view.StatsContentView
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -42,15 +43,21 @@ private fun InnerApp(
     testRunState: TestRunState,
 ) {
     val mutateScope = rememberCoroutineScope()
+    var statsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var itemsContent by remember { mutableStateOf<BitClientStruct?>(null) }
 
     var currentTab by remember { mutableStateOf(NavbarTab.Settings) }
     Column(modifier = Modifier.fillMaxWidth()) {
         EditorClientNavbar(currentTab) { currentTab = it }
-        itemsContent?.let { ItemsContentTabs(it, currentTab) }
+        itemsContent?.let { itemsContent -> statsContent?.let {
+            ItemsContentTabs(itemsContent, it, currentTab)
+        } }
         FileTabs(wrappedContent, currentTab, testRunState)
     }
 
+    ChildStruct(mutateScope, content, null, "stats", StatsContentView.statsContent) {
+        statsContent = it
+    }
     ChildStruct(mutateScope, content, null, "items", ItemsContentView.itemsContent) {
         itemsContent = it
     }

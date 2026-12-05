@@ -9,6 +9,7 @@ object ContentView {
 	val content = BitStructConnectionView(1, BITSER.getProtocol(Content::class.java))
 
 	init {
+		content.markChildStructField(null, "stats", listOf(StatsContentView.statsContent), true)
 		content.markChildStructField(null, "items", listOf(ItemsContentView.itemsContent), true)
 		content.finishRegistration()
 	}

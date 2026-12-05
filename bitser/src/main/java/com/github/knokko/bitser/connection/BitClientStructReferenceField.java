@@ -10,10 +10,13 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 
+import static com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTROLLER_ID;
+import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
+
 public class BitClientStructReferenceField extends BitClientField {
 
-	private long serverControllerID = -1L;
-	private long localControllerID = -1L;
+	private long serverControllerID = INVALID_CONTROLLER_ID;
+	private long localControllerID = INVALID_CONTROLLER_ID;
 	private BitClientChangeState changeState = BitClientChangeState.UNINITIALIZED;
 	private final List<LongConsumer> serverListeners = new ArrayList<>();
 	private final List<LongConsumer> localListeners = new ArrayList<>();
@@ -28,9 +31,13 @@ public class BitClientStructReferenceField extends BitClientField {
 	@Override
 	void readFromServerInitial(BitInputStream input) throws Throwable {
 		if (view.shouldDownloadDuringInitialization(fieldID)) {
-			serverControllerID = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
-					0L, Long.MAX_VALUE, input
-			);
+			if (view.protocol.isFieldOptional(fieldID) && !input.read()) {
+				serverControllerID = NULL_CONTROLLER_ID;
+			} else {
+				serverControllerID = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
+						0L, Long.MAX_VALUE, input
+				);
+			}
 		}
 	}
 
@@ -53,7 +60,7 @@ public class BitClientStructReferenceField extends BitClientField {
 		if (changeState != BitClientChangeState.UP_TO_DATE) {
 			if (serverControllerID == localControllerID) {
 				changeState = BitClientChangeState.UP_TO_DATE;
-				localControllerID = -1L;
+				localControllerID = INVALID_CONTROLLER_ID;
 
 				for (var listener : changeStateListeners) listener.accept(BitClientChangeState.UP_TO_DATE);
 			}
@@ -77,9 +84,14 @@ public class BitClientStructReferenceField extends BitClientField {
 		}
 
 		output.write(true);
-		IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
-				localControllerID, 0L, Long.MAX_VALUE, output
-		);
+		if (localControllerID == NULL_CONTROLLER_ID) {
+			output.write(false);
+		} else {
+			output.write(true);
+			IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
+					localControllerID, 0L, Long.MAX_VALUE, output
+			);
+		}
 
 		changeState = BitClientChangeState.SAVING;
 
@@ -132,7 +144,7 @@ public class BitClientStructReferenceField extends BitClientField {
 		var oldChangeState = changeState;
 		if (serverControllerID == newControllerID) {
 			changeState = BitClientChangeState.UP_TO_DATE;
-			localControllerID = -1L;
+			localControllerID = INVALID_CONTROLLER_ID;
 		} else {
 			changeState = BitClientChangeState.MODIFIED;
 			localControllerID = newControllerID;
