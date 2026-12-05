@@ -16,6 +16,7 @@ dependencies {
 	implementation(libs.memory.query)
 	implementation(libs.kwik)
 	implementation(project(":content"))
+	compileOnly("com.github.knokko.vk-compressor:kim3:${libs.versions.vk.compressor.get()}")
 	add("zipImplementation", project(":editor-protocol"))
 }
 
