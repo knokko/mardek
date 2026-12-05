@@ -29,7 +29,7 @@ fun EditItemComponent(item: BitClientStruct, itemsContent: BitClientStruct, goBa
 		EditComponents.TextFieldRow(item, "displayName", "Display name", 200.dp)
 		// TODO BITSER Sprite
 		EditComponents.TextAreaRows(item, "description", "Description", 900.dp, 100.dp)
-		EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp)
+		EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp, "gold")
 		EditComponents.ReferenceDropdownRow(
 			item, "type", "Type", 200.dp,
 			itemsContent, "itemTypes", ItemTypeView.flatList,
@@ -55,6 +55,7 @@ fun EquipmentPropertiesComponent(equipment: BitClientStruct, mutateScope: Corout
 		"charismaticPerformanceChance",
 		"Charismatic performance chance",
 		50.dp,
+		"%"
 	)
 
 	ChildStruct(mutateScope, equipment, null, "weapon", ItemView.weapon, setWeapon)
@@ -63,6 +64,6 @@ fun EquipmentPropertiesComponent(equipment: BitClientStruct, mutateScope: Corout
 @Composable
 fun WeaponPropertiesComponent(weapon: BitClientStruct) {
 	EditComponents.HeaderRow("Weapon properties")
-	EditComponents.IntFieldRow(weapon, "hitChance", "Hit chance", 50.dp)
-	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp)
+	EditComponents.IntFieldRow(weapon, "hitChance", "Hit chance", 50.dp, "%")
+	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp, "%")
 }

@@ -26,20 +26,27 @@ object EditComponents {
 	}
 
 	@Composable
-	fun FieldRow(label: String, inputField: @Composable () -> Unit) {
+	fun FieldRow(label: String, suffix: String, inputField: @Composable () -> Unit) {
 		Row {
 			Column(modifier = Modifier.align(Alignment.CenterVertically)) { Text("$label: ", fontSize = 1.05.em) }
 			Column(modifier = Modifier.align(Alignment.CenterVertically)) { inputField() }
+			if (suffix.isNotEmpty()) {
+				Column(modifier = Modifier.align(Alignment.CenterVertically)) { Text(suffix, fontSize = 1.05.em) }
+			}
 		}
 	}
 
 	@Composable
-	fun TextFieldRow(structInstance: BitClientStruct, fieldName: String, label: String, width: Dp) = FieldRow(label) {
+	fun TextFieldRow(
+		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp, suffix: String = ""
+	) = FieldRow(label, suffix) {
 		BitserTextField(structInstance.getSimpleField(null, fieldName), width)
 	}
 
 	@Composable
-	fun IntFieldRow(structInstance: BitClientStruct, fieldName: String, label: String, width: Dp) = FieldRow(label) {
+	fun IntFieldRow(
+		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp, suffix: String = ""
+	) = FieldRow(label, suffix) {
 		BitserIntField(structInstance.getSimpleField(null, fieldName), width)
 	}
 
@@ -53,8 +60,8 @@ object EditComponents {
 	fun <T> ReferenceDropdownRow(
 		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp,
 		sourceStruct: BitClientStruct, sourceFieldName: String, sourceView: BitStructListConnectionView<T>,
-		createText: (T) -> String,
-	) = FieldRow(label) {
+		suffix: String = "", createText: (T) -> String,
+	) = FieldRow(label, suffix) {
 		BitserReferenceDropdown(
 			structInstance.getStructReferenceField(null, fieldName),
 			sourceStruct, null, sourceFieldName, sourceView, width, createText,
