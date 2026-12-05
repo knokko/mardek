@@ -40,23 +40,29 @@ class ProtocolFactory {
 					}
 				}
 
-				if (field.bitField() instanceof BitCollectionFieldWrapper) {
+				String elementsReferenceTargetLabel = null;
+				if (field.bitField() instanceof BitCollectionFieldWrapper collectionField) {
 					fieldType = BitStructProtocol.FieldType.COLLECTION;
 
 					if (List.class.isAssignableFrom(field.classField().getType())) {
-						var elementsWrapper = ((BitCollectionFieldWrapper) field.bitField()).valuesWrapper;
+						var elementsWrapper = collectionField.valuesWrapper;
 						if (elementsWrapper instanceof StructFieldWrapper) {
 							fieldType = BitStructProtocol.FieldType.STRUCT_LIST;
 						}
 					}
+
+					elementsReferenceTargetLabel = collectionField.valuesWrapper.field.referenceTargetLabel;
 				}
 
-				if (field.bitField() instanceof ReferenceFieldWrapper) {
+				String referenceLabel = null;
+				if (field.bitField() instanceof ReferenceFieldWrapper referenceField) {
 					fieldType = BitStructProtocol.FieldType.REFERENCE;
+					referenceLabel = referenceField.label;
 				}
 
 				protocol.addField(
 						field.classField(), field.bitField().field.optional, fieldType,
+						referenceLabel, field.bitField().field.referenceTargetLabel, elementsReferenceTargetLabel,
 						(output, value) -> field.bitField().writeFlat(bitser, output, value),
 						input -> field.bitField().readFlat(bitser, input)
 				);

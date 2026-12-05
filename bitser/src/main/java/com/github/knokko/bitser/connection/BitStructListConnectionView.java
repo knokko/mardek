@@ -61,8 +61,12 @@ public class BitStructListConnectionView<T> extends BitConnectionView {
 	}
 
 	@Override
-	public BitServerController initializeController(BitServerContext context, Object targetObject) {
-		return new BitServerStructListController<>(context, (List<?>) targetObject, elementsProtocol);
+	public BitServerController initializeController(
+			BitServerContext context, Object targetObject, String referenceTargetLabel
+	) {
+		return new BitServerStructListController<>(
+				context, (List<?>) targetObject, elementsProtocol, referenceTargetLabel
+		);
 	}
 
 	@Override

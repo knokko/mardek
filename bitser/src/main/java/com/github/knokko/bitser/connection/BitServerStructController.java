@@ -18,14 +18,19 @@ public class BitServerStructController<T> extends BitServerController {
 
 	public final T structInstance;
 	final BitStructProtocol protocol;
+	private final String referenceTargetLabel;
 	final List<BitStructConnectionView> views = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
 	public final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
-	public BitServerStructController(BitServerContext context, T structInstance, BitStructProtocol protocol) {
+	public BitServerStructController(
+			BitServerContext context, T structInstance,
+			BitStructProtocol protocol, String referenceTargetLabel
+	) {
 		super(context);
 		this.structInstance = structInstance;
 		this.protocol = protocol;
+		this.referenceTargetLabel = referenceTargetLabel;
 	}
 
 	@Override
@@ -106,20 +111,26 @@ public class BitServerStructController<T> extends BitServerController {
 
 				var childStructViews = view.getChildStructViewsOrNull(fieldID);
 				if (childStructViews != null) {
+					String referenceTargetLabel = protocol.getFieldReferenceTargetLabelOrNull(fieldID);
 					var childStruct = protocol.getFieldValue(structInstance, fieldID);
 					if (childStruct != null) {
 						for (var childView : childStructViews) {
-							destination.add(new BitServerControllerMapping.ViewPair(childStruct, childView));
+							destination.add(new BitServerControllerMapping.ViewPair(
+									childStruct, childView, referenceTargetLabel
+							));
 						}
 					}
 				}
 
 				var structListViews = view.getStructListViewsOrNull(fieldID);
 				if (structListViews != null) {
+					String elementsReferenceTargetLabel = protocol.getFieldElementsReferenceTargetLabelOrNull(fieldID);
 					@SuppressWarnings("unchecked")
 					var structList = (List<T>) protocol.getFieldValue(structInstance, fieldID);
 					for (var structListView : structListViews) {
-						destination.add(new BitServerControllerMapping.ViewPair(structList, structListView));
+						destination.add(new BitServerControllerMapping.ViewPair(
+								structList, structListView, elementsReferenceTargetLabel
+						));
 					}
 				}
 			}
@@ -320,10 +331,12 @@ public class BitServerStructController<T> extends BitServerController {
 											view.protocol.setFieldValue(structInstance, fieldID, newValues[fieldID]);
 										} else {
 											long newControllerID = (Long) newValues[fieldID];
-											var newController = context.controllerMapping().getControllerById(newControllerID);
-											var newValue = ((BitServerStructController<?>) newController).structInstance;
-											// TODO BITSER Validate this
-											view.protocol.setFieldValue(structInstance, fieldID, newValue);
+											var newController = (BitServerStructController<?>) context.controllerMapping().getControllerById(newControllerID);
+											String expectedReferenceLabel = view.protocol.getFieldReferenceLabel(fieldID);
+											if (!expectedReferenceLabel.equals(newController.referenceTargetLabel)) {
+												throw new IllegalArgumentException("Expected reference label " + expectedReferenceLabel + "; but got " + newController.referenceTargetLabel);
+											}
+											view.protocol.setFieldValue(structInstance, fieldID, newController.structInstance);
 										}
 									}
 								}

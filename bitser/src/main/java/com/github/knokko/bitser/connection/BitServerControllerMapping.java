@@ -6,7 +6,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class BitServerControllerMapping {
 
-	record ViewPair(Object targetObject, BitConnectionView view) {}
+	record ViewPair(Object targetObject, BitConnectionView view, String referenceTargetLabel) {}
 
 	private final Map<BitServerController, Long> controllerToID = new IdentityHashMap<>();
 	private final Map<Long, BitServerController> idToController = new HashMap<>();
@@ -18,14 +18,15 @@ public class BitServerControllerMapping {
 	public void addIfNotPresent(
 			BitServerContext context,
 			Collection<?> objects,
-			List<? extends BitConnectionView> views
+			List<? extends BitConnectionView> views,
+			String referenceTargetLabel
 	) {
 		lock.writeLock().lock();
 		try {
 			var remainingViews = new ArrayDeque<ViewPair>();
 
 			for (var object : objects) {
-				for (var view : views.reversed()) remainingViews.push(new ViewPair(object, view));
+				for (var view : views.reversed()) remainingViews.push(new ViewPair(object, view, referenceTargetLabel));
 			}
 
 			while (!remainingViews.isEmpty()) {
@@ -33,7 +34,9 @@ public class BitServerControllerMapping {
 
 				var controller = targetToController.get(nextViewPair.targetObject);
 				if (controller == null) {
-					controller = nextViewPair.view.initializeController(context, nextViewPair.targetObject);
+					controller = nextViewPair.view.initializeController(
+							context, nextViewPair.targetObject, nextViewPair.referenceTargetLabel
+					);
 					controllerToID.put(controller, nextID);
 					idToController.put(nextID, controller);
 					targetToController.put(controller.getTargetObject(), controller);
@@ -75,11 +78,6 @@ public class BitServerControllerMapping {
 		} finally {
 			lock.readLock().unlock();
 		}
-	}
-
-	public <T> BitServerStructListController<T> getListController(List<T> target) {
-		//noinspection unchecked
-		return (BitServerStructListController<T>) getControllerByTarget(target);
 	}
 
 	public void close() {

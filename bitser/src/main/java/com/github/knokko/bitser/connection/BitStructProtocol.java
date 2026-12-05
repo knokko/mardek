@@ -46,6 +46,9 @@ public class BitStructProtocol {
 			int id,
 			boolean isOptional,
 			FieldType type,
+			String referenceLabel,
+			String referenceTargetLabel,
+			String elementsReferenceTargetLabel,
 			Field classField,
 			Serializer flatSerializer, Deserializer flatDeserializer,
 			Function<Object, Object> getFieldValue,
@@ -74,13 +77,16 @@ public class BitStructProtocol {
 
 	public void addField(
 			Field field, boolean isOptional, FieldType type,
+			String referenceLabel, String referenceTargetLabel, String elementsReferenceTargetLabel,
 			Serializer flatSerializer, Deserializer flatDeserializer
 	) {
 		if (finishedRegistration) throw new IllegalStateException("Registration is finished");
 
 		int fieldID = numFields;
 		FieldInfo fieldInfo = new FieldInfo(
-				fieldID, isOptional, type, field, flatSerializer, flatDeserializer,
+				fieldID, isOptional, type,
+				referenceLabel, referenceTargetLabel, elementsReferenceTargetLabel,
+				field, flatSerializer, flatDeserializer,
 				structInstance -> {
 					try {
 						return field.get(structInstance);
@@ -149,6 +155,18 @@ public class BitStructProtocol {
 
 	FieldType getFieldType(int fieldID) {
 		return idToInfo[fieldID].type;
+	}
+
+	String getFieldReferenceLabel(int fieldID) {
+		return Objects.requireNonNull(idToInfo[fieldID].referenceLabel);
+	}
+
+	String getFieldReferenceTargetLabelOrNull(int fieldID) {
+		return idToInfo[fieldID].referenceTargetLabel;
+	}
+
+	String getFieldElementsReferenceTargetLabelOrNull(int fieldID) {
+		return idToInfo[fieldID].elementsReferenceTargetLabel;
 	}
 
 	boolean isFieldOptional(int fieldID) {

@@ -8,5 +8,7 @@ public abstract class BitConnectionView {
 		this.localId = localId;
 	}
 
-	public abstract BitServerController initializeController(BitServerContext context, Object targetObject);
+	public abstract BitServerController initializeController(
+			BitServerContext context, Object targetObject, String referenceTargetLabel
+	);
 }

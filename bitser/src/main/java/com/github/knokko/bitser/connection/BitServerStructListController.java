@@ -22,6 +22,7 @@ public class BitServerStructListController<T> extends BitServerController {
 
 	public final List<T> structList;
 	final BitStructProtocol elementsProtocol;
+	private final String elementsReferenceTargetLabel;
 	final List<BitStructListConnectionView<T>> views = new ArrayList<>();
 	final List<BitStructConnectionView> elementsViews = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
@@ -31,11 +32,13 @@ public class BitServerStructListController<T> extends BitServerController {
 	private volatile boolean isClosed;
 
 	public BitServerStructListController(
-			BitServerContext context, List<T> structList, BitStructProtocol elementsProtocol
+			BitServerContext context, List<T> structList,
+			BitStructProtocol elementsProtocol, String elementsReferenceTargetLabel
 	) {
 		super(context);
 		this.structList = structList;
 		this.elementsProtocol = elementsProtocol;
+		this.elementsReferenceTargetLabel = elementsReferenceTargetLabel;
 
 		var flatUpdateThread = new Thread(this::runFlatUpdateThread);
 		flatUpdateThread.setName("BitServerStructListController.runFlatUpdateThread");
@@ -151,7 +154,7 @@ public class BitServerStructListController<T> extends BitServerController {
 	void getChildViews(Deque<BitServerControllerMapping.ViewPair> destination) {
 		for (var element : structList) {
 			for (var view : elementsViews) {
-				destination.add(new BitServerControllerMapping.ViewPair(element, view));
+				destination.add(new BitServerControllerMapping.ViewPair(element, view, elementsReferenceTargetLabel));
 			}
 		}
 	}
@@ -166,7 +169,9 @@ public class BitServerStructListController<T> extends BitServerController {
 	public void refreshClientConnections() {
 		context.globalLock().readLock().lock();
 		try {
-			context.controllerMapping().addIfNotPresent(context, structList, elementsViews);
+			context.controllerMapping().addIfNotPresent(
+					context, structList, elementsViews, elementsReferenceTargetLabel
+			);
 			hasFlatUpdatesSemaphore.release();
 		} finally {
 			context.globalLock().readLock().unlock();
