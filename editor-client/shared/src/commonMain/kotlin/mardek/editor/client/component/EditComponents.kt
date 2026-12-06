@@ -17,6 +17,7 @@ import mardek.editor.client.component.input.BitserBigTextField
 import mardek.editor.client.component.input.BitserFloatField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
+import mardek.editor.client.component.input.BitserKimSpriteEdit
 import mardek.editor.client.component.input.BitserTextField
 
 object EditComponents {
@@ -74,5 +75,12 @@ object EditComponents {
 			structInstance.getStructReferenceField(null, fieldName),
 			sourceStruct, null, sourceFieldName, sourceView, width, createText,
 		)
+	}
+
+	@Composable
+	fun KimSpriteRow(
+		structInstance: BitClientStruct, fieldName: String, label: String
+	) = FieldRow(label, "") {
+		BitserKimSpriteEdit(structInstance.getSimpleField(null, fieldName))
 	}
 }

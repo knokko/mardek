@@ -1,6 +1,8 @@
 package com.github.knokko.bitser;
 
 import com.github.knokko.bitser.exceptions.UnexpectedBitserException;
+import com.github.knokko.bitser.io.BitInputStream;
+import com.github.knokko.bitser.io.BitOutputStream;
 import com.github.knokko.bitser.legacy.LegacyStructInstance;
 import com.github.knokko.bitser.legacy.ReferenceLegacyLazyBytes;
 import com.github.knokko.bitser.legacy.SimpleLegacyLazyBytes;
@@ -101,6 +103,19 @@ class StructFieldWrapper extends BitFieldWrapper {
 	}
 
 	@Override
+	void writeFlat(Bitser bitser, BitOutputStream output, Object value) throws Throwable {
+		int allowedIndex = -1;
+		for (int index = 0; index < allowed.length; index++) {
+			if (value.getClass() == allowed[index]) allowedIndex = index;
+		}
+		if (allowedIndex == -1) throw new IllegalArgumentException(
+				"Can't serialize " + value + " flat; supported classes are " + Arrays.toString(allowed)
+		);
+		IntegerBitser.encodeUniformInteger(allowedIndex, 0L, allowed.length - 1L, output);
+		bitser.serialize(value, output);
+	}
+
+	@Override
 	public Object read(Deserializer deserializer, RecursionNode parentNode, String fieldName) throws Throwable {
 		int allowedClassIndex;
 		if (allowed.length > 1) {
@@ -142,6 +157,11 @@ class StructFieldWrapper extends BitFieldWrapper {
 				new RecursionNode(parameters.parentNode(), parameters.fieldName())
 		));
 		return legacyObject;
+	}
+
+	Object readFlat(Bitser bitser, BitInputStream input) throws Throwable {
+		int allowedIndex = (int) IntegerBitser.decodeUniformInteger(0L, allowed.length - 1L, input);
+		return bitser.deserialize(allowed[allowedIndex], input);
 	}
 
 	@Override

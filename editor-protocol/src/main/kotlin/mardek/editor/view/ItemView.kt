@@ -36,6 +36,7 @@ object ItemView {
 		equipment.finishRegistration()
 
 		fullItem.markAllSimpleFields(true, true)
+		fullItem.markStructFieldAsFlat(null, "sprite", true, true)
 		fullItem.markStructReferenceField(
 			null, "type",
 			listOf(ItemTypeView.nameOnlyReference), true, true

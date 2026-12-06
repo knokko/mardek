@@ -110,6 +110,10 @@ public class BitClientSimpleFlatField<T> extends BitClientField {
 		return true;
 	}
 
+	public void resetToServer() {
+		set(serverValue);
+	}
+
 	@Override
 	synchronized void save(BitOutputStream output) throws Throwable {
 		if (!view.canUploadFlat(fieldID)) return;

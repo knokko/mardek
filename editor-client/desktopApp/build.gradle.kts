@@ -1,5 +1,6 @@
 plugins {
     id("compose-repositories")
+    id("vulkan-dependencies")
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
@@ -15,6 +16,10 @@ dependencies {
     implementation(libs.kotlinx.coroutinesSwing)
 
     implementation(libs.compose.uiToolingPreview)
+    for (natives in (project.ext.get("lwjglNatives") as ArrayList<*>)) {
+        runtimeOnly("org.lwjgl:lwjgl-nfd::$natives")
+        runtimeOnly("org.lwjgl:lwjgl-stb::$natives")
+    }
 }
 
 tasks.register("runEditorClient", JavaExec::class) {
@@ -35,12 +40,17 @@ tasks.test {
 }
 
 tasks.shadowJar {
-    exclude("windows/**")
-    exclude("linux/**")
-    exclude("macos/**")
-    exclude("freebsd/**")
-    exclude("org/lwjgl/vulkan/**")
+    for (nativesFolder in arrayOf("windows", "linux", "macos", "freebsd")) {
+        exclude("$nativesFolder/**/harfbuzz/**")
+        exclude("$nativesFolder/**/openal/**")
+        exclude("$nativesFolder/**/sdl/**")
+        exclude("$nativesFolder/**/stb/**")
+        exclude("$nativesFolder/**/zstd/**")
+    }
+    exclude("org/lwjgl/openal/**")
+    exclude("org/lwjgl/sdl/**")
     exclude("org/lwjgl/system/**")
+    exclude("org/lwjgl/vulkan/**")
     exclude("org/joml/**")
     exclude("mardek/audio/**")
     exclude("mardek/content/**")
@@ -48,7 +58,12 @@ tasks.shadowJar {
     exclude("mardek/input/**")
     exclude("mardek/renderer/**")
     exclude("mardek/state/**")
-    exclude("com/github/knokko/boiler/**")
+    exclude("com/github/knokko/boiler/builders/**")
+    exclude("com/github/knokko/boiler/commands/**")
+    exclude("com/github/knokko/boiler/memory/**")
+    exclude("com/github/knokko/boiler/pipelines/**")
+    exclude("com/github/knokko/boiler/window/**")
+    exclude("com/github/knokko/boiler/xr/**")
     manifest {
         attributes["Main-Class"] = "mardek.editor.client.EditorClientMainKt"
         attributes["Enable-Native-Access"] = "ALL-UNNAMED"

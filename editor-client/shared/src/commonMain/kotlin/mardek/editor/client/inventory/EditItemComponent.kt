@@ -32,8 +32,8 @@ fun EditItemComponent(
 
 	Column {
 		EditComponents.HeaderRow("General properties")
+		EditComponents.KimSpriteRow(item, "sprite", "Sprite")
 		EditComponents.TextFieldRow(item, "displayName", "Display name", 200.dp)
-		// TODO BITSER Sprite
 		EditComponents.TextAreaRows(item, "description", "Description", 900.dp, 100.dp)
 		EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp, "gold")
 		EditComponents.ReferenceDropdownRow(

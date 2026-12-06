@@ -31,6 +31,8 @@ kotlin {
             implementation(libs.memory.query)
             implementation(libs.kwik)
             implementation("com.github.knokko.vk-compressor:kim3:${libs.versions.vk.compressor.get()}")
+            implementation(libs.lwjgl.nfd)
+            implementation(libs.lwjgl.stb)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

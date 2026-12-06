@@ -33,6 +33,7 @@ public class BitClientStruct {
 		this.canSaveArray = new boolean[fields.length];
 		for (int fieldID = 0; fieldID < fields.length; fieldID++) {
 			var fieldType = view.protocol.getFieldType(fieldID);
+			if (view.isStructFlat(fieldID)) fieldType = BitStructProtocol.FieldType.SIMPLE;
 			if (fieldType == BitStructProtocol.FieldType.SIMPLE) {
 				var flatField = new BitClientSimpleFlatField<>(view, fieldID);
 				this.fields[fieldID] = flatField;
