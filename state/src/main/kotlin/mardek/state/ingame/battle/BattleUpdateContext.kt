@@ -43,9 +43,9 @@ class BattleUpdateContext(
 	val sounds: FixedSoundEffects,
 
 	/**
-	 * The `NONE`/`PHYSICAL` [Element]
+	 * The default basic attack/weapon element, normally `NONE`/`PHYSICAL` [Element]
 	 */
-	val physicalElement: Element,
+	val defaultWeaponElement: Element,
 
 	/**
 	 * The queue where all sounds-to-be-played should be inserted

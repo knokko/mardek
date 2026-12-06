@@ -368,9 +368,12 @@ object MardekTextStyles {
 		val CHAT_LOG_BOLD = CHAT_LOG_BASE.withDifferentFillColor(BOLD_COLOR)!!
 
 		fun custom(style: DialogueTextStyle) = Vk2dTextStyle(
-			Vk2dTextStyle.FillStyle(style.fillColor),
+			Vk2dTextStyle.FillStyle(srgbToLinear(style.fillColor)),
 			Vk2dTextStyle.StrokeStyle(
-				style.strokeColor, style.strokeWidth, true, style.strokeDistancePower
+				srgbToLinear(style.strokeColor),
+				style.strokeWidth,
+				true,
+				style.strokeDistancePower,
 			)
 		)
 

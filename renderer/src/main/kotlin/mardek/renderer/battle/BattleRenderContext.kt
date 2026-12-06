@@ -16,7 +16,7 @@ class BattleRenderContext(
 		state.statistics,
 		context.userSettings,
 		context.content.audio.fixedEffects,
-		context.content.stats.elements.find { it.rawName == "NONE" }!!,
+		context.content.stats.defaultWeaponElement,
 		context.state.soundQueue,
 		context.campaign.time,
 	)

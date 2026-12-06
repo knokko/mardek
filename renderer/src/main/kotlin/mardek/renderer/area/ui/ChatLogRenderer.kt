@@ -1,5 +1,6 @@
 package mardek.renderer.area.ui
 
+import com.github.knokko.boiler.utilities.ColorPacker.srgbToLinear
 import com.github.knokko.vk2d.text.HarfbuzzChecks.assertHbSuccess
 import com.github.knokko.vk2d.text.TextAlignment
 import mardek.renderer.MardekTextStyles
@@ -31,7 +32,7 @@ internal fun renderChatLog(dialogueContext: DialogueRenderContext) {
 			val heightA = 0.0175f * region.height
 			val lineSpacing = 0.025f * region.height
 			var nameStyle = MardekTextStyles.Dialogue.CHAT_LOG_BASE
-			val customNameColor = entry.speakerElement?.chatLogColor
+			val customNameColor = entry.speakerElement?.chatLogColor?.let { srgbToLinear(it) }
 			if (customNameColor != null) nameStyle = nameStyle.withDifferentFillColor(customNameColor)
 			simpleTextBatch.drawString(
 				entry.speaker, minTextX, textY,

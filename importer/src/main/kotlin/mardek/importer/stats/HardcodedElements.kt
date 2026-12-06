@@ -1,7 +1,6 @@
 package mardek.importer.stats
 
 import com.github.knokko.boiler.utilities.ColorPacker.rgb
-import com.github.knokko.boiler.utilities.ColorPacker.srgbToLinear
 import mardek.content.Content
 import mardek.content.sprite.BcSprite
 import mardek.content.stats.Element
@@ -31,7 +30,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingFire"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_FIRE" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundFire"),
-		chatLogColor = srgbToLinear(rgb(255, 153, 0)),
+		chatLogColor = rgb(255, 153, 0),
 	)
 	val water = Element(
 		id = UUID.fromString("e5ef0cd6-8e44-4c3f-8d63-7e38a0e96e95"),
@@ -45,7 +44,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingWater"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_WATER" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundWater"),
-		chatLogColor = srgbToLinear(rgb(0, 221, 255)),
+		chatLogColor = rgb(0, 221, 255),
 	)
 	val earth = Element(
 		id = UUID.fromString("b520c012-fcd9-4f7e-a176-1bc59ff705ad"),
@@ -59,7 +58,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingEarth"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_EARTH" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundEarth"),
-		chatLogColor = srgbToLinear(rgb(136, 255, 0)),
+		chatLogColor = rgb(136, 255, 0),
 	)
 	val air = Element(
 		id = UUID.fromString("75195446-e263-485c-84c0-6a60141dcbc8"),
@@ -73,7 +72,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingAir"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_AIR" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundAir"),
-		chatLogColor = srgbToLinear(rgb(255, 255, 102)),
+		chatLogColor = rgb(255, 255, 102),
 	)
 	fire.setWeakAgainst(water)
 	water.setWeakAgainst(earth)
@@ -94,7 +93,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingLight"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_LIGHT" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundLight"),
-		chatLogColor = srgbToLinear(rgb(255, 255, 255)),
+		chatLogColor = rgb(255, 255, 255),
 	)
 	val dark = Element(
 		id = UUID.fromString("e5a2760a-1264-4c0d-9ca4-f1bcba29d613"),
@@ -108,7 +107,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingDark"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_DARK" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundDark"),
-		chatLogColor = srgbToLinear(rgb(112, 0, 127)),
+		chatLogColor = rgb(112, 0, 127),
 	)
 	dark.setWeakAgainst(light)
 	light.setWeakAgainst(dark)
@@ -128,7 +127,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingAether"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_ETHER" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundAether"),
-		chatLogColor = srgbToLinear(rgb(102, 255, 204)),
+		chatLogColor = rgb(102, 255, 204),
 	)
 	val fig = Element(
 		id = UUID.fromString("d4429d7d-3608-4faa-b2a9-0e93eaeea28b"),
@@ -142,7 +141,7 @@ fun addElements(content: Content) {
 		swingEffect = getBcSprite("SwingFig"),
 		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_FIG" }!!,
 		spellCastBackground = getBcSprite("CastBackgroundFig"),
-		chatLogColor = srgbToLinear(rgb(255, 0, 221)),
+		chatLogColor = rgb(255, 0, 221),
 	)
 	fig.setWeakAgainst(aether)
 	aether.setWeakAgainst(fig)

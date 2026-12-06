@@ -200,7 +200,7 @@ class TestingInstance {
 	fun battleUpdateContext(campaign: CampaignState) = BattleUpdateContext(
 		campaign.characterStates, campaign.encyclopedia, campaign.statistics,
 		UserSettings.defaultSettings(), content.audio.fixedEffects,
-		content.stats.elements.find { it.rawName == "NONE" }!!,
+		content.stats.defaultWeaponElement,
 		SoundQueue(), campaign.time,
 	)
 

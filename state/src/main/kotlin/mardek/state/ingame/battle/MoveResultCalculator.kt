@@ -390,14 +390,14 @@ class MoveResultCalculator(private val context: BattleUpdateContext) {
 			critChance = weapon.critChance
 			healthDrain = weapon.hpDrain
 			manaDrain = weapon.mpDrain
-			attackElement = rawWeapon.element ?: context.physicalElement
+			attackElement = rawWeapon.element ?: context.defaultWeaponElement
 			if (weapon.hitSound != null) sound = weapon.hitSound!!
 		} else {
 			hitChance = 100
 			critChance = 0
 			healthDrain = 0f
 			manaDrain = 0f
-			attackElement = context.physicalElement
+			attackElement = context.defaultWeaponElement
 		}
 
 		if (attacker is MonsterCombatantState) critChance += attacker.monster.critChance
