@@ -195,7 +195,7 @@ public class BitServerStructController<T> extends BitServerController {
 							var structReferenceViews = view.getStructReferenceViewsOrNull(fieldID);
 
 							if (childStructViews == null && structListViews == null && structReferenceViews == null) {
-								view.protocol.serializeFlatFieldValue(fieldID, initialOutput, value);
+								view.protocol.serializeFlatFieldValue(fieldID, initialOutput, structInstance, value);
 							} else {
 								if (view.protocol.isFieldOptional(fieldID)) {
 									initialOutput.write(value != null);
@@ -259,7 +259,7 @@ public class BitServerStructController<T> extends BitServerController {
 							toClients.write(hasChanges[fieldID]);
 							if (hasChanges[fieldID]) {
 								Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
-								view.protocol.serializeFlatFieldValue(fieldID, toClients, newValue);
+								view.protocol.serializeFlatFieldValue(fieldID, toClients, structInstance, newValue);
 							}
 						} else {
 							if (!view.canUploadReference(fieldID)) continue;

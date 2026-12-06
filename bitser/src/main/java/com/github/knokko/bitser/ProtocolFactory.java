@@ -1,7 +1,9 @@
 package com.github.knokko.bitser;
 
 import com.github.knokko.bitser.connection.BitStructProtocol;
+import com.github.knokko.bitser.field.FunctionContext;
 
+import java.util.Collections;
 import java.util.List;
 
 class ProtocolFactory {
@@ -30,7 +32,15 @@ class ProtocolFactory {
 
 		for (var bitClass : bitStruct.classHierarchy) {
 			for (var field : bitClass.fields) {
-				if (field.readsMethodResult()) continue;
+				SingleClassWrapper.FunctionWrapper readFunction = null;
+				if (field.readsMethodResult()) {
+					//noinspection OptionalGetWithoutIsPresent
+					readFunction = bitClass.functions.stream().filter(
+							candidate -> candidate.id() == field.id()
+					).findAny().get();
+				}
+
+				var finalReadFunction = readFunction;
 
 				BitStructProtocol.FieldType fieldType = BitStructProtocol.FieldType.SIMPLE;
 				for (var structFieldClass : STRUCT_FIELD_CLASSES) {
@@ -63,7 +73,15 @@ class ProtocolFactory {
 				protocol.addField(
 						field.classField(), field.bitField().field.optional, fieldType,
 						referenceLabel, field.bitField().field.referenceTargetLabel, elementsReferenceTargetLabel,
-						(output, value) -> field.bitField().writeFlat(bitser, output, value),
+						(output, parentObject, value) -> {
+							if (finalReadFunction != null) {
+								var functionContext = new FunctionContext(
+										bitser, false, Collections.emptyMap()
+								);
+								value = finalReadFunction.computeValue(parentObject, functionContext);
+							}
+							field.bitField().writeFlat(bitser, output, value);
+						},
 						input -> field.bitField().readFlat(bitser, input)
 				);
 			}

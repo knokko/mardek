@@ -20,30 +20,22 @@ class ItemTypeOverview(list: BitClientStructList<ItemType>) : StructListOverview
 		columns.add(Column(
 			title = "Upper name",
 			modifier = Modifier.width(250.dp).padding(horizontal = 10.dp),
-		) {
-			BitserTextField(it.getSimpleField(null, "displayName"))
-		})
+		) { BitserTextField(it.getSimpleField(null, "displayName")) })
 		columns.add(Column(
 			title = "Nice name",
 			modifier = Modifier.width(200.dp).padding(horizontal = 10.dp),
-		) {
-			BitserTextField(it.getSimpleField(null, "niceName"))
-		})
+		) { BitserTextField(it.getSimpleField(null, "niceName")) })
 		columns.add(Column(
 			title = "Loot space grid color",
 			modifier = Modifier.width(300.dp).padding(horizontal = 10.dp),
-		) {
-			BitserColorFields(it.getSimpleField(null, "gridColor"))
-		})
+		) { BitserColorFields(it.getSimpleField(null, "gridColor")) })
 
 		rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) {
 			InlineStructsSaveButton(arrayOf(it))
 		})
 
 		bottomButtons.add {
-			Button(onClick = { list.executeOperation(ItemTypeView.operationAdd) {} }) {
-				Text("Add new")
-			}
+			Button(onClick = { list.executeOperation(ItemTypeView.operationAdd) {} }) { Text("Add new") }
 		}
 	}
 

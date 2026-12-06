@@ -71,13 +71,19 @@ public class BitServerControllerMapping {
 		}
 	}
 
-	public BitServerController getControllerByTarget(Object target) {
+	public BitServerController getControllerByTargetOrNull(Object target) {
 		lock.readLock().lock();
 		try {
-			return Objects.requireNonNull(targetToController.get(target));
+			return targetToController.get(target);
 		} finally {
 			lock.readLock().unlock();
 		}
+	}
+
+	public BitServerController getControllerByTarget(Object target) {
+		var controller = getControllerByTargetOrNull(target);
+		if (controller == null) throw new IllegalArgumentException("No controller is registered for " + target);
+		return controller;
 	}
 
 	public void close() {

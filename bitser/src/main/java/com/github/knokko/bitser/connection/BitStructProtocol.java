@@ -25,7 +25,7 @@ public class BitStructProtocol {
 	@FunctionalInterface
 	public interface Serializer {
 
-		void serialize(BitOutputStream output, Object value) throws Throwable;
+		void serialize(BitOutputStream output, Object parent, Object value) throws Throwable;
 	}
 
 	@FunctionalInterface
@@ -173,8 +173,8 @@ public class BitStructProtocol {
 		return idToInfo[fieldID].isOptional;
 	}
 
-	void serializeFlatFieldValue(int fieldID, BitOutputStream output, Object value) throws Throwable {
-		idToInfo[fieldID].flatSerializer.serialize(output, value);
+	void serializeFlatFieldValue(int fieldID, BitOutputStream output, Object parent, Object value) throws Throwable {
+		idToInfo[fieldID].flatSerializer.serialize(output, parent, value);
 	}
 
 	Object deserializeFlatFieldValue(int fieldID, BitInputStream input) throws Throwable {
@@ -193,7 +193,7 @@ public class BitStructProtocol {
 	boolean isFieldValueValid(int fieldID, Object value) {
 		var fieldInfo = idToInfo[fieldID];
 		try {
-			fieldInfo.flatSerializer.serialize(new BitCountStream(), value);
+			fieldInfo.flatSerializer.serialize(new BitCountStream(), null, value);
 			return true;
 		} catch (Throwable invalid) {
 			return false;

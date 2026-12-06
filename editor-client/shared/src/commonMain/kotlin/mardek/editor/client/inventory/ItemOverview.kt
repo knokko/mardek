@@ -2,6 +2,7 @@ package mardek.editor.client.inventory
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitClientStruct
 import mardek.content.inventory.Item
 import mardek.editor.client.component.info.BitserText
+import mardek.editor.client.component.sprite.ShowKimSprite
 import mardek.editor.client.template.FlatStructListOverview
 import mardek.editor.view.ItemView
 import mardek.editor_client.shared.generated.resources.Res
@@ -31,44 +33,34 @@ class ItemOverview(
 
 	init {
 		columns.add(Column(
+			title = "Sprite",
+			modifier = Modifier.width(90.dp)
+		) { item, _ -> ShowKimSprite(item.sprite, Modifier.size(64.dp).padding(start = 10.dp)) })
+		columns.add(Column(
 			title = "Display name",
 			modifier = Modifier.width(250.dp).padding(start = 10.dp),
-		) { element, _ ->
-			BitserText(element.displayName)
-		})
+		) { item, _ -> BitserText(item.displayName) })
 		columns.add(Column(
 			title = "Item type",
 			modifier = Modifier.width(250.dp),
-		) { element, _ ->
-			BitserText(element.type.displayName)
-		})
+		) { item, _ -> BitserText(item.type.displayName) })
 		columns.add(Column(
 			title = "Element",
 			modifier = Modifier.width(100.dp),
-		) { element, _ ->
-			BitserText(element.element?.properName ?: "")
-		})
+		) { item, _ -> BitserText(item.element?.properName ?: "") })
 		columns.add(Column(
 			title = "Cost",
 			modifier = Modifier.width(100.dp),
-		) { element, _ ->
-			BitserText(element.cost.toString())
-		})
+		) { item, _ -> BitserText(item.cost.toString()) })
 
-		rightButtons.add(RightButton(
-			modifier = Modifier.width(100.dp)
-		) { _, controllerID ->
-			Button(onClick = {
-				itemControllerToEdit.value = controllerID
-			}) {
+		rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
+			Button(onClick = { itemControllerToEdit.value = controllerID }) {
 				Icon(painterResource(Res.drawable.edit_24px), contentDescription = null)
 			}
 		})
 
 		bottomButtons.add {
-			Button(onClick = { list.executeOperation(ItemView.operationAddWeapon) {} }) {
-				Text("Add weapon")
-			}
+			Button(onClick = { list.executeOperation(ItemView.operationAddWeapon) {} }) { Text("Add weapon") }
 		}
 	}
 

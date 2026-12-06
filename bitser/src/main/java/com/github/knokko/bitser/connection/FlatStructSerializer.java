@@ -1,10 +1,8 @@
 package com.github.knokko.bitser.connection;
 
-import com.github.knokko.bitser.exceptions.InvalidBitValueException;
 import com.github.knokko.bitser.io.BitOutputStream;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 class FlatStructSerializer {
 
@@ -13,7 +11,7 @@ class FlatStructSerializer {
 
 	FlatStructSerializer(BitServerControllerMapping controllerMapping, Object rootStruct, BitFlatStructView rootView) {
 		this.controllerMapping = controllerMapping;
-		var rootController = Objects.requireNonNull(controllerMapping.getControllerByTarget(rootStruct));
+		var rootController = controllerMapping.getControllerByTarget(rootStruct);
 		structJobs.add(new StructJob(rootStruct, rootView, (BitServerStructController<?>) rootController));
 	}
 
@@ -26,25 +24,22 @@ class FlatStructSerializer {
 				if (!nextJob.view.isUsed(fieldID)) continue;
 
 				Object fieldValue;
-				nextJob.controller.lock.readLock().lock();
+				if (nextJob.controller != null) nextJob.controller.lock.readLock().lock();
 				try {
 					fieldValue = protocol.getFieldValue(nextJob.structObject, fieldID);
 				} finally {
-					nextJob.controller.lock.readLock().unlock();
+					if (nextJob.controller != null) nextJob.controller.lock.readLock().unlock();
 				}
 
 				if (nextJob.view.isSimple(fieldID)) {
-					protocol.serializeFlatFieldValue(fieldID, output, fieldValue);
+					protocol.serializeFlatFieldValue(fieldID, output, nextJob.structObject, fieldValue);
 				}
 
 				var childView = nextJob.view.getStructOrNull(fieldID);
 				if (childView != null) {
 					if (protocol.isFieldOptional(fieldID)) output.write(fieldValue != null);
 					if (fieldValue != null) {
-						var childController = controllerMapping.getControllerByTarget(fieldValue);
-						if (childController == null) {
-							throw new InvalidBitValueException("Can't find controller for " + fieldValue);
-						}
+						var childController = controllerMapping.getControllerByTargetOrNull(fieldValue);
 						structJobs.add(new StructJob(fieldValue, childView, (BitServerStructController<?>) childController));
 					}
 				}

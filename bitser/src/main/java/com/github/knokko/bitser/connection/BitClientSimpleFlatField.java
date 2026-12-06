@@ -119,7 +119,7 @@ public class BitClientSimpleFlatField<T> extends BitClientField {
 		}
 
 		output.write(true);
-		view.protocol.serializeFlatFieldValue(fieldID, output, localValue);
+		view.protocol.serializeFlatFieldValue(fieldID, output, null, localValue);
 
 		changeState = BitClientChangeState.SAVING;
 

@@ -9,6 +9,7 @@ import mardek.content.inventory.EquipmentProperties
 import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
+import mardek.content.sprite.KimSprite
 import mardek.content.stats.Element
 
 object ItemView {
@@ -48,6 +49,12 @@ object ItemView {
 		)
 		fullItem.finishRegistration()
 
+		val flatSpriteInfo = BitFlatStructView(BITSER.getProtocol(KimSprite::class.java))
+		flatSpriteInfo.markSimpleField(null, "data")
+		flatSpriteInfo.markSimpleField(null, "version")
+		flatSpriteInfo.markSimpleField(null, "header")
+		flatSpriteInfo.finishRegistration()
+
 		val flatTypeInfo = BitFlatStructView(BITSER.getProtocol(ItemType::class.java))
 		flatTypeInfo.markSimpleField(null, "displayName")
 		flatTypeInfo.finishRegistration()
@@ -57,6 +64,7 @@ object ItemView {
 		flatElementInfo.finishRegistration()
 
 		val flatItemInfo = BitFlatStructView(fullItem.protocol)
+		flatItemInfo.markStructField(null, "sprite", flatSpriteInfo)
 		flatItemInfo.markSimpleField(null, "displayName")
 		flatItemInfo.markStructField(null, "type", flatTypeInfo)
 		flatItemInfo.markStructField(null, "element", flatElementInfo)
