@@ -60,7 +60,12 @@ class ItemOverview(
 		})
 
 		bottomButtons.add {
+			Button(onClick = { list.executeOperation(ItemView.operationAddSimpleItem) {} }) { Text("Add simple item") }
 			Button(onClick = { list.executeOperation(ItemView.operationAddWeapon) {} }) { Text("Add weapon") }
+			Button(onClick = { list.executeOperation(ItemView.operationAddArmor) {} }) { Text("Add armor") }
+			Button(onClick = { list.executeOperation(ItemView.operationAddGem) {} }) { Text("Add gem") }
+			Button(onClick = { list.executeOperation(ItemView.operationAddPotion) {} }) { Text("Add potion") }
+			Button(onClick = { list.executeOperation(ItemView.operationAddGrenade) {} }) { Text("Add grenade") }
 		}
 	}
 

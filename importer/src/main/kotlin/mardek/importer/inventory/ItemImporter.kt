@@ -148,7 +148,7 @@ private fun parseEquipment(content: Content, rawItem: Map<String, String>): Equi
 		resistances = Resistances(elementalResistances, statusResistances),
 		autoEffects = autoEffects,
 		weapon = parseWeaponProperties(content, rawItem),
-		gem = parseGemProperties(content.stats, rawItem),
+		gem = parseGemProperties(content, rawItem),
 		onlyUser = onlyUser,
 		charismaticPerformanceChance = charismaticPerformanceChance,
 	)
@@ -247,7 +247,7 @@ private fun parseWeaponProperties(content: Content, rawItem: Map<String, String>
 	)
 }
 
-private fun parseGemProperties(statsContent: StatsContent, rawItem: Map<String, String>): GemProperties? {
+private fun parseGemProperties(content: Content, rawItem: Map<String, String>): GemProperties? {
 	if (rawItem["type"] != "\"gems\"") return null
 
 	val rawGem = parseActionScriptNestedList(rawItem["spell"]!!)
@@ -258,15 +258,16 @@ private fun parseGemProperties(statsContent: StatsContent, rawItem: Map<String, 
 		val rawEffects = rawGem[2]
 		if (rawEffects is String && rawEffects != "null") {
 			for ((effectName, rawChance) in parseActionScriptObject(rawEffects)) {
-				val effect = statsContent.statusEffects.find { it.flashName == effectName }!!
+				val effect = content.stats.statusEffects.find { it.flashName == effectName }!!
 				inflictStatusEffects.add(PossibleStatusEffect(effect, parseInt(rawChance)))
 			}
 		}
 	}
 
+	val particleName = "gemsplosion" + parseFlashString(rawGem[0] as String, "raw gem name")!!
 	return GemProperties(
 		power = parseInt(rawGem[1] as String),
-		particleEffect = "gemsplosion" + parseFlashString(rawGem[0] as String, "raw gem name")!!,
+		particleEffect = content.battle.particles.find { it.name == particleName }!!,
 		inflictStatusEffects = inflictStatusEffects,
 		drainHp = if (rawGem.size == 4 && rawGem[3].toString().contains("DRAIN:1")) 1f else 0f
 	)

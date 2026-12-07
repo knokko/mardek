@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asComposeImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import com.github.knokko.boiler.utilities.ColorPacker.alpha
 import com.github.knokko.boiler.utilities.ColorPacker.blue
 import com.github.knokko.boiler.utilities.ColorPacker.green
@@ -41,7 +40,7 @@ fun ShowKimSprite(sprite: KimSprite, modifier: Modifier) {
 
 	LaunchedEffect(sprite) {
 		if (sprite.version == 3) {
-			val compressedBuffer = ByteBuffer.allocate(4 * sprite.width * sprite.height)
+			val compressedBuffer = ByteBuffer.allocate(4 * sprite.data!!.size)
 			for (element in sprite.data!!) {
 				compressedBuffer.putInt(element)
 			}

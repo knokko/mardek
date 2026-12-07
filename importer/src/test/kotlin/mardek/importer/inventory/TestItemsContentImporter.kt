@@ -230,7 +230,7 @@ class TestItemsContentImporter {
 		assertEquals(aquamarine.element, equipment.elementalBonuses[0].element)
 		assertEquals(0.1f, equipment.elementalBonuses[0].modifier, margin)
 
-		assertEquals("gemsplosion_turquoise", gem.particleEffect)
+		assertSame(content.battle.particles.find { it.name == "gemsplosion_turquoise" }!!, gem.particleEffect)
 		assertEquals(30, gem.power)
 		assertEquals(0, gem.inflictStatusEffects.size)
 		assertEquals(0f, gem.drainHp)
@@ -253,7 +253,7 @@ class TestItemsContentImporter {
 		val amethyst = getItem("Amethyst")
 		val gem = amethyst.equipment!!.gem!!
 		assertEquals(40, gem.power)
-		assertEquals("gemsplosion_amethyst", gem.particleEffect)
+		assertSame(content.battle.particles.find { it.name == "gemsplosion_amethyst" }!!, gem.particleEffect)
 		assertEquals(0f, gem.drainHp, margin)
 
 		assertEquals(1, gem.inflictStatusEffects.size)
@@ -269,7 +269,7 @@ class TestItemsContentImporter {
 		val gem = bloodOpal.equipment!!.gem!!
 
 		assertEquals(30, gem.power)
-		assertEquals("gemsplosion_ruby", gem.particleEffect)
+		assertSame(content.battle.particles.find { it.name == "gemsplosion_ruby" }!!, gem.particleEffect)
 		assertEquals(0, gem.inflictStatusEffects.size)
 		assertEquals(1f, gem.drainHp, margin)
 
@@ -298,7 +298,7 @@ class TestItemsContentImporter {
 
 		val gem = equipment.gem!!
 		assertEquals(80, gem.power)
-		assertEquals("gemsplosion_sapphire", gem.particleEffect)
+		assertSame(content.battle.particles.find { it.name == "gemsplosion_sapphire" }!!, gem.particleEffect)
 		assertEquals(0, gem.inflictStatusEffects.size)
 		assertEquals(0f, gem.drainHp, margin)
 

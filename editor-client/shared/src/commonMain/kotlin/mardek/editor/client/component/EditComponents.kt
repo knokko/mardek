@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import mardek.editor.client.component.input.BitserBigTextField
+import mardek.editor.client.component.input.BitserCheckbox
+import mardek.editor.client.component.input.BitserColorFields
 import mardek.editor.client.component.input.BitserFloatField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
@@ -75,6 +77,20 @@ object EditComponents {
 			structInstance.getStructReferenceField(null, fieldName),
 			sourceStruct, null, sourceFieldName, sourceView, width, createText,
 		)
+	}
+
+	@Composable
+	fun CheckboxRow(
+		structInstance: BitClientStruct, fieldName: String, label: String
+	) = FieldRow(label, "") {
+		BitserCheckbox(structInstance.getSimpleField(null, fieldName))
+	}
+
+	@Composable
+	fun ColorFieldsRow(
+		structInstance: BitClientStruct, fieldName: String, label: String
+	) = FieldRow(label, "") {
+		BitserColorFields(structInstance.getSimpleField(null, fieldName))
 	}
 
 	@Composable

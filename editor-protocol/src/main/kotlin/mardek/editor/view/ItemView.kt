@@ -5,7 +5,10 @@ import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
+import mardek.content.inventory.ConsumableDamage
+import mardek.content.inventory.ConsumableProperties
 import mardek.content.inventory.EquipmentProperties
+import mardek.content.inventory.GemProperties
 import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
@@ -18,18 +21,49 @@ object ItemView {
 	val weapon = BitStructConnectionView(
 		1, BITSER.getProtocol(WeaponProperties::class.java)
 	)
+	val gem = BitStructConnectionView(
+		1, BITSER.getProtocol(GemProperties::class.java)
+	)
 	val equipment = BitStructConnectionView(
 		1, BITSER.getProtocol(EquipmentProperties::class.java)
 	)
+	val consumableDamage = BitStructConnectionView(
+		1, BITSER.getProtocol(ConsumableDamage::class.java)
+	)
+	val consumable = BitStructConnectionView(
+		1, BITSER.getProtocol(ConsumableProperties::class.java)
+	)
 	val list: BitStructListConnectionView<Item>
 
+	val operationAddSimpleItem: BitStructListOperation<Item>
 	val operationAddWeapon: BitStructListOperation<Item>
+	val operationAddArmor: BitStructListOperation<Item>
+	val operationAddGem: BitStructListOperation<Item>
+	val operationAddPotion: BitStructListOperation<Item>
+	val operationAddGrenade: BitStructListOperation<Item>
 
 	init {
+		consumableDamage.markAllSimpleFields(true, true)
+		consumableDamage.markStructReferenceField(
+			null, "element",
+			listOf(ElementView.nameOnlyReference), true, true
+		)
+		consumableDamage.finishRegistration()
+
+		consumable.markAllSimpleFields(true, true)
+		consumable.markChildStructField(
+			null, "damage", listOf(consumableDamage), true
+		)
+		consumable.finishRegistration()
+
 		weapon.markAllSimpleFields(true, true)
 		weapon.finishRegistration()
 
+		gem.markAllSimpleFields(true, true)
+		gem.finishRegistration()
+
 		equipment.markAllSimpleFields(true, true)
+		equipment.markChildStructField(null, "gem", listOf(gem), true)
 		equipment.markChildStructField(
 			null, "weapon", listOf(weapon), true
 		)
@@ -47,6 +81,9 @@ object ItemView {
 		)
 		fullItem.markChildStructField(
 			null, "equipment", listOf(equipment), true
+		)
+		fullItem.markChildStructField(
+			null, "consumable", listOf(consumable), true
 		)
 		fullItem.finishRegistration()
 
@@ -74,7 +111,12 @@ object ItemView {
 
 		list = BitStructListConnectionView<Item>(1, fullItem.protocol, flatItemInfo)
 		list.addElementsView(fullItem)
+		operationAddSimpleItem = list.addOperation()
 		operationAddWeapon = list.addOperation()
+		operationAddArmor = list.addOperation()
+		operationAddGem = list.addOperation()
+		operationAddPotion = list.addOperation()
+		operationAddGrenade = list.addOperation()
 		list.finishRegistration()
 	}
 }

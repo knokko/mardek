@@ -1,0 +1,36 @@
+package mardek.editor.server.operation
+
+import mardek.content.ContentWrapper
+import mardek.content.inventory.ConsumableProperties
+import mardek.content.inventory.Item
+import mardek.content.inventory.ItemType
+import mardek.content.sprite.KimSprite
+import mardek.content.stats.Element
+import java.util.UUID
+
+class OperationCreatePotion : OperationCreateItem("EXPENDABLE") {
+
+	override fun create(contentWrapper: ContentWrapper, sprite: KimSprite, itemType: ItemType, element: Element) = Item(
+		id = UUID.randomUUID(),
+		displayName = "New potion",
+		sprite = sprite,
+		description = "",
+		type = itemType,
+		element = element,
+		cost = 123,
+		equipment = null,
+		consumable = ConsumableProperties(
+			particleEffect = null,
+			blinkColor = 0,
+			isFullCure = false,
+			restoreHealth = 0,
+			restoreMana = 0,
+			revive = 0f,
+			addStatusEffects = ArrayList(),
+			removeStatusEffects = ArrayList(),
+			removeNegativeStatusEffects = false,
+			statModifiers = ArrayList(),
+			damage = null,
+		),
+	)
+}

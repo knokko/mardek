@@ -4,6 +4,8 @@ import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField
 import com.github.knokko.bitser.field.FloatField
 import com.github.knokko.bitser.field.IntegerField
+import com.github.knokko.bitser.field.ReferenceField
+import mardek.content.particle.ParticleEffect
 import mardek.content.stats.PossibleStatusEffect
 import java.io.Serializable
 
@@ -25,7 +27,8 @@ class GemProperties(
 	 * The gemsplosion particle effect
 	 */
 	@BitField(id = 1)
-	val particleEffect: String, // TODO CHAP3 Turn into reference
+	@ReferenceField(stable = false, label = "particles")
+	val particleEffect: ParticleEffect,
 
 	/**
 	 * The status effects that the target may get after getting hit by gemsplosion

@@ -34,7 +34,10 @@ fun EditItemComponent(
 	val mutateScope = rememberCoroutineScope()
 	val scrollState = rememberScrollState()
 	var equipment by remember { mutableStateOf<BitClientStruct?>(null) }
+	var gem by remember { mutableStateOf<BitClientStruct?>(null) }
 	var weapon by remember { mutableStateOf<BitClientStruct?>(null) }
+	var consumable by remember { mutableStateOf<BitClientStruct?>(null) }
+	var consumableDamage by remember { mutableStateOf<BitClientStruct?>(null) }
 
 	Column(modifier = Modifier.fillMaxHeight()) {
 		Box(modifier = Modifier.weight(1f)) {
@@ -52,21 +55,33 @@ fun EditItemComponent(
 					item, "element", "Element", 100.dp,
 					statsContent, "elements", ElementView.flatList,
 				) { it.properName }
-				equipment?.let { EquipmentPropertiesComponent(it, mutateScope) { newWeapon -> weapon = newWeapon } }
+				equipment?.let { EquipmentPropertiesComponent(
+					it, mutateScope,
+					setGem = { newGem -> gem = newGem },
+					setWeapon = { newWeapon -> weapon = newWeapon },
+				) }
 				weapon?.let { WeaponPropertiesComponent(it) }
+				gem?.let { GemPropertiesComponent(it) }
+				consumable?.let { ConsumablePropertiesComponent(it, mutateScope) { newDamage -> consumableDamage = newDamage } }
+				consumableDamage?.let { ConsumableDamageComponent(it, statsContent) }
 			}
 		}
 
-		// TODO BITSER Consumable
-		Row { DedicatedStructsSaveButtons(arrayOf(item, equipment, weapon), goBack) }
+		Row { DedicatedStructsSaveButtons(arrayOf(
+			item, equipment, gem, weapon, consumable, consumableDamage
+		), goBack) }
 	}
 
 	TrackStruct(item)
 	ChildStruct(mutateScope, item, null, "equipment", ItemView.equipment) { equipment = it }
+	ChildStruct(mutateScope, item, null, "consumable", ItemView.consumable) { consumable = it }
 }
 
 @Composable
-fun EquipmentPropertiesComponent(equipment: BitClientStruct, mutateScope: CoroutineScope, setWeapon: (BitClientStruct?) -> Unit) {
+fun EquipmentPropertiesComponent(
+	equipment: BitClientStruct, mutateScope: CoroutineScope,
+	setGem: (BitClientStruct?) -> Unit, setWeapon: (BitClientStruct?) -> Unit
+) {
 	EditComponents.HeaderRow("Equipment properties")
 
 	EditComponents.IntFieldRow(
@@ -77,6 +92,7 @@ fun EquipmentPropertiesComponent(equipment: BitClientStruct, mutateScope: Corout
 		"%"
 	)
 
+	ChildStruct(mutateScope, equipment, null, "gem", ItemView.gem, setGem)
 	ChildStruct(mutateScope, equipment, null, "weapon", ItemView.weapon, setWeapon)
 }
 
@@ -85,6 +101,42 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct) {
 	EditComponents.HeaderRow("Weapon properties")
 	EditComponents.IntFieldRow(weapon, "hitChance", "Hit chance", 50.dp, "%")
 	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp, "%")
-	EditComponents.FloatFieldRow(weapon, "hpDrain", "HP Drain", 50.dp, "(between 0.0 and 1.0)")
-	EditComponents.FloatFieldRow(weapon, "mpDrain", "MP Drain", 50.dp, "(between 0.0 and 1.0)")
+	EditComponents.FloatFieldRow(weapon, "hpDrain", "HP Drain", 50.dp, "(1.0 for BloodSword)")
+	EditComponents.FloatFieldRow(weapon, "mpDrain", "MP Drain", 50.dp, "(1.0 for Emela wands)")
+}
+
+@Composable
+fun GemPropertiesComponent(gem: BitClientStruct) {
+	EditComponents.HeaderRow("Gem properties")
+	EditComponents.IntFieldRow(gem, "power", "Power", 50.dp)
+	EditComponents.FloatFieldRow(gem, "drainHp", "HP Drain", 50.dp, "(1.0 for Blood Opal)")
+}
+
+@Composable
+fun ConsumablePropertiesComponent(consumable: BitClientStruct, mutateScope: CoroutineScope, setDamage: (BitClientStruct?) -> Unit) {
+	EditComponents.HeaderRow("Consumable properties")
+	EditComponents.ColorFieldsRow(consumable, "blinkColor", "Blink color")
+	EditComponents.CheckboxRow(consumable, "isFullCure", "Restore all health & mana")
+	EditComponents.IntFieldRow(consumable, "restoreHealth", "Restore", 50.dp, "health")
+	EditComponents.IntFieldRow(consumable, "restoreMana", "Restore", 50.dp, "mana")
+	EditComponents.FloatFieldRow(
+		consumable, "revive", "Revive", 50.dp,
+		"(0.5 for PhoenixDown, 1.0 for PhoenixPinion)"
+	)
+	EditComponents.CheckboxRow(
+		consumable, "removeNegativeStatusEffects", "Cure all negative status effects"
+	)
+
+	ChildStruct(mutateScope, consumable, null, "damage", ItemView.consumableDamage, setDamage)
+}
+
+@Composable
+fun ConsumableDamageComponent(damage: BitClientStruct, statsContent: BitClientStruct) {
+	EditComponents.HeaderRow("Consumable damage")
+	EditComponents.IntFieldRow(damage, "power", "Power", 50.dp)
+	EditComponents.IntFieldRow(damage, "spirit", "Spirit", 50.dp)
+	EditComponents.ReferenceDropdownRow(
+		damage, "element", "Element", 100.dp,
+		statsContent, "elements", ElementView.flatList,
+	) { it.properName }
 }
