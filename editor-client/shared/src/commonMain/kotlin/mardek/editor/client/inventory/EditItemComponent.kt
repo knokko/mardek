@@ -1,13 +1,18 @@
 package mardek.editor.client.inventory
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStruct
 import kotlinx.coroutines.CoroutineScope
@@ -27,25 +32,30 @@ fun EditItemComponent(
 	goBack: () -> Unit,
 ) {
 	val mutateScope = rememberCoroutineScope()
+	val scrollState = rememberScrollState()
 	var equipment by remember { mutableStateOf<BitClientStruct?>(null) }
 	var weapon by remember { mutableStateOf<BitClientStruct?>(null) }
 
-	Column {
-		EditComponents.HeaderRow("General properties")
-		EditComponents.KimSpriteRow(item, "sprite", "Sprite")
-		EditComponents.TextFieldRow(item, "displayName", "Display name", 200.dp)
-		EditComponents.TextAreaRows(item, "description", "Description", 900.dp, 100.dp)
-		EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp, "gold")
-		EditComponents.ReferenceDropdownRow(
-			item, "type", "Type", 200.dp,
-			itemsContent, "itemTypes", ItemTypeView.flatList,
-		) { it.displayName }
-		EditComponents.ReferenceDropdownRow(
-			item, "element", "Element", 100.dp,
-			statsContent, "elements", ElementView.flatList,
-		) { it.properName }
-		equipment?.let { EquipmentPropertiesComponent(it, mutateScope) { newWeapon -> weapon = newWeapon } }
-		weapon?.let { WeaponPropertiesComponent(it) }
+	Column(modifier = Modifier.fillMaxHeight()) {
+		Box(modifier = Modifier.weight(1f)) {
+			Column(modifier = Modifier.fillMaxHeight().verticalScroll(scrollState)) {
+				EditComponents.HeaderRow("General properties")
+				EditComponents.KimSpriteRow(item, "sprite", "Sprite")
+				EditComponents.TextFieldRow(item, "displayName", "Display name", 200.dp)
+				EditComponents.TextAreaRows(item, "description", "Description", 900.dp, 100.dp)
+				EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp, "gold")
+				EditComponents.ReferenceDropdownRow(
+					item, "type", "Type", 200.dp,
+					itemsContent, "itemTypes", ItemTypeView.flatList,
+				) { it.displayName }
+				EditComponents.ReferenceDropdownRow(
+					item, "element", "Element", 100.dp,
+					statsContent, "elements", ElementView.flatList,
+				) { it.properName }
+				equipment?.let { EquipmentPropertiesComponent(it, mutateScope) { newWeapon -> weapon = newWeapon } }
+				weapon?.let { WeaponPropertiesComponent(it) }
+			}
+		}
 
 		// TODO BITSER Consumable
 		Row { DedicatedStructsSaveButtons(arrayOf(item, equipment, weapon), goBack) }

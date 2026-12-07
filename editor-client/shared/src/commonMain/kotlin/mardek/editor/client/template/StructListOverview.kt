@@ -84,7 +84,7 @@ abstract class StructListOverview<T>(
 		val scrollState = rememberScrollState()
 
 		Column(modifier = Modifier.fillMaxSize()) {
-			Row (modifier = Modifier.fillMaxWidth().background(Color.LightGray)) {
+			Row(modifier = Modifier.fillMaxWidth().background(Color.LightGray)) {
 				Row(modifier = Modifier.horizontalScroll(scrollState).padding(bottom = 9.dp, top = 6.dp)) {
 					for (column in columns) {
 						Column(modifier = column.modifier) {
