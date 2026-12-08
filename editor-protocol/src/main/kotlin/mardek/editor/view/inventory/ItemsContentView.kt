@@ -1,4 +1,4 @@
-package mardek.editor.view
+package mardek.editor.view.inventory
 
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import mardek.content.BITSER

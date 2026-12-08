@@ -259,7 +259,7 @@ internal fun renderCombatantInfoPopup(
 				0, 0f, shadowColor, shadowOffset, TextAlignment.LEFT,
 			)
 			textBatch.drawShadowedString(
-				combatant.getCreatureType().flashName, baseX, baseY + 2 * lineGap,
+				combatant.getCreatureType().name, baseX, baseY + 2 * lineGap,
 				textHeight, basicFont, baseTextColor, 0, 0f,
 				shadowColor, shadowOffset, TextAlignment.LEFT,
 			)

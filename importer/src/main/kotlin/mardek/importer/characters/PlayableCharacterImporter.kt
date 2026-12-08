@@ -49,7 +49,7 @@ internal fun importPlayableCharacters(
 			baseStats = statMods,
 			areaSprites = content.areas.characterSprites.find { it.name == areaSpritesName }!!,
 			animations = if (playerModelMapping.isNotEmpty()) playerModelMapping[className]!! else CombatantAnimations(),
-			creatureType = content.stats.creatureTypes.find { it.flashName == "HUMAN" }!!,
+			creatureType = content.stats.creatureTypes.find { it.name == "HUMAN" }!!,
 			portraitInfo = if (content.portraits.info.isNotEmpty()) {
 				content.portraits.info.find { it.flashName == areaSpritesName }!!
 			} else PortraitInfo(),

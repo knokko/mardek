@@ -1,4 +1,4 @@
-package mardek.editor.server.operation
+package mardek.editor.server.operation.inventory
 
 import com.github.knokko.bitser.connection.BitServerContext
 import com.github.knokko.bitser.connection.BitServerStructListController

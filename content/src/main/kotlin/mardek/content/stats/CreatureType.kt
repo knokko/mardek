@@ -19,7 +19,7 @@ class CreatureType(
 	 * The name of the creature type, as imported from Flash. This is shown in the combatant info modal.
 	 */
 	@BitField(id = 0)
-	val flashName: String,
+	val name: String,
 
 	/**
 	 * The icon of the creature type, which is shown in the turn order.
@@ -41,10 +41,10 @@ class CreatureType(
 	 * encyclopedia.
 	 */
 	@BitField(id = 3)
-	val niceName: String,
+	val encyclopediaPeopleName: String,
 ) : Serializable {
 
 	constructor() : this("", KimSprite(), false, "")
 
-	override fun toString() = flashName
+	override fun toString() = name
 }

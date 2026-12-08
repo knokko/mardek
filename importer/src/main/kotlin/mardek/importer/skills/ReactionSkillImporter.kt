@@ -96,7 +96,7 @@ private fun parseReactionSkill(
 	if (rawRaceBonus != null) {
 		val raceMap = parseActionScriptObject(rawRaceBonus)
 		for ((raceName, rawModifier) in raceMap) {
-			val race = content.stats.creatureTypes.find { it.flashName == raceName }!!
+			val race = content.stats.creatureTypes.find { it.name == raceName }!!
 			effectiveAgainst.add(CreatureTypeBonus(race, parseFloat(rawModifier)))
 		}
 	}

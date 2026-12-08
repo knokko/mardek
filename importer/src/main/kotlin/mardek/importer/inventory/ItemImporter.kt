@@ -188,7 +188,7 @@ private fun parseWeaponProperties(content: Content, rawItem: Map<String, String>
 	val rawRaceBonuses = rawItem["typeBonus"]
 	if (rawRaceBonuses != null) {
 		for ((rawRace, rawBonus) in parseActionScriptObject(rawRaceBonuses)) {
-			val race = content.stats.creatureTypes.find { it.flashName == rawRace }!!
+			val race = content.stats.creatureTypes.find { it.name == rawRace }!!
 			val bonusFraction = parseInt(rawBonus) - 1f
 			creatureBonuses.add(CreatureTypeBonus(race, bonusFraction))
 		}

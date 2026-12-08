@@ -1,4 +1,4 @@
-package mardek.editor.server.operation
+package mardek.editor.server.operation.inventory
 
 import mardek.content.ContentWrapper
 import mardek.content.inventory.Item

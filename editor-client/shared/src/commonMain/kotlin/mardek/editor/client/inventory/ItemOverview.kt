@@ -18,7 +18,7 @@ import mardek.content.inventory.Item
 import mardek.editor.client.component.info.BitserText
 import mardek.editor.client.component.sprite.ShowKimSprite
 import mardek.editor.client.template.FlatStructListOverview
-import mardek.editor.view.ItemView
+import mardek.editor.view.inventory.ItemView
 import mardek.editor_client.shared.generated.resources.Res
 import mardek.editor_client.shared.generated.resources.edit_24px
 import org.jetbrains.compose.resources.painterResource

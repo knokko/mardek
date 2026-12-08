@@ -3,17 +3,19 @@ package mardek.editor.server
 import com.github.knokko.bitser.connection.BitServerOperationRegistry
 import com.github.knokko.bitser.kwik.BikServer
 import mardek.editor.EDITOR_APPLICATION_PROTOCOL_NAME
-import mardek.editor.server.operation.OperationCreateArmor
-import mardek.editor.server.operation.OperationCreateGem
-import mardek.editor.server.operation.OperationCreateGrenade
+import mardek.editor.server.operation.inventory.OperationCreateArmor
+import mardek.editor.server.operation.inventory.OperationCreateGem
+import mardek.editor.server.operation.inventory.OperationCreateGrenade
 import mardek.editor.view.EditorView
-import mardek.editor.server.operation.OperationCreateItemType
-import mardek.editor.server.operation.OperationCreatePotion
-import mardek.editor.server.operation.OperationCreateSimpleItem
-import mardek.editor.server.operation.OperationCreateWeapon
+import mardek.editor.server.operation.inventory.OperationCreateItemType
+import mardek.editor.server.operation.inventory.OperationCreatePotion
+import mardek.editor.server.operation.inventory.OperationCreateSimpleItem
+import mardek.editor.server.operation.inventory.OperationCreateWeapon
 import mardek.editor.server.operation.OperationSyncForExport
-import mardek.editor.view.ItemTypeView
-import mardek.editor.view.ItemView
+import mardek.editor.server.operation.stats.OperationCreateCreatureType
+import mardek.editor.view.inventory.ItemTypeView
+import mardek.editor.view.inventory.ItemView
+import mardek.editor.view.stats.CreatureTypeView
 
 fun main(args: Array<String>) {
 	val wrappedContent = loadContent()
@@ -23,6 +25,9 @@ fun main(args: Array<String>) {
 
 	val operationRegistry = BitServerOperationRegistry()
 	operationRegistry.implement(EditorView.operationSyncForExport, ::OperationSyncForExport)
+
+	operationRegistry.implement(CreatureTypeView.operationAdd, ::OperationCreateCreatureType)
+
 	operationRegistry.implement(ItemTypeView.operationAdd, ::OperationCreateItemType)
 	operationRegistry.implement(ItemView.operationAddSimpleItem, ::OperationCreateSimpleItem)
 	operationRegistry.implement(ItemView.operationAddWeapon, ::OperationCreateWeapon)

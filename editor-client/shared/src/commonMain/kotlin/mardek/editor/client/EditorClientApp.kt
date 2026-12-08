@@ -14,9 +14,10 @@ import mardek.editor.client.file.FileTabs
 import mardek.editor.client.inventory.ItemsContentTabs
 import mardek.editor.client.navbar.EditorClientNavbar
 import mardek.editor.client.navbar.NavbarTab
+import mardek.editor.client.stats.StatsContentTabs
 import mardek.editor.view.ContentView
-import mardek.editor.view.ItemsContentView
-import mardek.editor.view.StatsContentView
+import mardek.editor.view.inventory.ItemsContentView
+import mardek.editor.view.stats.StatsContentView
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -49,6 +50,7 @@ private fun InnerApp(
     var currentTab by remember { mutableStateOf(NavbarTab.Settings) }
     Column(modifier = Modifier.fillMaxWidth()) {
         EditorClientNavbar(currentTab) { currentTab = it }
+        statsContent?.let { StatsContentTabs(it, currentTab) }
         itemsContent?.let { itemsContent -> statsContent?.let {
             ItemsContentTabs(itemsContent, it, currentTab)
         } }

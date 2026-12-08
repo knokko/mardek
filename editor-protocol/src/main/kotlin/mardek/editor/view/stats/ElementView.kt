@@ -1,4 +1,4 @@
-package mardek.editor.view
+package mardek.editor.view.stats
 
 import com.github.knokko.bitser.connection.BitFlatStructView
 import com.github.knokko.bitser.connection.BitStructConnectionView

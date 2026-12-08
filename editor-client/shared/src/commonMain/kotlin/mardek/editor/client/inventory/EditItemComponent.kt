@@ -20,9 +20,9 @@ import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
-import mardek.editor.view.ElementView
-import mardek.editor.view.ItemTypeView
-import mardek.editor.view.ItemView
+import mardek.editor.view.stats.ElementView
+import mardek.editor.view.inventory.ItemTypeView
+import mardek.editor.view.inventory.ItemView
 
 @Composable
 fun EditItemComponent(

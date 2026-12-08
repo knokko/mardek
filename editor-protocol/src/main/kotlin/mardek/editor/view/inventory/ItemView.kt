@@ -1,4 +1,4 @@
-package mardek.editor.view
+package mardek.editor.view.inventory
 
 import com.github.knokko.bitser.connection.BitFlatStructView
 import com.github.knokko.bitser.connection.BitStructConnectionView
@@ -14,6 +14,7 @@ import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
 import mardek.content.sprite.KimSprite
 import mardek.content.stats.Element
+import mardek.editor.view.stats.ElementView
 
 object ItemView {
 

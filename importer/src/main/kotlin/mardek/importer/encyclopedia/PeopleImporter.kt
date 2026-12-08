@@ -59,7 +59,7 @@ internal fun importEncyclopediaPeople(content: Content, skipPortraits: Boolean) 
 					portraitExpression = if (rawSnapshot.containsKey("em")) {
 						parseFlashString(rawSnapshot["em"]!!, "encyclopedia expression")!!
 					} else "norm",
-					creatureType = content.stats.creatureTypes.find { it.niceName == parseFlashString(
+					creatureType = content.stats.creatureTypes.find { it.encyclopediaPeopleName == parseFlashString(
 						rawSnapshot["race"]!!, "encyclopedia person race"
 					)!! }!!,
 					gender = EncyclopediaPerson.Gender.valueOf(parseFlashString(

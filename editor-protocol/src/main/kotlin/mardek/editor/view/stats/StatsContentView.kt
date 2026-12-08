@@ -1,4 +1,4 @@
-package mardek.editor.view
+package mardek.editor.view.stats
 
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import mardek.content.BITSER
@@ -16,6 +16,12 @@ object StatsContentView {
 		)
 		statsContent.markStructListField(
 			null, "elements", ElementView.mainList, true
+		)
+		statsContent.markStructListField(
+			null, "creatureTypes", CreatureTypeView.flatList, true
+		)
+		statsContent.markStructListField(
+			null, "creatureTypes", CreatureTypeView.mainList, true
 		)
 		statsContent.finishRegistration()
 	}

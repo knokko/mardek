@@ -115,7 +115,7 @@ class TestMonsterImporter {
 		)
 
 		assertEquals("Flying Fish", forestFish.className)
-		assertSame(content.stats.creatureTypes.find { it.flashName == "ICHTHYD" }!!, forestFish.type)
+		assertSame(content.stats.creatureTypes.find { it.name == "ICHTHYD" }!!, forestFish.type)
 		assertFalse(forestFish.type.revertsHealing)
 		assertSame(content.stats.elements.find { it.rawName == "WATER" }!!, forestFish.element)
 		assertEquals(6 - forestFish.hpPerLevel, getStatValue(forestFish, "hp"))
@@ -167,7 +167,7 @@ class TestMonsterImporter {
 		)
 
 		assertEquals("Undead", abomination.className)
-		assertSame(content.stats.creatureTypes.find { it.flashName == "UNDEAD" }!!, abomination.type)
+		assertSame(content.stats.creatureTypes.find { it.name == "UNDEAD" }!!, abomination.type)
 		assertTrue(abomination.type.revertsHealing)
 		assertSame(content.stats.elements.find { it.rawName == "DARK" }!!, abomination.element)
 		assertEquals(50 - abomination.hpPerLevel, getStatValue(abomination, "hp"))
@@ -248,7 +248,7 @@ class TestMonsterImporter {
 		)
 
 		assertEquals("Undead", ghoul.className)
-		assertSame(content.stats.creatureTypes.find { it.flashName == "UNDEAD" }!!, ghoul.type)
+		assertSame(content.stats.creatureTypes.find { it.name == "UNDEAD" }!!, ghoul.type)
 		assertSame(content.stats.elements.find { it.rawName == "DARK" }!!, ghoul.element)
 		assertEquals(84 - ghoul.hpPerLevel, getStatValue(ghoul, "hp"))
 		assertEquals(132, getStatValue(ghoul, "mp"))

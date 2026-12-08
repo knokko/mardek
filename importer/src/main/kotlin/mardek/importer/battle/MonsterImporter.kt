@@ -541,7 +541,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 		displayName = displayName,
 		animations = animations,
 		className = parseFlashString(mdlMap["Class"]!!, "monster class")!!,
-		type = content.stats.creatureTypes.find { it.flashName == typeName }!!,
+		type = content.stats.creatureTypes.find { it.name == typeName }!!,
 		element = content.stats.elements.find { it.rawName == elementName }!!,
 		baseStats = EnumMap(baseStats),
 		playerStatModifier = playerStatModifier,

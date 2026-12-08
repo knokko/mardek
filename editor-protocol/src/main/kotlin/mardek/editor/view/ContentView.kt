@@ -3,6 +3,8 @@ package mardek.editor.view
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import mardek.content.BITSER
 import mardek.content.Content
+import mardek.editor.view.inventory.ItemsContentView
+import mardek.editor.view.stats.StatsContentView
 
 object ContentView {
 

@@ -12,7 +12,7 @@ import mardek.editor.client.component.input.BitserColorFields
 import mardek.editor.client.component.input.BitserTextField
 import mardek.editor.client.component.tracking.InlineStructsSaveButton
 import mardek.editor.client.template.StructListOverview
-import mardek.editor.view.ItemTypeView
+import mardek.editor.view.inventory.ItemTypeView
 
 class ItemTypeOverview(list: BitClientStructList<ItemType>) : StructListOverview<ItemType>(list) {
 

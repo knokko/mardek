@@ -153,7 +153,7 @@ private fun renderPersonDetails(menuContext: MenuRenderContext, region: Rectangl
 		}
 
 		val propertyPairs = arrayOf(
-			Pair("Race", person.creatureType.niceName),
+			Pair("Race", person.creatureType.encyclopediaPeopleName),
 			Pair("Gender", person.gender.name),
 			// TODO CHAP2 Update age based on timeline variable
 			Pair("Age", person.overrideAge ?: person.initialAge!!.toString()),
@@ -383,7 +383,7 @@ private fun renderMonsterDetails(menuContext: MenuRenderContext, region: Rectang
 
 		val propertyPairs1 = arrayOf(
 			Pair("Class", monster.className),
-			Pair("Type", monster.type.flashName),
+			Pair("Type", monster.type.name),
 			null,
 			Pair("HP", describeAmountPerLevel(
 				monster.baseStats[CombatStat.MaxHealth], monster.hpPerLevel, 1
