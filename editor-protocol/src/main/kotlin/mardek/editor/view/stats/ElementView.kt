@@ -3,7 +3,9 @@ package mardek.editor.view.stats
 import com.github.knokko.bitser.connection.BitFlatStructView
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
+import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
+import mardek.content.sprite.BcSprite
 import mardek.content.stats.Element
 
 object ElementView {
@@ -16,6 +18,8 @@ object ElementView {
 		2, BITSER.getProtocol(Element::class.java)
 	)
 
+	val operationAdd: BitStructListOperation<Element>
+
 	init {
 		val nameOnly = BitFlatStructView(BITSER.getProtocol(Element::class.java))
 		nameOnly.markSimpleField(null, "properName")
@@ -25,15 +29,27 @@ object ElementView {
 		flatList.finishRegistration()
 
 		full.markAllSimpleFields(true, true)
+		for (spriteField in arrayOf("thickSprite", "thinSprite", "mediumSprite", "swingEffect", "spellCastBackground")) {
+			full.markStructFieldAsFlat(null, spriteField, true, true)
+		}
+		full.markStructReferenceField(
+			null, "weakAgainst",
+			listOf(nameOnlyReference), true, true
+		)
 		full.finishRegistration()
 
+		val flatSpriteView = BitFlatStructView(BITSER.getProtocol(BcSprite::class.java))
+		flatSpriteView.markAllSimpleFields()
+		flatSpriteView.finishRegistration()
+
 		val flatElementInfo = BitFlatStructView(BITSER.getProtocol(Element::class.java))
+		flatElementInfo.markStructField(null, "thickSprite", flatSpriteView)
 		flatElementInfo.markSimpleField(null, "properName")
-		flatElementInfo.markSimpleField(null, "color")
 		flatElementInfo.finishRegistration()
 
 		mainList = BitStructListConnectionView<Element>(1, full.protocol, flatElementInfo)
 		mainList.addElementsView(full)
+		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()
 
 		nameOnlyReference.markSimpleField(null, "properName", true, false)

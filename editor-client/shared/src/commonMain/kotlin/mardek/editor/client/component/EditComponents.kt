@@ -13,14 +13,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructListConnectionView
+import mardek.content.sprite.BcSprite
+import mardek.editor.client.component.sprite.BitserBcSpriteEdit
 import mardek.editor.client.component.input.BitserBigTextField
 import mardek.editor.client.component.input.BitserCheckbox
 import mardek.editor.client.component.input.BitserColorFields
 import mardek.editor.client.component.input.BitserFloatField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
-import mardek.editor.client.component.input.BitserKimSpriteEdit
+import mardek.editor.client.component.sprite.BitserKimSpriteEdit
 import mardek.editor.client.component.input.BitserTextField
+import mardek.editor.client.util.BcSpriteCoder
 
 object EditComponents {
 
@@ -97,6 +100,14 @@ object EditComponents {
 	fun KimSpriteRow(
 		structInstance: BitClientStruct, fieldName: String, label: String
 	) = FieldRow(label, "") {
-		BitserKimSpriteEdit(structInstance.getSimpleField(null, fieldName))
+		BitserKimSpriteEdit(structInstance.getSimpleField(null, fieldName), label)
+	}
+
+	@Composable
+	fun BcSpriteRow(
+		structInstance: BitClientStruct, fieldName: String, label: String, previewSize: Dp, coder: BcSpriteCoder
+	) = FieldRow(label, "") {
+		val field = structInstance.getSimpleField<BcSprite>(null, fieldName)
+		BitserBcSpriteEdit(field, label, previewSize, coder)
 	}
 }

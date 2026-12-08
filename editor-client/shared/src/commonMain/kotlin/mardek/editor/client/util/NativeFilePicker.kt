@@ -1,4 +1,4 @@
-package mardek.editor.client.component.input
+package mardek.editor.client.util
 
 import org.lwjgl.system.MemoryStack.stackPush
 import org.lwjgl.system.MemoryUtil.memUTF8

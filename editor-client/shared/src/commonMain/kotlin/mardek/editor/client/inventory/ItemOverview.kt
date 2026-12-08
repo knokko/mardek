@@ -13,8 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStructList
-import com.github.knokko.bitser.connection.BitClientStruct
 import mardek.content.inventory.Item
+import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.info.BitserText
 import mardek.editor.client.component.sprite.ShowKimSprite
 import mardek.editor.client.template.FlatStructListOverview
@@ -25,8 +25,7 @@ import org.jetbrains.compose.resources.painterResource
 
 class ItemOverview(
 	list: BitClientStructList<Item>,
-	private val statsContent: BitClientStruct,
-	private val itemsContent: BitClientStruct,
+	private val context: EditorClientContext,
 ) : FlatStructListOverview<Item>(list) {
 
 	private lateinit var itemControllerToEdit: MutableState<Long?>
@@ -35,7 +34,9 @@ class ItemOverview(
 		columns.add(Column(
 			title = "Sprite",
 			modifier = Modifier.width(90.dp)
-		) { item, _ -> ShowKimSprite(item.sprite, Modifier.size(64.dp).padding(start = 10.dp)) })
+		) { item, _ -> ShowKimSprite(
+			item.sprite, Modifier.size(64.dp).padding(start = 10.dp), "Sprite of ${item.displayName}"
+		) })
 		columns.add(Column(
 			title = "Display name",
 			modifier = Modifier.width(250.dp).padding(start = 10.dp),
@@ -88,6 +89,6 @@ class ItemOverview(
 	@Composable
 	private fun RenderEditScreen(controllerToEdit: Long) {
 		val item = list.createConnectionToElement(controllerToEdit, ItemView.fullItem)
-		EditItemComponent(item, itemsContent, statsContent) { itemControllerToEdit.value = null }
+		EditItemComponent(item, context) { itemControllerToEdit.value = null }
 	}
 }

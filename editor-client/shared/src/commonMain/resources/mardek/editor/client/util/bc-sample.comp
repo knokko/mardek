@@ -1,0 +1,33 @@
+#version 450
+
+#include "../../../../../../../../../vk2d/src/main/resources/com/github/knokko/vk2d/blur/encode.glsl"
+
+layout(set = 0, binding = 0) uniform sampler2D inputTexture;
+layout(set = 0, binding = 1) writeonly buffer OutputBuffer {
+	uint outputBuffer[];
+};
+
+layout(push_constant) uniform PushConstants {
+	uvec2 imageSize;
+};
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+float linearToSrgb(float linear) {
+	if (linear < 0.00313) return 12.92 * linear;
+	else return 1.055 * pow(linear, 1 / 2.4) - 0.055;
+}
+
+vec3 linearToSrgb(vec3 linear) {
+	return vec3(linearToSrgb(linear.r), linearToSrgb(linear.g), linearToSrgb(linear.b));
+}
+
+void main() {
+	uint x = gl_GlobalInvocationID.x;
+	uint y = gl_GlobalInvocationID.y;
+	if (x >= imageSize.x || y >= imageSize.y) return;
+
+	vec2 textureCoordinates = vec2(x, y) / imageSize;
+	vec4 textureColor = texture(inputTexture, textureCoordinates);
+	outputBuffer[x + y * imageSize.x] = encodeColor(vec4(linearToSrgb(textureColor.rgb), textureColor.a));
+}

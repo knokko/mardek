@@ -13,9 +13,11 @@ import mardek.editor.server.operation.inventory.OperationCreateSimpleItem
 import mardek.editor.server.operation.inventory.OperationCreateWeapon
 import mardek.editor.server.operation.OperationSyncForExport
 import mardek.editor.server.operation.stats.OperationCreateCreatureType
+import mardek.editor.server.operation.stats.OperationCreateElement
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.stats.CreatureTypeView
+import mardek.editor.view.stats.ElementView
 
 fun main(args: Array<String>) {
 	val wrappedContent = loadContent()
@@ -27,6 +29,7 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(EditorView.operationSyncForExport, ::OperationSyncForExport)
 
 	operationRegistry.implement(CreatureTypeView.operationAdd, ::OperationCreateCreatureType)
+	operationRegistry.implement(ElementView.operationAdd, ::OperationCreateElement)
 
 	operationRegistry.implement(ItemTypeView.operationAdd, ::OperationCreateItemType)
 	operationRegistry.implement(ItemView.operationAddSimpleItem, ::OperationCreateSimpleItem)

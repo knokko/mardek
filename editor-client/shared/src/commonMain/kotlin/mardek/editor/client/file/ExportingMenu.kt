@@ -31,9 +31,10 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import mardek.editor.MardekOS
+import mardek.editor.client.EditorClientContext
 
 @Composable
-fun ExportingMenu(wrappedContentStruct: BitClientStruct, testRunState: TestRunState) {
+fun ExportingMenu(context: EditorClientContext, testRunState: TestRunState) {
 	Row {
 		Text("Export/test the game...", style = LocalTextStyle.current.copy(fontSize = 1.5.em, fontWeight = FontWeight.Bold))
 	}
@@ -65,7 +66,7 @@ fun ExportingMenu(wrappedContentStruct: BitClientStruct, testRunState: TestRunSt
 		Button(
 			onClick = {
 				mutateScope.launch { syncState = 1 }
-				wrappedContentStruct.executeOperation(EditorView.operationSyncForExport) { output, streamFactory ->
+				context.contentWrapper.executeOperation(EditorView.operationSyncForExport) { output, streamFactory ->
 					val responseID = streamFactory.addResponseCallback { response ->
 						mutateScope.launch { syncState = 3 }
 

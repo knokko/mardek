@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStruct
 import kotlinx.coroutines.CoroutineScope
+import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
@@ -25,12 +26,7 @@ import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
 
 @Composable
-fun EditItemComponent(
-	item: BitClientStruct,
-	itemsContent: BitClientStruct,
-	statsContent: BitClientStruct,
-	goBack: () -> Unit,
-) {
+fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
 	val mutateScope = rememberCoroutineScope()
 	val scrollState = rememberScrollState()
 	var equipment by remember { mutableStateOf<BitClientStruct?>(null) }
@@ -49,11 +45,11 @@ fun EditItemComponent(
 				EditComponents.IntFieldRow(item, "cost", "Cost (price)", 100.dp, "gold")
 				EditComponents.ReferenceDropdownRow(
 					item, "type", "Type", 200.dp,
-					itemsContent, "itemTypes", ItemTypeView.flatList,
+					context.itemsContent, "itemTypes", ItemTypeView.flatList,
 				) { it.displayName }
 				EditComponents.ReferenceDropdownRow(
 					item, "element", "Element", 100.dp,
-					statsContent, "elements", ElementView.flatList,
+					context.statsContent, "elements", ElementView.flatList,
 				) { it.properName }
 				equipment?.let { EquipmentPropertiesComponent(
 					it, mutateScope,
@@ -63,7 +59,7 @@ fun EditItemComponent(
 				weapon?.let { WeaponPropertiesComponent(it) }
 				gem?.let { GemPropertiesComponent(it) }
 				consumable?.let { ConsumablePropertiesComponent(it, mutateScope) { newDamage -> consumableDamage = newDamage } }
-				consumableDamage?.let { ConsumableDamageComponent(it, statsContent) }
+				consumableDamage?.let { ConsumableDamageComponent(it, context.statsContent) }
 			}
 		}
 

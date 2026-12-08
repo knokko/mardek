@@ -4,7 +4,6 @@ import com.github.knokko.bitser.connection.BitServerContext
 import com.github.knokko.bitser.connection.BitServerStructListController
 import com.github.knokko.bitser.connection.BitServerStructListOperation
 import com.github.knokko.bitser.io.BitInputStream
-import mardek.content.sprite.KimSprite
 import mardek.content.stats.CreatureType
 import mardek.editor.server.operation.DummySprites
 
@@ -17,8 +16,9 @@ class OperationCreateCreatureType : BitServerStructListOperation<CreatureType> {
 		context: BitServerContext,
 	) {
 		synchronized(controller) {
-			val sprite = KimSprite(DummySprites.DEFAULT_KIM3_DATA, version = 3, importName = "")
-			controller.structList.add(CreatureType("NEW", sprite, false, "New"))
+			controller.structList.add(CreatureType(
+				"NEW", DummySprites.dummyKimSprite(), false, "New")
+			)
 			controller.refreshClientConnections()
 		}
 	}

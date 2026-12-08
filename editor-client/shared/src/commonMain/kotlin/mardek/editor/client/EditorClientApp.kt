@@ -15,6 +15,7 @@ import mardek.editor.client.inventory.ItemsContentTabs
 import mardek.editor.client.navbar.EditorClientNavbar
 import mardek.editor.client.navbar.NavbarTab
 import mardek.editor.client.stats.StatsContentTabs
+import mardek.editor.client.util.BcSpriteCoder
 import mardek.editor.view.ContentView
 import mardek.editor.view.inventory.ItemsContentView
 import mardek.editor.view.stats.StatsContentView
@@ -46,15 +47,27 @@ private fun InnerApp(
     val mutateScope = rememberCoroutineScope()
     var statsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var itemsContent by remember { mutableStateOf<BitClientStruct?>(null) }
+    var bcCoder by remember { mutableStateOf<BcSpriteCoder?>(null) }
 
     var currentTab by remember { mutableStateOf(NavbarTab.Settings) }
     Column(modifier = Modifier.fillMaxWidth()) {
         EditorClientNavbar(currentTab) { currentTab = it }
-        statsContent?.let { StatsContentTabs(it, currentTab) }
-        itemsContent?.let { itemsContent -> statsContent?.let {
-            ItemsContentTabs(itemsContent, it, currentTab)
-        } }
-        FileTabs(wrappedContent, currentTab, testRunState)
+
+        val finalStatsContent = statsContent
+        val finalItemsContent = itemsContent
+        val finalBcSampler = bcCoder
+        if (finalStatsContent != null && finalItemsContent != null && finalBcSampler != null) {
+            val context = EditorClientContext(
+                contentWrapper = wrappedContent,
+                content = content,
+                statsContent = finalStatsContent,
+                itemsContent = finalItemsContent,
+                bcSpriteCoder = finalBcSampler,
+            )
+            StatsContentTabs(context, currentTab)
+            ItemsContentTabs(context, currentTab)
+            FileTabs(context, currentTab, testRunState)
+        }
     }
 
     ChildStruct(mutateScope, content, null, "stats", StatsContentView.statsContent) {
@@ -62,6 +75,12 @@ private fun InnerApp(
     }
     ChildStruct(mutateScope, content, null, "items", ItemsContentView.itemsContent) {
         itemsContent = it
+    }
+
+    LaunchedEffect(Unit) { bcCoder = BcSpriteCoder.create() }
+
+    DisposableEffect(Unit) {
+        onDispose { bcCoder?.destroy() }
     }
 }
 

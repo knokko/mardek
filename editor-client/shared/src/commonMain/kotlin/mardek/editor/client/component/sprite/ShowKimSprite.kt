@@ -23,17 +23,15 @@ import org.jetbrains.skia.ImageInfo
 import java.nio.ByteBuffer
 
 @Composable
-fun ShowKimSprite(sprite: KimSprite, modifier: Modifier) {
+fun ShowKimSprite(sprite: KimSprite, modifier: Modifier, description: String) {
 	val bitmap = Bitmap()
-	bitmap.allocPixels(ImageInfo(
-		sprite.width, sprite.height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL
-	))
+	bitmap.allocPixels(ImageInfo(sprite.width, sprite.height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL))
 
 	var imageBitmap by remember { mutableStateOf(bitmap.asComposeImageBitmap()) }
 
 	Image(
 		bitmap = imageBitmap,
-		contentDescription = "Item sprite",
+		contentDescription = description,
 		modifier = modifier,
 		filterQuality = FilterQuality.None,
 	)

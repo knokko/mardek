@@ -1,4 +1,4 @@
-package mardek.editor.client.component.input
+package mardek.editor.client.component.sprite
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,14 +21,14 @@ import com.github.knokko.bitser.connection.BitClientSimpleFlatField
 import com.github.knokko.compressor.Kim3Compressor
 import kotlinx.coroutines.launch
 import mardek.content.sprite.KimSprite
-import mardek.editor.client.component.sprite.ShowKimSprite
+import mardek.editor.client.util.NativeFilePicker
 import org.lwjgl.stb.STBImage.stbi_load
 import org.lwjgl.system.MemoryStack.stackPush
 import java.nio.ByteBuffer
 
 @Composable
 fun BitserKimSpriteEdit(
-	field: BitClientSimpleFlatField<KimSprite>
+	field: BitClientSimpleFlatField<KimSprite>, description: String
 ) {
 	val mutateScope = rememberCoroutineScope()
 	var currentSprite by remember { mutableStateOf<KimSprite?>(null) }
@@ -37,7 +37,7 @@ fun BitserKimSpriteEdit(
 
 	val rememberSprite = currentSprite
 	Row {
-		if (rememberSprite != null) ShowKimSprite(rememberSprite, Modifier.size(96.dp).padding(10.dp))
+		if (rememberSprite != null) ShowKimSprite(rememberSprite, Modifier.size(96.dp).padding(10.dp), description)
 		Column {
 			Button(
 				onClick = { field.set(null) },
@@ -51,9 +51,9 @@ fun BitserKimSpriteEdit(
 		Column {
 			Button(
 				enabled = changeState != BitClientChangeState.UNINITIALIZED,
-				onClick = {
-					mutateScope.launch { error = "" }
-					val imageFile = NativeFilePicker.openImageDialog() ?: return@Button
+				onClick = { mutateScope.launch {
+					error = ""
+					val imageFile = NativeFilePicker.openImageDialog() ?: return@launch
 
 					stackPush().use { stack ->
 						val pWidth = stack.callocInt(1)
@@ -76,10 +76,10 @@ fun BitserKimSpriteEdit(
 							val compressedInts = IntArray(compressor.intSize) { compressedBytes.getInt(4 * it) }
 							field.set(KimSprite(data = compressedInts, version = 3, importName = ""))
 						} catch (invalid: IllegalArgumentException) {
-							mutateScope.launch { error = invalid.message!! }
+							error = invalid.message!!
 						}
 					}
-				}
+				} }
 			) {
 				Text("Pick file...")
 			}

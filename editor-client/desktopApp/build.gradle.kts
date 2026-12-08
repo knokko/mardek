@@ -19,6 +19,7 @@ dependencies {
     for (natives in (project.ext.get("lwjglNatives") as ArrayList<*>)) {
         runtimeOnly("org.lwjgl:lwjgl-nfd::$natives")
         runtimeOnly("org.lwjgl:lwjgl-stb::$natives")
+        runtimeOnly("org.lwjgl:lwjgl-vma::$natives")
     }
 }
 
@@ -50,7 +51,6 @@ tasks.shadowJar {
     exclude("org/lwjgl/openal/**")
     exclude("org/lwjgl/sdl/**")
     exclude("org/lwjgl/system/**")
-    exclude("org/lwjgl/vulkan/**")
     exclude("org/joml/**")
     exclude("mardek/audio/**")
     exclude("mardek/content/**")
@@ -58,10 +58,6 @@ tasks.shadowJar {
     exclude("mardek/input/**")
     exclude("mardek/renderer/**")
     exclude("mardek/state/**")
-    exclude("com/github/knokko/boiler/builders/**")
-    exclude("com/github/knokko/boiler/commands/**")
-    exclude("com/github/knokko/boiler/memory/**")
-    exclude("com/github/knokko/boiler/pipelines/**")
     exclude("com/github/knokko/boiler/window/**")
     exclude("com/github/knokko/boiler/xr/**")
     manifest {
