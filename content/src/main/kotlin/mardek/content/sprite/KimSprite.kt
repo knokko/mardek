@@ -1,5 +1,6 @@
 package mardek.content.sprite
 
+import com.github.knokko.bitser.BitPostInit
 import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField
 import com.github.knokko.bitser.field.FunctionContext
@@ -8,7 +9,9 @@ import com.github.knokko.bitser.field.NestedFieldSetting
 import com.github.knokko.compressor.Kim1Decompressor
 import com.github.knokko.compressor.Kim2Decompressor
 import com.github.knokko.compressor.Kim3Compressor
+import com.github.knokko.compressor.Kim3Decompressor
 import java.io.Serializable
+import java.nio.ByteBuffer
 
 /**
  * Represents a compressed sprite that uses the kim1 or kim3 image format (see github.com/knokko/vk-compressor).
@@ -35,7 +38,7 @@ class KimSprite(
 	 * Only used during importing
 	 */
 	val importName: String,
-) : Serializable, Comparable<KimSprite> {
+) : Serializable, Comparable<KimSprite>, BitPostInit {
 
 	/**
 	 * The index of this sprite into the kim sprite/fake image list of the renderer. The value of this is only
@@ -83,16 +86,52 @@ class KimSprite(
 
 	constructor() : this(null, 1, "default")
 
+	private fun validateData(data: IntArray?) {
+		if (data != null) {
+			if (header != data[0]) throw Error("Header is $header, but first element is ${data[0]}")
+
+			val dataBuffer = ByteBuffer.allocate(4 * data.size)
+			for (element in data) dataBuffer.putInt(element)
+			dataBuffer.flip()
+
+			// Check that we can decode the entire sprite without getting any exceptions
+			if (version == 1) {
+				val decompressor = Kim1Decompressor(dataBuffer)
+				for (y in 0 until height) {
+					for (x in 0 until width) {
+						decompressor.getColor(x, y)
+					}
+				}
+			} else if (version == 3) {
+				val decompressor = Kim3Decompressor(dataBuffer)
+				for (y in 0 until height) {
+					for (x in 0 until width) {
+						decompressor.getColor(x, y)
+					}
+				}
+			} else {
+				throw Error("Unexpected KimSprite version $version")
+			}
+		}
+	}
+
 	override fun compareTo(other: KimSprite): Int {
 		if (data == null) return index.compareTo(other.index)
 		return importName.compareTo(other.importName)
+	}
+
+	override fun postInit(context: BitPostInit.Context) {
+		validateData(this.data)
 	}
 
 	@BitField(id = 0)
 	@Suppress("unused")
 	@NestedFieldSetting(path = "", optional = true, writeAsBytes = true)
 	private fun saveData(context: FunctionContext): IntArray? {
-		return if (context.withParameters.containsKey("exporting")) null
-		else data
+		val data = this.data
+		return if (context.withParameters.containsKey("exporting") || data == null) null else {
+			validateData(data)
+			data
+		}
 	}
 }
