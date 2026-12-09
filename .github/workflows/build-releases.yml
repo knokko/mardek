@@ -45,6 +45,9 @@ jobs:
         with:
           name: shadow-jar
           path: with-all-natives
+      - if: matrix.os.architecture == 'windows-x64'
+        run: choco install unzip -y
+
       - run: mkdir with-correct-natives && unzip -d with-correct-natives with-all-natives/mardek.jar
 
       - if: matrix.os.architecture != 'windows-x64'
