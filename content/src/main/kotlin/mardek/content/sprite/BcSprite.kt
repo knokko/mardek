@@ -1,5 +1,6 @@
 package mardek.content.sprite
 
+import com.github.knokko.bitser.BitPostInit
 import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField
 import com.github.knokko.bitser.field.FunctionContext
@@ -63,7 +64,7 @@ class BcSprite(
 	 * This field is only used during importing
 	 */
 	val importName: String,
-) : Serializable, Comparable<BcSprite> {
+) : Serializable, Comparable<BcSprite>, BitPostInit {
 
 	/**
 	 * This field is only used during importing
@@ -88,11 +89,27 @@ class BcSprite(
 
 	constructor() : this(0, 0, 0, false, 0, "default")
 
+	private fun validateData(data: ByteArray?) {
+		if (data != null) {
+			var expectedDataSize = nextMultipleOf(width, 4) * nextMultipleOf(height, 4)
+			if (version == 0) expectedDataSize *= 4
+			else if (version == 1 || version == 4) expectedDataSize /= 2
+			else if (version != 7) throw Error("Unexpected BcSprite version $version")
+			if (data.size != expectedDataSize) throw Error(
+				"Invalid data size for $width x $height bc$version: expected $expectedDataSize but got ${data.size}"
+			)
+		}
+	}
+
 	@BitField(id = 5)
 	@Suppress("unused")
 	@NestedFieldSetting(path = "", optional = true, writeAsBytes = true)
 	private fun saveData(context: FunctionContext): ByteArray? {
-		return if (context.withParameters.containsKey("exporting")) null else data
+		val data = this.data
+		return if (context.withParameters.containsKey("exporting") || data == null) null else {
+			validateData(data)
+			data
+		}
 	}
 
 	/**
@@ -114,4 +131,14 @@ class BcSprite(
 	}
 
 	override fun toString() = "BcSprite($importName)"
+
+	override fun postInit(context: BitPostInit.Context) {
+		validateData(this.data)
+	}
+}
+
+@Suppress("SameParameterValue")
+private fun nextMultipleOf(value: Int, factor: Int): Int {
+	return if (value % factor == 0) value
+	else factor * (1 + value / factor)
 }
