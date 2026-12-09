@@ -23,8 +23,10 @@ public class BitClientSimpleFlatField<T> extends BitClientField {
 	@Override
 	void readFromServerInitial(BitInputStream input) throws Throwable {
 		if (view.shouldDownloadDuringInitialization(fieldID)) {
-			//noinspection unchecked
-			serverValue = (T) view.protocol.deserializeFlatFieldValue(fieldID, input);
+			if (!view.protocol.isFieldOptional(fieldID) || input.read()) {
+				//noinspection unchecked
+				serverValue = (T) view.protocol.deserializeFlatFieldValue(fieldID, input);
+			}
 		}
 	}
 
@@ -123,7 +125,8 @@ public class BitClientSimpleFlatField<T> extends BitClientField {
 		}
 
 		output.write(true);
-		view.protocol.serializeFlatFieldValue(fieldID, output, null, localValue);
+		if (view.protocol.isFieldOptional(fieldID)) output.write(localValue != null);
+		if (localValue != null) view.protocol.serializeFlatFieldValue(fieldID, output, null, localValue);
 
 		changeState = BitClientChangeState.SAVING;
 

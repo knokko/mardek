@@ -95,7 +95,12 @@ public class BitClientStruct {
 				if (!view.canDownloadFlat(fieldID)) continue;
 				if (fromServer.read()) {
 					if (view.getStructReferenceViewsOrNull(fieldID) == null) {
-						Object newValue = view.protocol.deserializeFlatFieldValue(fieldID, fromServer);
+						Object newValue;
+						if (view.protocol.isFieldOptional(fieldID) && !fromServer.read()) {
+							newValue = null;
+						} else {
+							newValue = view.protocol.deserializeFlatFieldValue(fieldID, fromServer);
+						}
 						fields[fieldID].setFromServer(newValue);
 					} else {
 						long newControllerId;

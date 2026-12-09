@@ -192,6 +192,7 @@ public class BitStructProtocol {
 
 	boolean isFieldValueValid(int fieldID, Object value) {
 		var fieldInfo = idToInfo[fieldID];
+		if (value == null) return fieldInfo.isOptional;
 		try {
 			fieldInfo.flatSerializer.serialize(new BitCountStream(), null, value);
 			return true;

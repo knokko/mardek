@@ -190,6 +190,11 @@ public class BitServerStructController<T> extends BitServerController {
 					for (int fieldID = 0; fieldID < view.protocol.getNumFields(); fieldID++) {
 						if (view.shouldDownloadDuringInitialization(fieldID)) {
 							var value = view.protocol.getFieldValue(structInstance, fieldID);
+							if (view.protocol.isFieldOptional(fieldID)) {
+								initialOutput.write(value != null);
+								if (value == null) continue;
+							}
+
 							var childStructViews = view.getChildStructViewsOrNull(fieldID);
 							var structListViews = view.getStructListViewsOrNull(fieldID);
 							var structReferenceViews = view.getStructReferenceViewsOrNull(fieldID);
@@ -197,10 +202,6 @@ public class BitServerStructController<T> extends BitServerController {
 							if (childStructViews == null && structListViews == null && structReferenceViews == null) {
 								view.protocol.serializeFlatFieldValue(fieldID, initialOutput, structInstance, value);
 							} else {
-								if (view.protocol.isFieldOptional(fieldID)) {
-									initialOutput.write(value != null);
-									if (value == null) continue;
-								}
 								var childController = context.controllerMapping().getControllerByTarget(value);
 								long childID = context.controllerMapping().getIdForController(childController);
 								IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
@@ -259,6 +260,11 @@ public class BitServerStructController<T> extends BitServerController {
 							toClients.write(hasChanges[fieldID]);
 							if (hasChanges[fieldID]) {
 								Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
+								if (view.protocol.isFieldOptional(fieldID)) {
+									toClients.write(newValue != null);
+									if (newValue == null) continue;
+								}
+
 								view.protocol.serializeFlatFieldValue(fieldID, toClients, structInstance, newValue);
 							}
 						} else {
@@ -306,7 +312,9 @@ public class BitServerStructController<T> extends BitServerController {
 								if (!view.canUploadFlat(fieldID)) continue;
 								if (!fromClient.read()) continue;
 
-								newValues[fieldID] = view.protocol.deserializeFlatFieldValue(fieldID, fromClient);
+								if (!protocol.isFieldOptional(fieldID) || fromClient.read()) {
+									newValues[fieldID] = view.protocol.deserializeFlatFieldValue(fieldID, fromClient);
+								}
 								hasChanges[fieldID] = true;
 							} else {
 								if (!view.canUploadReference(fieldID)) continue;
