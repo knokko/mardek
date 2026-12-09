@@ -102,7 +102,7 @@ class TestSkillsImporter {
 		assertEquals(10, barrierBreak.manaCost)
 		assertEquals(1, barrierBreak.removeStatusEffects.size)
 		val removeShield = barrierBreak.removeStatusEffects[0]
-		assertEquals("Shield", removeShield.effect.niceName)
+		assertEquals("Shield", removeShield.effect.name)
 		assertEquals(100, removeShield.chance)
 		assertEquals("DARK", barrierBreak.element.properName)
 	}
@@ -163,8 +163,8 @@ class TestSkillsImporter {
 		for (effect in hands.removeStatusEffects) {
 			assertEquals(100, effect.chance)
 		}
-		assertNotNull(hands.removeStatusEffects.find { it.effect.niceName == "Curse" })
-		assertNotNull(hands.removeStatusEffects.find { it.effect.niceName == "Zombie" })
+		assertNotNull(hands.removeStatusEffects.find { it.effect.name == "Curse" })
+		assertNotNull(hands.removeStatusEffects.find { it.effect.name == "Zombie" })
 		assertTrue(hands.isHealing)
 	}
 
@@ -176,7 +176,7 @@ class TestSkillsImporter {
 
 		assertEquals(1, healingWind.removeStatusEffects.size)
 		val removeConfusion = healingWind.removeStatusEffects[0]
-		assertEquals("Confusion", removeConfusion.effect.niceName)
+		assertEquals("Confusion", removeConfusion.effect.name)
 		assertEquals(100, removeConfusion.chance)
 		assertFalse(healingWind.isMelee)
 		assertEquals(SkillTargetType.Any, healingWind.targetType)
@@ -209,10 +209,10 @@ class TestSkillsImporter {
 
 		assertEquals(2, acid.addStatusEffects.size)
 		val addPoison = acid.addStatusEffects[0]
-		assertEquals("Poison", addPoison.effect.niceName)
+		assertEquals("Poison", addPoison.effect.name)
 		assertEquals(30, addPoison.chance)
 		val addNumb = acid.addStatusEffects[1]
-		assertEquals("Numbness", addNumb.effect.niceName)
+		assertEquals("Numbness", addNumb.effect.name)
 		assertEquals(6, addNumb.chance)
 
 		assertEquals(1, acid.statModifiers.size)
@@ -348,7 +348,7 @@ class TestSkillsImporter {
 
 		assertEquals(1, needleflare.addStatusEffects.size)
 		val maybePoison = needleflare.addStatusEffects[0]
-		assertEquals("Poison", maybePoison.effect.niceName)
+		assertEquals("Poison", maybePoison.effect.name)
 		assertEquals(50, maybePoison.chance)
 
 		assertEquals(SkillTargetType.Single, needleflare.targetType)
@@ -449,7 +449,7 @@ class TestSkillsImporter {
 
 		assertEquals(1, poisonAttack.addStatusEffects.size)
 		val addPoison = poisonAttack.addStatusEffects[0]
-		assertEquals("Poison", addPoison.effect.niceName)
+		assertEquals("Poison", addPoison.effect.name)
 		assertEquals(20, addPoison.chance)
 
 		assertEquals(20, poisonAttack.masteryPoints)
@@ -627,7 +627,7 @@ class TestSkillsImporter {
 
 		assertEquals(1, shieldBreak.removeStatusEffects.size)
 		val removeMagicShield = shieldBreak.removeStatusEffects[0]
-		assertEquals("M.Shield", removeMagicShield.effect.niceName)
+		assertEquals("M.Shield", removeMagicShield.effect.name)
 		assertEquals(10, removeMagicShield.chance)
 
 		assertEquals(40, shieldBreak.masteryPoints)
@@ -649,7 +649,7 @@ class TestSkillsImporter {
 
 		assertEquals(1, magicPoison.addStatusEffects.size)
 		val addPoison = magicPoison.addStatusEffects[0]
-		assertEquals("Poison", addPoison.effect.niceName)
+		assertEquals("Poison", addPoison.effect.name)
 		assertEquals(20, addPoison.chance)
 
 		assertEquals(0f, magicPoison.drainHp, margin)
@@ -744,7 +744,7 @@ class TestSkillsImporter {
 		assertEquals(4, favour.resistances.effects.size)
 		for (resistance in favour.resistances.effects) assertEquals(20, resistance.percentage)
 		for (effectName in arrayOf("Poison", "Silence", "Sleep", "Paralysis")) {
-			assertNotNull(favour.resistances.effects.find { it.effect.niceName == effectName })
+			assertNotNull(favour.resistances.effects.find { it.effect.name == effectName })
 		}
 		assertEquals(0, favour.autoEffects.size)
 		assertEquals(0, favour.sosEffects.size)
@@ -799,7 +799,7 @@ class TestSkillsImporter {
 	@Test
 	fun testAutoShield() {
 		val autoShield = getPassive("Auto-P.Shield")
-		assertEquals(setOf(content.stats.statusEffects.find { it.flashName == "PSH" }!!), autoShield.autoEffects)
+		assertEquals(setOf(content.stats.statusEffects.find { it.abbreviation == "PSH" }!!), autoShield.autoEffects)
 		assertEquals("LIGHT", autoShield.element.properName)
 
 		assertEquals(0, autoShield.resistances.elements.size)
@@ -808,7 +808,7 @@ class TestSkillsImporter {
 	@Test
 	fun testSosRegen() {
 		val sosRegen = getPassive("SOS Regen")
-		assertEquals(setOf(content.stats.statusEffects.find { it.niceName == "Regeneration" }!!), sosRegen.sosEffects)
+		assertEquals(setOf(content.stats.statusEffects.find { it.name == "Regeneration" }!!), sosRegen.sosEffects)
 		assertEquals("The Regen status effect triggers when the character is at 20% HP or less.", sosRegen.description)
 
 		assertEquals(0, sosRegen.autoEffects.size)

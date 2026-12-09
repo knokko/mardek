@@ -49,7 +49,7 @@ private fun InnerApp(
     var itemsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var bcCoder by remember { mutableStateOf<BcSpriteCoder?>(null) }
 
-    var currentTab by remember { mutableStateOf(NavbarTab.Settings) }
+    var currentTab by remember { mutableStateOf(NavbarTab.Exporting) }
     Column(modifier = Modifier.fillMaxWidth()) {
         EditorClientNavbar(currentTab) { currentTab = it }
 

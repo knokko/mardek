@@ -10,11 +10,14 @@ import com.github.knokko.vk2d.batch.Vk2dSimpleTextBatch
 import com.github.knokko.vk2d.text.TextAlignment
 import mardek.content.sprite.BcSprite
 import mardek.content.stats.CombatStat
+import mardek.content.stats.Element
+import mardek.content.stats.StatusEffect
 import mardek.renderer.animation.AnimationPartBatch
 import mardek.renderer.util.ResourceBarRenderer
 import mardek.renderer.util.ResourceType
 import mardek.state.util.Rectangle
 import java.util.Locale
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 internal fun renderCombatantInfoPopup(
@@ -54,18 +57,17 @@ internal fun renderCombatantInfoPopup(
 			)
 		}
 
-		for ((column, name) in arrayOf(
-			"FIRE", "WATER", "AIR", "EARTH", "LIGHT", "DARK", "AETHER", "FIG", "PHYSICAL", "THAUMA"
-		).withIndex()) {
-			val element = context.content.stats.elements.find { it.properName == name }!!
+		val allElements = context.content.stats.elements
+		val elementsToShow = allElements.slice(0 until min(8, allElements.size))
+		for ((column, element) in elementsToShow.withIndex()) {
+			if (column >= 8) continue
 			val percentage = (100f * combatant.getResistance(element, updateContext)).roundToInt()
 			renderResistanceIcon(element.thickSprite, percentage, y3 + region.height / 55, column)
 		}
 
-		for ((column, name) in arrayOf(
-			"PSN", "PAR", "NUM", "SIL", "CRS", "DRK", "CNF", "SLP", "ZOM", "BLD"
-		).withIndex()) {
-			val effect = context.content.stats.statusEffects.find { it.flashName == name }!!
+		val allEffects = context.content.stats.statusEffects
+		val effectsToShow = allEffects.filter { !it.isPositive }
+		for ((column, effect) in effectsToShow.withIndex()) {
 			val percentage = combatant.getResistance(effect, updateContext)
 			renderResistanceIcon(effect.icon, percentage, y3 + 2 * region.height / 31, column)
 		}
@@ -276,29 +278,23 @@ internal fun renderCombatantInfoPopup(
 			)
 		}
 
-		fun renderElementalResistance(name: String, column: Int) {
-			val element = context.content.stats.elements.find { it.properName == name }!!
+		fun renderElementalResistance(element: Element, column: Int) {
 			renderResistance(
 				(100f * combatant.getResistance(element, updateContext)).roundToInt(),
 				y3 + region.height * 0.045f, column
 			)
 		}
 
-		for ((column, element) in arrayOf(
-			"FIRE", "WATER", "AIR", "EARTH", "LIGHT", "DARK", "AETHER", "FIG", "PHYSICAL", "THAUMA"
-		).withIndex()) renderElementalResistance(element, column)
+		for ((column, element) in elementsToShow.withIndex()) renderElementalResistance(element, column)
 
-		fun renderStatusResistance(name: String, column: Int) {
-			val effect = context.content.stats.statusEffects.find { it.flashName == name }!!
+		fun renderStatusResistance(effect: StatusEffect, column: Int) {
 			renderResistance(
 				combatant.getResistance(effect, updateContext),
 				y3 + region.height * 0.09f, column
 			)
 		}
 
-		for ((column, effect) in arrayOf(
-			"PSN", "PAR", "NUM", "SIL", "CRS", "DRK", "CNF", "SLP", "ZOM", "BLD"
-		).withIndex()) renderStatusResistance(effect, column)
+		for ((column, effect) in effectsToShow.withIndex()) renderStatusResistance(effect, column)
 
 		textBatch.drawShadowedString(
 			"RESISTANCES", region.boundX - region.height * 0.03f, y3 + 0.008f * region.height,

@@ -24,14 +24,14 @@ object TestStatusEffects {
 			val mardekState = campaign.characterStates[heroMardek]!!
 			mardekState.toggledSkills.add(content.skills.passiveSkills.find { it.name == "Auto-Regen" }!!)
 			val deuganState = campaign.characterStates[heroDeugan]!!
-			deuganState.activeStatusEffects.add(content.stats.statusEffects.find { it.flashName == "PSN" }!!)
+			deuganState.activeStatusEffects.add(content.stats.statusEffects.find { it.abbreviation == "PSN" }!!)
 
 			startSimpleBattle(campaign)
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 			// Skip fade-in
 			state.update(createUpdateContext(1.seconds))
 			val monster = battle.livingOpponents()[0]
-			monster.statusEffects.add(content.stats.statusEffects.find { it.flashName == "PAR" }!!)
+			monster.statusEffects.add(content.stats.statusEffects.find { it.abbreviation == "PAR" }!!)
 
 			val effectColors = arrayOf(
 				Color(102, 255, 0), // Poison color
@@ -61,10 +61,10 @@ object TestStatusEffects {
 			val monster = battle.livingOpponents()[0]
 			monster.currentHealth = 0
 
-			val sleep = content.stats.statusEffects.find { it.flashName == "SLP" }!!
-			val confusion = content.stats.statusEffects.find { it.flashName == "CNF" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val regeneration = content.stats.statusEffects.find { it.flashName == "RGN" }!!
+			val sleep = content.stats.statusEffects.find { it.abbreviation == "SLP" }!!
+			val confusion = content.stats.statusEffects.find { it.abbreviation == "CNF" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val regeneration = content.stats.statusEffects.find { it.abbreviation == "RGN" }!!
 
 			val combatMardek = battle.livingPlayers()[0]
 			combatMardek.statusEffects.add(confusion)
@@ -183,7 +183,7 @@ object TestStatusEffects {
 
 			val mardekState = campaign.characterStates[heroMardek]!!
 			assertEquals(90, mardekState.currentHealth)
-			mardekState.activeStatusEffects.add(content.stats.statusEffects.find { it.flashName == "PSN" }!!)
+			mardekState.activeStatusEffects.add(content.stats.statusEffects.find { it.abbreviation == "PSN" }!!)
 
 
 			val context = CampaignState.UpdateContext(

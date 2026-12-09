@@ -49,7 +49,7 @@ fun parsePassiveSkill(
 				if (element != null) {
 					elementalResistances.add(ElementalResistance(element, parseInt(rawModifier) / 100f))
 				} else {
-					val statusEffect = statsContent.statusEffects.find { it.flashName == resistName }!!
+					val statusEffect = statsContent.statusEffects.find { it.abbreviation == resistName }!!
 					statusResistances.add(EffectResistance(statusEffect, parseInt(rawModifier)))
 				}
 			}
@@ -58,14 +58,14 @@ fun parsePassiveSkill(
 		val rawAutoEffects = effect["autoSTFX"]
 		if (rawAutoEffects != null) {
 			for (effectName in parseActionScriptObject(rawAutoEffects).keys) {
-				autoEffects.add(statsContent.statusEffects.find { it.flashName == effectName }!!)
+				autoEffects.add(statsContent.statusEffects.find { it.abbreviation == effectName }!!)
 			}
 		}
 
 		val rawSosEffects = effect["SOS"]
 		if (rawSosEffects != null) {
 			for (effectName in parseActionScriptObject(rawSosEffects).keys) {
-				sosEffects.add(statsContent.statusEffects.find { it.flashName == effectName }!!)
+				sosEffects.add(statsContent.statusEffects.find { it.abbreviation == effectName }!!)
 			}
 		}
 	}

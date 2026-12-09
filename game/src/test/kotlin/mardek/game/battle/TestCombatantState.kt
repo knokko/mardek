@@ -23,7 +23,7 @@ object TestCombatantState {
 
 			val mardekCombatState = battle.livingPlayers()[0]
 			mardekCombatState.statModifiers[CombatStat.Agility] = 12
-			mardekCombatState.statusEffects.add(content.stats.statusEffects.find { it.niceName == "Barskin" }!!)
+			mardekCombatState.statusEffects.add(content.stats.statusEffects.find { it.name == "Barskin" }!!)
 
 			// 12 base agility
 			// + 10 agility from boots of celerity
@@ -70,7 +70,7 @@ object TestCombatantState {
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 
 			val mardekCombatState = battle.livingPlayers()[0]
-			val astralForm = content.stats.statusEffects.find { it.niceName == "Astral" }!!
+			val astralForm = content.stats.statusEffects.find { it.name == "Astral" }!!
 			mardekCombatState.statusEffects.add(astralForm)
 
 			// 50% resistance from fire pendant
@@ -107,9 +107,9 @@ object TestCombatantState {
 				monster = content.battle.monsters.find { it.name == "kdestralan_mind" }!!, level = 5
 			)))
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
-			val confusion = content.stats.statusEffects.find { it.niceName == "Confusion" }!!
-			val poison = content.stats.statusEffects.find { it.niceName == "Poison" }!!
-			val sleep = content.stats.statusEffects.find { it.niceName == "Sleep" }!!
+			val confusion = content.stats.statusEffects.find { it.name == "Confusion" }!!
+			val poison = content.stats.statusEffects.find { it.name == "Poison" }!!
+			val sleep = content.stats.statusEffects.find { it.name == "Sleep" }!!
 
 			assertEquals(100, battle.allPlayers()[0].getResistance(poison, battleUpdateContext(campaign)))
 			assertEquals(30, battle.allPlayers()[0].getResistance(confusion, battleUpdateContext(campaign)))
@@ -133,8 +133,8 @@ object TestCombatantState {
 				monster = content.battle.monsters.find { it.name == "monster" }!!, level = 5
 			)))
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
-			val confusion = content.stats.statusEffects.find { it.niceName == "Confusion" }!!
-			val poison = content.stats.statusEffects.find { it.niceName == "Poison" }!!
+			val confusion = content.stats.statusEffects.find { it.name == "Confusion" }!!
+			val poison = content.stats.statusEffects.find { it.name == "Poison" }!!
 
 			val combatMardek = battle.livingPlayers()[0]
 			combatMardek.statusEffects.add(poison)

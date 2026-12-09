@@ -15,7 +15,7 @@ object TestParticles {
 
 	fun testPoison(instance: TestingInstance) {
 		instance.apply {
-			val poisonEmitters = content.stats.statusEffects.find { it.flashName == "PSN" }!!.particleEmitters
+			val poisonEmitters = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!.particleEmitters
 			assertEquals(1, poisonEmitters.size)
 
 			val emitter = poisonEmitters[0]
@@ -53,7 +53,7 @@ object TestParticles {
 
 	fun testBlindness(instance: TestingInstance) {
 		instance.apply {
-			val blindnessEmitters = content.stats.statusEffects.find { it.flashName == "DRK" }!!.particleEmitters
+			val blindnessEmitters = content.stats.statusEffects.find { it.abbreviation == "DRK" }!!.particleEmitters
 			assertEquals(1, blindnessEmitters.size)
 
 			val emitter = blindnessEmitters[0]
@@ -84,7 +84,7 @@ object TestParticles {
 
 	fun testSleep(instance: TestingInstance) {
 		instance.apply {
-			val sleepEmitters = content.stats.statusEffects.find { it.flashName == "SLP" }!!.particleEmitters
+			val sleepEmitters = content.stats.statusEffects.find { it.abbreviation == "SLP" }!!.particleEmitters
 			assertEquals(1, sleepEmitters.size)
 
 			val emitter = sleepEmitters[0]
@@ -129,7 +129,7 @@ object TestParticles {
 
 	fun testParalysis(instance: TestingInstance) {
 		instance.apply {
-			val paralysisEmitters = content.stats.statusEffects.find { it.flashName == "PAR" }!!.particleEmitters
+			val paralysisEmitters = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!.particleEmitters
 			assertEquals(1, paralysisEmitters.size)
 
 			val emitter = paralysisEmitters[0]

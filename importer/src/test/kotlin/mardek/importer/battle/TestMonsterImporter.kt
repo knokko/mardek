@@ -92,7 +92,7 @@ class TestMonsterImporter {
 
 	private fun getElementalResistance(monster: Monster, element: String) = monster.resistances.elements.find { it.element.rawName == element }?.modifier ?: 0f
 
-	private fun getStatusResistance(monster: Monster, rawName: String) = monster.resistances.effects.find { it.effect.flashName == rawName }?.percentage ?: 0
+	private fun getStatusResistance(monster: Monster, rawName: String) = monster.resistances.effects.find { it.effect.abbreviation == rawName }?.percentage ?: 0
 
 	private fun assertBasicAttack(strategy: StrategyEntry) {
 		assertNull(strategy.skill)
@@ -223,7 +223,7 @@ class TestMonsterImporter {
 		assertEquals(1, abomination.actions.size)
 		val curse = abomination.actions[0]
 		assertEquals(1, curse.addStatusEffects.size)
-		assertSame(content.stats.statusEffects.find { it.flashName == "CRS" }!!, curse.addStatusEffects[0].effect)
+		assertSame(content.stats.statusEffects.find { it.abbreviation == "CRS" }!!, curse.addStatusEffects[0].effect)
 		assertEquals(60, curse.addStatusEffects[0].chance)
 		assertEquals(1, abomination.strategies.size)
 
@@ -278,7 +278,7 @@ class TestMonsterImporter {
 		}
 		assertEquals(1, ghoul.attackEffects.size)
 		assertEquals(10, ghoul.attackEffects[0].chance)
-		assertSame(content.stats.statusEffects.find { it.flashName == "PAR" }!!, ghoul.attackEffects[0].effect)
+		assertSame(content.stats.statusEffects.find { it.abbreviation == "PAR" }!!, ghoul.attackEffects[0].effect)
 
 		assertEquals(PotentialEquipment.EMPTY, ghoul.weapon)
 		assertEquals(PotentialEquipment.EMPTY, ghoul.shield)
@@ -328,8 +328,8 @@ class TestMonsterImporter {
 		val boost = paladin.actions[1]
 		assertEquals("RRAAGH!", boost.name)
 		assertEquals(2, boost.addStatusEffects.size)
-		assertEquals("Berserk", boost.addStatusEffects[0].effect.niceName)
-		assertEquals("Haste", boost.addStatusEffects[1].effect.niceName)
+		assertEquals("Berserk", boost.addStatusEffects[0].effect.name)
+		assertEquals("Haste", boost.addStatusEffects[1].effect.name)
 
 		assertEquals(2, paladin.strategies.size)
 		val boostPool = paladin.strategies[0]
@@ -408,9 +408,9 @@ class TestMonsterImporter {
 		)
 		assertEquals(4, aalia.playerStatModifier)
 
-		val regenEffect = content.stats.statusEffects.find { it.flashName == "RGN" }!!
-		val magicShieldEffect = content.stats.statusEffects.find { it.niceName == "M.Shield" }!!
-		val meleeShieldEffect = content.stats.statusEffects.find { it.niceName == "Shield" }!!
+		val regenEffect = content.stats.statusEffects.find { it.abbreviation == "RGN" }!!
+		val magicShieldEffect = content.stats.statusEffects.find { it.name == "M.Shield" }!!
+		val meleeShieldEffect = content.stats.statusEffects.find { it.name == "Shield" }!!
 
 		assertEquals(4, aalia.actions.size)
 		val massRegen = aalia.actions[0]
@@ -601,7 +601,7 @@ class TestMonsterImporter {
 
 		val shieldPool1 = animus.strategies[2]
 		assertEquals(StrategyCriteria(
-			targetHasEffect = content.stats.statusEffects.find { it.flashName == "PSH" }!!,
+			targetHasEffect = content.stats.statusEffects.find { it.abbreviation == "PSH" }!!,
 			canUseOnEvenTurns = false
 		), shieldPool1.criteria)
 		assertEquals(1, shieldPool1.entries.size)
@@ -611,14 +611,14 @@ class TestMonsterImporter {
 
 		val shieldPool2 = animus.strategies[3]
 		assertEquals(StrategyCriteria(
-			targetHasEffect = content.stats.statusEffects.find { it.flashName == "MSH" }!!,
+			targetHasEffect = content.stats.statusEffects.find { it.abbreviation == "MSH" }!!,
 			canUseOnEvenTurns = false
 		), shieldPool2.criteria)
 		assertEquals(shieldPool1.entries, shieldPool2.entries)
 
 		val delayPool = animus.strategies[4]
 		assertEquals(StrategyCriteria(
-			targetHasEffect = content.stats.statusEffects.find { it.niceName == "Haste" }!!,
+			targetHasEffect = content.stats.statusEffects.find { it.name == "Haste" }!!,
 			canUseOnEvenTurns = false
 		), delayPool.criteria)
 		assertEquals(1, delayPool.entries.size)
@@ -681,7 +681,7 @@ class TestMonsterImporter {
 		)
 
 		assertEquals(0, stone.playerStatModifier)
-		assertEquals(arrayListOf(content.stats.statusEffects.find { it.niceName == "Haste" }!!), stone.initialEffects)
+		assertEquals(arrayListOf(content.stats.statusEffects.find { it.name == "Haste" }!!), stone.initialEffects)
 
 		val fire = content.stats.elements.find { it.rawName == "FIRE" }!!
 		val fireResistances = stone.elementalShiftResistances[fire]!!

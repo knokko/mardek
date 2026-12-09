@@ -40,7 +40,7 @@ class ElementOverview(
 		) })
 		columns.add(Column(
 			title = "Name",
-			modifier = Modifier.width(250.dp).padding(start = 10.dp),
+			modifier = Modifier.width(150.dp).padding(start = 10.dp),
 		) { element, _ -> BitserText(element.properName) })
 
 		rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->

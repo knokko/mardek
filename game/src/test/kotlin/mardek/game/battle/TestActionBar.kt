@@ -47,7 +47,7 @@ object TestActionBar {
 			)
 
 			val combatDeugan = battle.livingPlayers()[1]
-			combatDeugan.statusEffects.add(content.stats.statusEffects.find { it.flashName == "NUM" }!!)
+			combatDeugan.statusEffects.add(content.stats.statusEffects.find { it.abbreviation == "NUM" }!!)
 			deuganState.inventory.fill(null)
 
 			testRendering(
@@ -56,7 +56,7 @@ object TestActionBar {
 				attackColor + itemsColor,
 			)
 
-			combatDeugan.statusEffects.add(content.stats.statusEffects.find { it.flashName == "SIL" }!!)
+			combatDeugan.statusEffects.add(content.stats.statusEffects.find { it.abbreviation == "SIL" }!!)
 			testRendering(
 				state, 800, 600, "action-bar2",
 				disabledAttackColor + disabledItemsColor,

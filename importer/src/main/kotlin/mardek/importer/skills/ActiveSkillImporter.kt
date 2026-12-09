@@ -126,7 +126,7 @@ private fun parseStatusEffectList(statsContent: StatsContent, rawEffects: String
 	return ArrayList(rawEffects.substring(1 until rawEffects.length - 1).split(",").map { rawEffect ->
 		val possiblePair = rawEffect.split(":")
 		if (possiblePair.size != 2) throw SkillParseException("Expected $rawEffect to have exactly 1 colon")
-		val effect = statsContent.statusEffects.find { it.flashName == possiblePair[0] }!!
+		val effect = statsContent.statusEffects.find { it.abbreviation == possiblePair[0] }!!
 		val chance = parseInt(possiblePair[1])
 		PossibleStatusEffect(effect, chance)
 	})
