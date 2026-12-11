@@ -8,5 +8,6 @@ class EditorClientContext(
 	val content: BitClientStruct,
 	val statsContent: BitClientStruct,
 	val itemsContent: BitClientStruct,
+	val fonts: BitClientStruct,
 	val bcSpriteCoder: BcSpriteCoder,
 )

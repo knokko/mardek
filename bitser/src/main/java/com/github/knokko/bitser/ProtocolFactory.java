@@ -3,8 +3,11 @@ package com.github.knokko.bitser;
 import com.github.knokko.bitser.connection.BitStructProtocol;
 import com.github.knokko.bitser.field.FunctionContext;
 
+import java.lang.reflect.Field;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 class ProtocolFactory {
 
@@ -14,21 +17,25 @@ class ProtocolFactory {
 			ReferenceFieldWrapper.class
 	};
 
-	static BitStructProtocol createProtocol(Bitser bitser, BitStructWrapper<?> bitStruct, Class<?> objectClass) {
-		var protocol = new BitStructProtocol(objectClass, bitser, fieldValues -> {
-			var structInstance = bitStruct.mutator.createEmptyInstance.get();
-			for (var structClass : bitStruct.classHierarchy) {
-				var session = structClass.mutator.createSession.apply(structInstance);
-				for (var entry : fieldValues.entrySet()) {
-					var field = entry.getKey();
-					if (field.getDeclaringClass() == structClass.myClass) {
-						session.set(field, entry.getValue());
-					}
+	private static Object createPartialInstance(BitStructWrapper<?> bitStruct, Map<Field, Object> fieldValues) throws Throwable {
+		var structInstance = bitStruct.mutator.createEmptyInstance.get();
+		for (var structClass : bitStruct.classHierarchy) {
+			var session = structClass.mutator.createSession.apply(structInstance);
+			for (var entry : fieldValues.entrySet()) {
+				var field = entry.getKey();
+				if (field.getDeclaringClass() == structClass.myClass) {
+					session.set(field, entry.getValue());
 				}
-				session.finish();
 			}
-			return structInstance;
-		});
+			session.finish();
+		}
+		return structInstance;
+	}
+
+	static BitStructProtocol createProtocol(Bitser bitser, BitStructWrapper<?> bitStruct, Class<?> objectClass) {
+		var protocol = new BitStructProtocol(
+				objectClass, bitser, fieldValues -> createPartialInstance(bitStruct, fieldValues)
+		);
 
 		for (var bitClass : bitStruct.classHierarchy) {
 			for (var field : bitClass.fields) {
@@ -78,6 +85,11 @@ class ProtocolFactory {
 								var functionContext = new FunctionContext(
 										bitser, false, Collections.emptyMap()
 								);
+								if (parentObject == null) {
+									var singleFieldValue = new HashMap<Field, Object>();
+									singleFieldValue.put(field.classField(), value);
+									parentObject = createPartialInstance(bitStruct, singleFieldValue);
+								}
 								value = finalReadFunction.computeValue(parentObject, functionContext);
 							}
 							field.bitField().writeFlat(bitser, output, value);

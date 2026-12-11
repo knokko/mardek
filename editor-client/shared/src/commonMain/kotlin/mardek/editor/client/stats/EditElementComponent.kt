@@ -41,6 +41,7 @@ fun EditElementComponent(element: BitClientStruct, context: EditorClientContext,
 				EditComponents.HeaderRow("Combat sprites")
 				EditComponents.BcSpriteRow(element, "swingEffect", "Swing effect", 64.dp, context.bcSpriteCoder)
 				EditComponents.BcSpriteRow(element, "spellCastBackground", "Casting background", 128.dp, context.bcSpriteCoder)
+				// TODO BITSER spellCastEffect
 			}
 		}
 
