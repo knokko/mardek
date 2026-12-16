@@ -18,6 +18,12 @@ object StatsContentView {
 			null, "elements", ElementView.mainList, true
 		)
 		statsContent.markStructListField(
+			null, "statusEffects", StatusEffectView.flatList, true
+		)
+		statsContent.markStructListField(
+			null, "statusEffects", StatusEffectView.mainList, true
+		)
+		statsContent.markStructListField(
 			null, "creatureTypes", CreatureTypeView.flatList, true
 		)
 		statsContent.markStructListField(
