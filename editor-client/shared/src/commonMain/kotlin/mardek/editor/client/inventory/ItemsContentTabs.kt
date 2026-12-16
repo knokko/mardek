@@ -10,12 +10,10 @@ import mardek.editor.view.inventory.ItemView
 
 @Composable
 fun ItemsContentTabs(context: EditorClientContext, currentTab: NavbarTab) {
+	if (currentTab == NavbarTab.Items) FlatStructListOverview.ComposeFromParent(
+		context.itemsContent, "items", ItemView.list
+	) { ItemOverview(it, context) }
 	if (currentTab == NavbarTab.ItemTypes) StructListOverview.ComposeFromParent(
 		context.itemsContent, "itemTypes", ItemTypeView.mainList, ::ItemTypeOverview
 	)
-	if (currentTab == NavbarTab.Items) {
-		FlatStructListOverview.ComposeFromParent(context.itemsContent, "items", ItemView.list) {
-			ItemOverview(it, context)
-		}
-	}
 }
