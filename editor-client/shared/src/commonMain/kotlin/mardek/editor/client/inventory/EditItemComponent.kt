@@ -80,6 +80,12 @@ fun EquipmentPropertiesComponent(
 ) {
 	EditComponents.HeaderRow("Equipment properties")
 
+	// TODO BITSER skills
+	// TODO BITSER stats
+	// TODO BITSER elementalBonuses
+	// TODO BITSER resistances
+	// TODO BITSER autoEffects
+	// TODO BITSER onlyUser
 	EditComponents.IntFieldRow(
 		equipment,
 		"charismaticPerformanceChance",
@@ -99,18 +105,28 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct) {
 	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp, "%")
 	EditComponents.FloatFieldRow(weapon, "hpDrain", "HP Drain", 50.dp, "(1.0 for BloodSword)")
 	EditComponents.FloatFieldRow(weapon, "mpDrain", "MP Drain", 50.dp, "(1.0 for Emela wands)")
+	// TODO BITSER effectiveAgainstCreatureTypes
+	// TODO BITSER effectiveAgainstElements
+	// TODO BITSER addEffects
+	// TODO BITSER hitSound
 }
 
 @Composable
 fun GemPropertiesComponent(gem: BitClientStruct) {
 	EditComponents.HeaderRow("Gem properties")
 	EditComponents.IntFieldRow(gem, "power", "Power", 50.dp)
-	EditComponents.FloatFieldRow(gem, "drainHp", "HP Drain", 50.dp, "(1.0 for Blood Opal)")
+	EditComponents.FloatFieldRow(
+		gem, "drainHp",
+		"HP Drain", 50.dp, "(1.0 for Blood Opal)",
+	)
+	// TODO BITSER particleEffect
+	// TODO BITSER inflictStatusEffects
 }
 
 @Composable
 fun ConsumablePropertiesComponent(consumable: BitClientStruct, mutateScope: CoroutineScope, setDamage: (BitClientStruct?) -> Unit) {
 	EditComponents.HeaderRow("Consumable properties")
+	// TODO BITSER particleEffect
 	EditComponents.ColorFieldsRow(consumable, "blinkColor", "Blink color")
 	EditComponents.CheckboxRow(consumable, "isFullCure", "Restore all health & mana")
 	EditComponents.IntFieldRow(consumable, "restoreHealth", "Restore", 50.dp, "health")
@@ -119,9 +135,12 @@ fun ConsumablePropertiesComponent(consumable: BitClientStruct, mutateScope: Coro
 		consumable, "revive", "Revive", 50.dp,
 		"(0.5 for PhoenixDown, 1.0 for PhoenixPinion)"
 	)
+	// TODO BITSER addStatusEffects
+	// TODO BITSER removeStatusEffects
 	EditComponents.CheckboxRow(
 		consumable, "removeNegativeStatusEffects", "Cure all negative status effects"
 	)
+	// TODO BITSER statModifiers
 
 	ChildStruct(mutateScope, consumable, null, "damage", ItemView.consumableDamage, setDamage)
 }
