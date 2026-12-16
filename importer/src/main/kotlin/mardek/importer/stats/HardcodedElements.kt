@@ -46,20 +46,6 @@ fun addElements(content: Content) {
 		spellCastBackground = getBcSprite("CastBackgroundWater"),
 		chatLogColor = rgb(0, 221, 255),
 	)
-	val earth = Element(
-		id = UUID.fromString("b520c012-fcd9-4f7e-a176-1bc59ff705ad"),
-		rawName = "EARTH",
-		bonusStat = CombatStat.Vitality,
-		primaryChar = "E",
-		color = rgb(0, 255, 0),
-		thickSprite = getBcSprite("Earth8x"),
-		mediumSprite = getBcSprite("Earth4x"),
-		thinSprite = getBcSprite("Earth2x"),
-		swingEffect = getBcSprite("SwingEarth"),
-		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_EARTH" }!!,
-		spellCastBackground = getBcSprite("CastBackgroundEarth"),
-		chatLogColor = rgb(136, 255, 0),
-	)
 	val air = Element(
 		id = UUID.fromString("75195446-e263-485c-84c0-6a60141dcbc8"),
 		rawName = "AIR",
@@ -74,12 +60,26 @@ fun addElements(content: Content) {
 		spellCastBackground = getBcSprite("CastBackgroundAir"),
 		chatLogColor = rgb(255, 255, 102),
 	)
+	val earth = Element(
+		id = UUID.fromString("b520c012-fcd9-4f7e-a176-1bc59ff705ad"),
+		rawName = "EARTH",
+		bonusStat = CombatStat.Vitality,
+		primaryChar = "E",
+		color = rgb(0, 255, 0),
+		thickSprite = getBcSprite("Earth8x"),
+		mediumSprite = getBcSprite("Earth4x"),
+		thinSprite = getBcSprite("Earth2x"),
+		swingEffect = getBcSprite("SwingEarth"),
+		spellCastEffect = content.battle.particles.find { it.name == "one_sparkle_EARTH" }!!,
+		spellCastBackground = getBcSprite("CastBackgroundEarth"),
+		chatLogColor = rgb(136, 255, 0),
+	)
 	fire.setWeakAgainst(water)
 	water.setWeakAgainst(earth)
 	earth.setWeakAgainst(air)
 	air.setWeakAgainst(fire)
 
-	content.stats.elements.addAll(listOf(fire, water, earth, air))
+	content.stats.elements.addAll(listOf(fire, water, air, earth))
 
 	val light = Element(
 		id = UUID.fromString("b7f41764-8d53-4383-8bf3-6a194d01a5a0"),

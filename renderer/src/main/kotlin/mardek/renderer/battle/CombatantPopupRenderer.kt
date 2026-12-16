@@ -57,10 +57,10 @@ internal fun renderCombatantInfoPopup(
 			)
 		}
 
-		for ((column, name) in arrayOf(
-			"FIRE", "WATER", "AIR", "EARTH", "LIGHT", "DARK", "AETHER", "FIG", "PHYSICAL", "THAUMA"
-		).withIndex()) {
-			val element = context.content.stats.elements.find { it.properName == name }!!
+		val allElements = context.content.stats.elements
+		val elementsToShow = allElements.slice(0 until min(8, allElements.size))
+		for ((column, element) in elementsToShow.withIndex()) {
+			if (column >= 8) continue
 			val percentage = (100f * combatant.getResistance(element, updateContext)).roundToInt()
 			renderResistanceIcon(element.thickSprite, percentage, y3 + region.height / 55, column)
 		}
@@ -278,17 +278,14 @@ internal fun renderCombatantInfoPopup(
 			)
 		}
 
-		fun renderElementalResistance(name: String, column: Int) {
-			val element = context.content.stats.elements.find { it.properName == name }!!
+		fun renderElementalResistance(element: Element, column: Int) {
 			renderResistance(
 				(100f * combatant.getResistance(element, updateContext)).roundToInt(),
 				y3 + region.height * 0.045f, column
 			)
 		}
 
-		for ((column, element) in arrayOf(
-			"FIRE", "WATER", "AIR", "EARTH", "LIGHT", "DARK", "AETHER", "FIG", "PHYSICAL", "THAUMA"
-		).withIndex()) renderElementalResistance(element, column)
+		for ((column, element) in elementsToShow.withIndex()) renderElementalResistance(element, column)
 
 		fun renderStatusResistance(effect: StatusEffect, column: Int) {
 			renderResistance(
