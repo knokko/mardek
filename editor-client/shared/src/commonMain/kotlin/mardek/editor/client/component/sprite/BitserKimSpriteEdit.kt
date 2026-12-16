@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientChangeState
 import com.github.knokko.bitser.connection.BitClientSimpleFlatField
+import com.github.knokko.compressor.Kim1Compressor
 import com.github.knokko.compressor.Kim3Compressor
 import kotlinx.coroutines.launch
 import mardek.content.sprite.KimSprite
@@ -66,15 +67,29 @@ fun BitserKimSpriteEdit(
 						)
 
 						try {
-							val compressor = Kim3Compressor(
-								imagePixels, pWidth.get(), pHeight.get()
-							)
+							val version = rememberSprite?.version ?: 3
+							val compressedBytes = if (version == 1) {
+								val compressor = Kim1Compressor(
+									imagePixels, pWidth.get(), pHeight.get(), 4
+								)
 
-							val compressedBytes = ByteBuffer.allocate(4 * compressor.intSize)
-							compressor.compress(compressedBytes)
+								val compressedBytes = ByteBuffer.allocate(4 * compressor.intSize)
+								compressor.compress(compressedBytes)
+								compressedBytes
+							} else {
+								val compressor = Kim3Compressor(
+									imagePixels, pWidth.get(), pHeight.get()
+								)
 
-							val compressedInts = IntArray(compressor.intSize) { compressedBytes.getInt(4 * it) }
-							field.set(KimSprite(data = compressedInts, version = 3, importName = ""))
+								val compressedBytes = ByteBuffer.allocate(4 * compressor.intSize)
+								compressor.compress(compressedBytes)
+								compressedBytes
+							}
+
+							val compressedInts = IntArray(compressedBytes.capacity() / 4) {
+								compressedBytes.getInt(4 * it)
+							}
+							field.set(KimSprite(data = compressedInts, version = version, importName = ""))
 						} catch (invalid: IllegalArgumentException) {
 							error = invalid.message!!
 						}
