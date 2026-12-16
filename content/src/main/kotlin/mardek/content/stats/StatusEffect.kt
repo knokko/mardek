@@ -26,16 +26,16 @@ import kotlin.collections.ArrayList
 class StatusEffect(
 
 	/**
-	 * The raw 3-letter name of the status effect, as imported from Flash (e.g. PSN for poison)
+	 * The raw 3-letter abbreviation of the status effect, as imported from Flash (e.g. PSN for poison)
 	 */
 	@BitField(id = 0)
-	val flashName: String,
+	val abbreviation: String,
 
 	/**
 	 * The nice/display name of the status effect (e.g. Poison)
 	 */
 	@BitField(id = 1, optional = true)
-	val niceName: String?,
+	val name: String,
 
 	/**
 	 * Whether the status effect counts as a positive status effect. This determines whether it is 'cured' by e.g.
@@ -236,13 +236,13 @@ class StatusEffect(
 	val particleEmitters: Array<ParticleEmitter> = emptyArray(),
 
 	/**
-	 * This is yet another name for the particle effect. It is typically longer than [flashName], but shorter than
-	 * [niceName].
+	 * This is yet another name for the particle effect. It is typically longer than [abbreviation], but shorter than
+	 * [name].
 	 *
 	 * For instance, the paralysis effect has `flashName = PAR`, `shortName = Stun`, and `niceName = Paralysis`.
 	 */
 	@BitField(id = 31)
-	val shortName: String = niceName ?: flashName,
+	val shortName: String = name,
 
 	/**
 	 * The unique ID of this status effect, which is used for (de)serialization
@@ -254,11 +254,11 @@ class StatusEffect(
 ) : Serializable {
 
 	constructor() : this(
-		"", null, false, false,
+		"", "", false, false,
 		icon = BcSprite(), innerTextColor = 0, outerTextColor = 0, id = UUID.randomUUID(),
 	)
 
-	override fun toString() = niceName ?: flashName
+	override fun toString() = name
 
 	/**
 	 * Determines by how much this status effect will increase the [stat] value of the combatant. This simply sums up

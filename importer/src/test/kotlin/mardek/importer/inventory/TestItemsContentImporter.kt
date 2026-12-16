@@ -91,18 +91,18 @@ class TestItemsContentImporter {
 		assertSame(content.audio.effects.find { it.flashName == "hit_MARTIAL" }!!, weapon.hitSound)
 
 		assertEquals(1, weapon.addEffects.size)
-		assertEquals("Curse", weapon.addEffects[0].effect.niceName)
+		assertEquals("Curse", weapon.addEffects[0].effect.name)
 		assertEquals(100, weapon.addEffects[0].chance)
 		assertEquals(1f, weapon.hpDrain, margin)
 
 		assertEquals(2, equipment.autoEffects.size)
-		assertNotNull(equipment.autoEffects.find { it.niceName == "Curse" })
-		assertNotNull(equipment.autoEffects.find { it.niceName == "Bleed" })
+		assertNotNull(equipment.autoEffects.find { it.name == "Curse" })
+		assertNotNull(equipment.autoEffects.find { it.name == "Bleed" })
 
 		assertEquals(1, equipment.skills.size)
 		val bleed = equipment.skills[0] as ReactionSkill
 		assertEquals(1, bleed.addStatusEffects.size)
-		assertEquals("Bleed", bleed.addStatusEffects[0].effect.niceName)
+		assertEquals("Bleed", bleed.addStatusEffects[0].effect.name)
 		assertEquals(20, bleed.addStatusEffects[0].chance)
 
 		assertSpriteEquals("weapons", 352, 0, blade)
@@ -142,7 +142,7 @@ class TestItemsContentImporter {
 		assertEquals(0.2f, increaseDamage.addDamageFraction, margin)
 		val brightEyes = equipment.skills[1] as PassiveSkill
 		assertEquals(1, brightEyes.resistances.effects.size)
-		assertEquals("Blindness", brightEyes.resistances.effects[0].effect.niceName)
+		assertEquals("Blindness", brightEyes.resistances.effects[0].effect.name)
 		assertEquals(100, brightEyes.resistances.effects[0].percentage)
 
 		assertSpriteEquals("armour", 256, 128, helmet)
@@ -257,7 +257,7 @@ class TestItemsContentImporter {
 		assertEquals(0f, gem.drainHp, margin)
 
 		assertEquals(1, gem.inflictStatusEffects.size)
-		assertEquals("Confusion", gem.inflictStatusEffects[0].effect.niceName)
+		assertEquals("Confusion", gem.inflictStatusEffects[0].effect.name)
 		assertEquals(50, gem.inflictStatusEffects[0].chance)
 
 		assertSpriteEquals("misc", 176, 48, amethyst)
@@ -293,7 +293,7 @@ class TestItemsContentImporter {
 		)
 		assertEquals(resistedEffects.size, equipment.resistances.effects.size)
 		for (effect in resistedEffects) {
-			assertEquals(10, equipment.resistances.effects.find { it.effect.niceName == effect }!!.percentage)
+			assertEquals(10, equipment.resistances.effects.find { it.effect.name == effect }!!.percentage)
 		}
 
 		val gem = equipment.gem!!
@@ -426,10 +426,10 @@ class TestItemsContentImporter {
 		val consumable = bomb.consumable!!
 		val sfx = consumable.addStatusEffects
 		assertEquals(4, sfx.size)
-		assertEquals(50, sfx.find { it.effect.niceName == "Blindness" }!!.chance)
-		assertEquals(100, sfx.find { it.effect.niceName == "Confusion" }!!.chance)
-		assertEquals(50, sfx.find { it.effect.niceName== "Sleep" }!!.chance)
-		assertEquals(100, sfx.find { it.effect.niceName == "Poison" }!!.chance)
+		assertEquals(50, sfx.find { it.effect.name == "Blindness" }!!.chance)
+		assertEquals(100, sfx.find { it.effect.name == "Confusion" }!!.chance)
+		assertEquals(50, sfx.find { it.effect.name== "Sleep" }!!.chance)
+		assertEquals(100, sfx.find { it.effect.name == "Poison" }!!.chance)
 
 		assertNull(consumable.damage)
 	}
@@ -497,7 +497,7 @@ class TestItemsContentImporter {
 		val consumable = liquidSound.consumable!!
 		assertEquals(1, consumable.removeStatusEffects.size)
 		assertEquals(100, consumable.removeStatusEffects[0].chance)
-		assertEquals("Silence", consumable.removeStatusEffects[0].effect.niceName)
+		assertEquals("Silence", consumable.removeStatusEffects[0].effect.name)
 
 		assertEquals("cleanse", consumable.particleEffect!!.name)
 		assertEquals(rgb(100, 0, 155), consumable.blinkColor)

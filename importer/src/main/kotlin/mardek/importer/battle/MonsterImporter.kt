@@ -431,7 +431,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 		if (rawResistance == "0") continue
 		val element = content.stats.elements.find { it.rawName == source }
 		if (element != null) elementalResistances.add(ElementalResistance(element, parseInt(rawResistance) / 100f))
-		else statusResistances.add(EffectResistance(content.stats.statusEffects.find { it.flashName == source }!!, parseInt(rawResistance)))
+		else statusResistances.add(EffectResistance(content.stats.statusEffects.find { it.abbreviation == source }!!, parseInt(rawResistance)))
 	}
 
 	val element = content.stats.elements.find { it.rawName == elementName }!!
@@ -453,7 +453,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 	val rawAttackEffects = mdlMap["stfx_onhit"]
 	if (rawAttackEffects != null) {
 		for ((effectName, chance) in parseActionScriptObject(rawAttackEffects)) {
-			val effect = content.stats.statusEffects.find { it.flashName == effectName }!!
+			val effect = content.stats.statusEffects.find { it.abbreviation == effectName }!!
 			attackEffects.add(PossibleStatusEffect(effect, parseInt(chance)))
 		}
 	}
@@ -464,7 +464,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 		val initialMap = parseActionScriptObject(rawInitialEffects)
 		for ((effectName, one) in initialMap) {
 			if (one != "1") throw SkillParseException("Unexpected initial effects $rawInitialEffects")
-			initialEffects.add(content.stats.statusEffects.find { it.flashName == effectName }!!)
+			initialEffects.add(content.stats.statusEffects.find { it.abbreviation == effectName }!!)
 		}
 	}
 
@@ -518,7 +518,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 				if (resistedElement != null) {
 					shiftResistances[myElement]!!.elements.add(ElementalResistance(resistedElement, percentage / 100f))
 				} else {
-					val resistedEffect = content.stats.statusEffects.find { it.flashName == rawResistedObject }!!
+					val resistedEffect = content.stats.statusEffects.find { it.abbreviation == rawResistedObject }!!
 					shiftResistances[myElement]!!.effects.add(EffectResistance(resistedEffect, percentage))
 				}
 			}

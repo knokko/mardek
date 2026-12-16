@@ -86,7 +86,7 @@ object TestActions {
 			val mardekState = state.campaign.characterStates[heroMardek]!!
 			mardekState.currentHealth = 5
 			mardekState.currentMana = 1
-			mardekState.activeStatusEffects.add(content.stats.statusEffects.find { it.flashName == "PSN" }!!)
+			mardekState.activeStatusEffects.add(content.stats.statusEffects.find { it.abbreviation == "PSN" }!!)
 
 			context.input.postEvent(pressKeyEvent(InputKey.Interact))
 			repeat(85) {

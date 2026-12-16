@@ -58,7 +58,7 @@ object TestMoveResultCalculator {
 				val entry = result.targets[0]
 				assertFalse(entry.missed)
 				assertSame(result.element, content.stats.elements.find { it.properName == "LIGHT" }!!)
-				assertEquals(setOf(content.stats.statusEffects.find { it.niceName == "Paralysis" }!!), entry.addedEffects)
+				assertEquals(setOf(content.stats.statusEffects.find { it.name == "Paralysis" }!!), entry.addedEffects)
 				if (entry.criticalHit) {
 					critCounter += 1
 					assertTrue(entry.damage in 14000 until 19000, "Expected ${entry.damage} to be 16500")
@@ -359,7 +359,7 @@ object TestMoveResultCalculator {
 			val shieldBreakReaction = content.skills.reactionSkills.find { it.name == "Shield Break 10%" }!!
 			deuganState.toggledSkills.add(shieldBreakReaction)
 
-			val shieldEffect = content.stats.statusEffects.find { it.niceName == "Shield" }!!
+			val shieldEffect = content.stats.statusEffects.find { it.name == "Shield" }!!
 			val monster = content.battle.monsters.find { it.name == "monster" }!!
 			startSimpleBattle(campaign, enemies = arrayOf(null, null, null, Enemy(
 				monster = monster, level = 5
@@ -400,7 +400,7 @@ object TestMoveResultCalculator {
 		instance.apply {
 			val campaign = simpleCampaignState()
 
-			val sleepEffect = content.stats.statusEffects.find { it.niceName == "Sleep" }!!
+			val sleepEffect = content.stats.statusEffects.find { it.name == "Sleep" }!!
 			val dreamFish = content.battle.monsters.find { it.name == "dreamfish" }!!
 			startSimpleBattle(campaign, enemies = arrayOf(null, null, null, Enemy(
 				monster = dreamFish, level = 5
@@ -592,8 +592,8 @@ object TestMoveResultCalculator {
 		instance.apply {
 			val campaign = simpleCampaignState()
 
-			val shieldEffect = content.stats.statusEffects.find { it.niceName == "Shield" }!!
-			val berserkEffect = content.stats.statusEffects.find { it.niceName == "Berserk" }!!
+			val shieldEffect = content.stats.statusEffects.find { it.name == "Shield" }!!
+			val berserkEffect = content.stats.statusEffects.find { it.name == "Berserk" }!!
 
 			val smith = content.battle.monsters.find { it.name == "zombielocksmith" }!!
 			startSimpleBattle(campaign, enemies = arrayOf(null, null, null, Enemy(monster = smith, level = 5)))
@@ -711,7 +711,7 @@ object TestMoveResultCalculator {
 					assertTrue(entry.damage in 4500..6500, "Expected ${entry.damage} to be 5500")
 				}
 				if (entry.addedEffects.isNotEmpty()) {
-					assertEquals(setOf(content.stats.statusEffects.find { it.flashName == "PAR" }!!), entry.addedEffects)
+					assertEquals(setOf(content.stats.statusEffects.find { it.abbreviation == "PAR" }!!), entry.addedEffects)
 					stunCounter += 1
 				}
 
@@ -759,7 +759,7 @@ object TestMoveResultCalculator {
 					assertTrue(entry.damage in 300..450, "Expected ${entry.damage} to be 378")
 				}
 				if (entry.addedEffects.isNotEmpty()) {
-					assertEquals(setOf(content.stats.statusEffects.find { it.flashName == "DRK" }!!), entry.addedEffects)
+					assertEquals(setOf(content.stats.statusEffects.find { it.abbreviation == "DRK" }!!), entry.addedEffects)
 					blindCounter += 1
 				}
 			}
@@ -849,9 +849,9 @@ object TestMoveResultCalculator {
 		instance.apply {
 			val campaign = simpleCampaignState()
 
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val paralysis = content.stats.statusEffects.find { it.flashName == "PAR" }!!
-			val regeneration = content.stats.statusEffects.find { it.flashName == "RGN" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val paralysis = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!
+			val regeneration = content.stats.statusEffects.find { it.abbreviation == "RGN" }!!
 
 			val deuganState = campaign.characterStates[heroDeugan]!!
 			deuganState.currentLevel = 50
@@ -965,7 +965,7 @@ object TestMoveResultCalculator {
 
 			val skeleton = content.battle.monsters.find { it.name == "charredbones" }!!
 			val rageChord = skeleton.strategies[0].entries.find { it.chance == 10 }!!.skill!!
-			val berserk = content.stats.statusEffects.find { it.flashName == "BSK" }!!
+			val berserk = content.stats.statusEffects.find { it.abbreviation == "BSK" }!!
 
 			startSimpleBattle(campaign, enemies = arrayOf(
 				Enemy(monster = skeleton, level = 10), null, null, null
@@ -1191,8 +1191,8 @@ object TestMoveResultCalculator {
 	fun testAntidote(instance: TestingInstance) {
 		instance.apply {
 			val antidote = content.items.items.find { it.displayName == "Antidote" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val paralysis = content.stats.statusEffects.find { it.flashName == "PAR" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val paralysis = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!
 
 			val campaign = simpleCampaignState()
 			startSimpleBattle(campaign)
@@ -1230,9 +1230,9 @@ object TestMoveResultCalculator {
 	fun testRemedy(instance: TestingInstance) {
 		instance.apply {
 			val remedy = content.items.items.find { it.displayName == "Remedy" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val paralysis = content.stats.statusEffects.find { it.flashName == "PAR" }!!
-			val shield = content.stats.statusEffects.find { it.flashName == "PSH" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val paralysis = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!
+			val shield = content.stats.statusEffects.find { it.abbreviation == "PSH" }!!
 
 			val campaign = simpleCampaignState()
 			startSimpleBattle(campaign)
@@ -1259,7 +1259,7 @@ object TestMoveResultCalculator {
 	fun testAngryJuice(instance: TestingInstance) {
 		instance.apply {
 			val angryJuice = content.items.items.find { it.displayName == "Angry Juice" }!!
-			val berserk = content.stats.statusEffects.find { it.flashName == "BSK" }!!
+			val berserk = content.stats.statusEffects.find { it.abbreviation == "BSK" }!!
 
 			val campaign = simpleCampaignState()
 			startSimpleBattle(campaign)

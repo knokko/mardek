@@ -82,7 +82,7 @@ private fun parseReactionSkill(
 		if (raw != null) {
 			val statusMap = parseActionScriptObject(raw)
 			for ((name, rawChance) in statusMap) {
-				val statusEffect = content.stats.statusEffects.find { it.flashName == name }!!
+				val statusEffect = content.stats.statusEffects.find { it.abbreviation == name }!!
 				val chance = clamp(-100, 100, (100 * parseFloat(rawChance)).roundToInt())
 				dest.add(PossibleStatusEffect(statusEffect, chance))
 			}

@@ -114,7 +114,7 @@ object TestInGameMenu {
 
 			val mardekState = campaign.characterStates[heroMardek]!!
 			mardekState.inventory[5] = ItemStack(content.items.items.find { it.displayName == "Potion" }!!, 1)
-			mardekState.activeStatusEffects.add(content.stats.statusEffects.find { it.flashName == "NUM" }!!)
+			mardekState.activeStatusEffects.add(content.stats.statusEffects.find { it.abbreviation == "NUM" }!!)
 			val deuganState = campaign.characterStates[heroDeugan]!!
 			deuganState.equipment[heroDeugan.characterClass.equipmentSlots[3]] = content.items.items.find { it.displayName == "Hero's Coat" }!!
 			deuganState.inventory[0] = ItemStack(content.items.items.find { it.displayName == "MugwortJuice" }!!, 1)

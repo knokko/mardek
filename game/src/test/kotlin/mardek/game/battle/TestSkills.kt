@@ -196,7 +196,7 @@ object TestSkills {
 			val campaign = simpleCampaignState()
 			val state = InGameState(campaign, "test")
 			val recover = heroDeugan.characterClass.skillClass.actions.find { it.name == "Recover" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
 
 			val deuganState = campaign.characterStates[heroDeugan]!!
 			deuganState.currentHealth = 10

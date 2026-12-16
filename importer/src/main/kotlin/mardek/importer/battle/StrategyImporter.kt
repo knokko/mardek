@@ -132,13 +132,13 @@ private fun importRawMonsterStrategy(
 
 				"has_status" -> StrategyCriteria(
 					targetHasEffect = content.stats.statusEffects.find {
-						it.flashName == parseFlashString(rawCriteria[1].toString(), "has_status effect")!!
+						it.abbreviation == parseFlashString(rawCriteria[1].toString(), "has_status effect")!!
 					}!!
 				)
 
 				"no_status" -> StrategyCriteria(
 					targetMissesEffect = content.stats.statusEffects.find {
-						it.flashName == parseFlashString(
+						it.abbreviation == parseFlashString(
 							// The BRN status effect referenced by Fire Guardian's Burn move doesn't exist,
 							// Tobias probably meant Numbness instead?
 							rawCriteria[1].toString().replace("BRN", "NUM"

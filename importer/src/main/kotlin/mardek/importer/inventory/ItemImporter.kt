@@ -97,7 +97,7 @@ private fun parseEquipment(content: Content, rawItem: Map<String, String>): Equi
 
 			if (rawName == "AUTO_STFX") {
 				val effectName = parseFlashString(effectPair[1] as String, "auto-effect name")!!
-				autoEffects.add(content.stats.statusEffects.find { it.flashName == effectName }!!)
+				autoEffects.add(content.stats.statusEffects.find { it.abbreviation == effectName }!!)
 				continue
 			}
 
@@ -116,7 +116,7 @@ private fun parseEquipment(content: Content, rawItem: Map<String, String>): Equi
 
 			if (rawName == "R_STATUS") {
 				val statusName = parseFlashString(effectPair[1] as String, "status resist name")!!
-				val statusEffect = content.stats.statusEffects.find { it.flashName == statusName }!!
+				val statusEffect = content.stats.statusEffects.find { it.abbreviation == statusName }!!
 				statusResistances.add(EffectResistance(statusEffect, parseInt(effectPair[2] as String)))
 			}
 
@@ -208,7 +208,7 @@ private fun parseWeaponProperties(content: Content, rawItem: Map<String, String>
 	val rawEffects = rawItem["stfx"]
 	if (rawEffects != null) {
 		for ((rawEffect, rawChance) in parseActionScriptObject(rawEffects)) {
-			val effect = content.stats.statusEffects.find { it.flashName == rawEffect }!!
+			val effect = content.stats.statusEffects.find { it.abbreviation == rawEffect }!!
 			addEffects.add(PossibleStatusEffect(effect, parseInt(rawChance)))
 		}
 	}
@@ -258,7 +258,7 @@ private fun parseGemProperties(content: Content, rawItem: Map<String, String>): 
 		val rawEffects = rawGem[2]
 		if (rawEffects is String && rawEffects != "null") {
 			for ((effectName, rawChance) in parseActionScriptObject(rawEffects)) {
-				val effect = content.stats.statusEffects.find { it.flashName == effectName }!!
+				val effect = content.stats.statusEffects.find { it.abbreviation == effectName }!!
 				inflictStatusEffects.add(PossibleStatusEffect(effect, parseInt(rawChance)))
 			}
 		}
@@ -313,7 +313,7 @@ private fun parseConsumable(content: Content, rawItem: Map<String, String>): Con
 			if (name == "\"ALL_BAD\"") removeNegativeStatusEffects = true
 			else {
 				val effect = content.stats.statusEffects.find {
-					it.flashName == parseFlashString(name, "heal status name")
+					it.abbreviation == parseFlashString(name, "heal status name")
 				}!!
 				removeStatusEffects.add(PossibleStatusEffect(effect, 100))
 			}
@@ -327,7 +327,7 @@ private fun parseConsumable(content: Content, rawItem: Map<String, String>): Con
 		val rawStatusEffects = rawSpell["stfx"]
 		if (rawStatusEffects != null) {
 			for ((rawEffect, rawChance) in parseActionScriptObject(rawStatusEffects)) {
-				val effect = content.stats.statusEffects.find { it.flashName == rawEffect }!!
+				val effect = content.stats.statusEffects.find { it.abbreviation == rawEffect }!!
 				addStatusEffects.add(PossibleStatusEffect(effect, parseInt(rawChance)))
 			}
 		}
@@ -362,7 +362,7 @@ private fun parseConsumable(content: Content, rawItem: Map<String, String>): Con
 
 	if (actionType == "add_status") {
 		val effectName = rawAction.substring("[\"add_status\",[\"".length, rawAction.length - 3)
-		addStatusEffects.add(PossibleStatusEffect(content.stats.statusEffects.find { it.flashName == effectName }!!, 100))
+		addStatusEffects.add(PossibleStatusEffect(content.stats.statusEffects.find { it.abbreviation == effectName }!!, 100))
 	}
 
 	var particleName: String? = if (rawItem["name"] == "\"Oxyale\"") "potion"

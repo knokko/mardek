@@ -44,7 +44,7 @@ object TestTurnStatusEffects {
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 
 			val monster = battle.livingOpponents()[0]
-			val paralysis = content.stats.statusEffects.find { it.flashName == "PAR" }!!
+			val paralysis = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!
 			monster.statusEffects.add(paralysis)
 
 			var skipCounter = 0
@@ -75,7 +75,7 @@ object TestTurnStatusEffects {
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 
 			val monster = battle.livingOpponents()[0]
-			val sleep = content.stats.statusEffects.find { it.flashName == "SLP" }!!
+			val sleep = content.stats.statusEffects.find { it.abbreviation == "SLP" }!!
 			monster.statusEffects.add(sleep)
 
 			var skipCounter = 0
@@ -107,7 +107,7 @@ object TestTurnStatusEffects {
 			startSimpleBattle(campaign)
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
 			val mardek = battle.livingPlayers()[0]
 			mardek.statusEffects.add(poison)
 			mardek.statModifiers[CombatStat.Vitality] = -10
@@ -139,7 +139,7 @@ object TestTurnStatusEffects {
 			startSimpleBattle(campaign)
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
 			val mardek = battle.livingPlayers()[0]
 			mardek.statusEffects.add(poison)
 			assertEquals(1854, mardek.maxHealth)
@@ -167,7 +167,7 @@ object TestTurnStatusEffects {
 			startSimpleBattle(campaign)
 			val battle = ((campaign.state as AreaState).suspension as AreaSuspensionBattle).battle
 
-			val regeneration = content.stats.statusEffects.find { it.flashName == "RGN" }!!
+			val regeneration = content.stats.statusEffects.find { it.abbreviation == "RGN" }!!
 			val mardek = battle.livingPlayers()[0]
 			mardek.statusEffects.add(regeneration)
 			mardek.clampHealthAndMana(battleUpdateContext(campaign))
@@ -199,10 +199,10 @@ object TestTurnStatusEffects {
 			assertEquals(1452, monster.maxHealth)
 			assertEquals(10, monster.getLevel(battleUpdateContext(campaign)))
 
-			val sleep = content.stats.statusEffects.find { it.flashName == "SLP" }!!
-			val paralysis = content.stats.statusEffects.find { it.flashName == "PAR" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val regeneration = content.stats.statusEffects.find { it.flashName == "RGN" }!!
+			val sleep = content.stats.statusEffects.find { it.abbreviation == "SLP" }!!
+			val paralysis = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val regeneration = content.stats.statusEffects.find { it.abbreviation == "RGN" }!!
 			monster.statusEffects.addAll(setOf(sleep, poison, paralysis, regeneration))
 
 			var skipCounter = 0
@@ -257,10 +257,10 @@ object TestTurnStatusEffects {
 
 			val animus = battle.livingOpponents()[0]
 
-			val sleep = content.stats.statusEffects.find { it.flashName == "SLP" }!!
-			val paralysis = content.stats.statusEffects.find { it.flashName == "PAR" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val regeneration = content.stats.statusEffects.find { it.flashName == "RGN" }!!
+			val sleep = content.stats.statusEffects.find { it.abbreviation == "SLP" }!!
+			val paralysis = content.stats.statusEffects.find { it.abbreviation == "PAR" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val regeneration = content.stats.statusEffects.find { it.abbreviation == "RGN" }!!
 			animus.statusEffects.addAll(setOf(sleep, poison, paralysis, regeneration))
 
 			var removePoisonCounter = 0

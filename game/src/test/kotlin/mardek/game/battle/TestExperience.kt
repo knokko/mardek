@@ -55,7 +55,7 @@ object TestExperience {
 			val battleState = (areaState.suspension as AreaSuspensionBattle).battle
 			val monsterState = battleState.livingOpponents()[0]
 			monsterState.currentHealth = 1
-			monsterState.statusEffects.add(content.stats.statusEffects.find { it.flashName == "BLD" }!!)
+			monsterState.statusEffects.add(content.stats.statusEffects.find { it.abbreviation == "BLD" }!!)
 
 			assertEquals(0, mardekState.experienceToNextLevel)
 			assertEquals(0, deuganState.experienceToNextLevel)

@@ -243,7 +243,7 @@ internal fun renderHoverItemProperties(
 					}
 					if (weapon.hpDrain > 0f) addLine("Drains HP", lineColorLight)
 					for (effect in weapon.addEffects) {
-						addLine("Inflicts ${effect.effect.flashName} (${effect.chance}%)", lineColorLight)
+						addLine("Inflicts ${effect.effect.abbreviation} (${effect.chance}%)", lineColorLight)
 					}
 				}
 
@@ -259,7 +259,7 @@ internal fun renderHoverItemProperties(
 					}
 
 					for (effect in equipment.autoEffects) {
-						addLine("Auto-${effect.niceName}", lineColorLight)
+						addLine("Auto-${effect.name}", lineColorLight)
 					}
 
 					fun percentageString(modifier: Float) = "${(100f * modifier).roundToInt()}%"
@@ -280,7 +280,7 @@ internal fun renderHoverItemProperties(
 					}
 
 					for (resistance in equipment.resistances.effects) {
-						addLine("Resist ${resistance.effect.niceName} (${resistance.percentage}%)", goodTextColor)
+						addLine("Resist ${resistance.effect.name} (${resistance.percentage}%)", goodTextColor)
 					}
 
 					if (equipment.charismaticPerformanceChance != 0) {

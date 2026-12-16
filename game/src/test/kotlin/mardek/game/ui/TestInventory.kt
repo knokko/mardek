@@ -505,8 +505,8 @@ object TestInventory {
 			val consumeRegion = tab.equipmentRenderInfo.first().consumableRegion
 			val grid = tab.gridRenderInfo!!
 			val cureSound = content.audio.effects.find { it.flashName == "Cure" }!!
-			val poison = content.stats.statusEffects.find { it.flashName == "PSN" }!!
-			val aquaLung = content.stats.statusEffects.find { it.flashName == "UWB" }!!
+			val poison = content.stats.statusEffects.find { it.abbreviation == "PSN" }!!
+			val aquaLung = content.stats.statusEffects.find { it.abbreviation == "UWB" }!!
 
 			// Try to feed Elixir to full-health Mardek, which should fail
 			context.input.postEvent(MouseMoveEvent(grid.startX, grid.startY))

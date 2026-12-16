@@ -52,8 +52,8 @@ fun addStatusEffects(content: Content) {
 	)
 	content.battle.particleSprites.add(poisonParticleSprite)
 	stats.statusEffects.add(StatusEffect(
-		flashName = "PSN",
-		niceName = "Poison",
+		abbreviation = "PSN",
+		name = "Poison",
 		isPositive = false,
 		disappearsAfterCombat = false,
 		damagePerTurn = StatusEffect.TurnDamage(
@@ -110,8 +110,8 @@ fun addStatusEffects(content: Content) {
 	)
 	content.battle.particleSprites.add(paralysisParticleSprite)
 	stats.statusEffects.add(StatusEffect(
-		flashName = "PAR",
-		niceName = "Paralysis",
+		abbreviation = "PAR",
+		name = "Paralysis",
 		shortName = "Stun",
 		isPositive = false,
 		disappearsAfterCombat = false,
@@ -154,8 +154,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "NUM",
-		niceName = "Numbness",
+		abbreviation = "NUM",
+		name = "Numbness",
 		shortName = "Numb",
 		isPositive = false,
 		disappearsAfterCombat = false,
@@ -169,8 +169,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "SIL",
-		niceName = "Silence",
+		abbreviation = "SIL",
+		name = "Silence",
 		isPositive = false,
 		disappearsAfterCombat = false,
 		blocksRangedSkills = true,
@@ -182,8 +182,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "CRS",
-		niceName = "Curse",
+		abbreviation = "CRS",
+		name = "Curse",
 		isPositive = false,
 		disappearsAfterCombat = false,
 		blocksRangedSkills = true,
@@ -195,9 +195,56 @@ fun addStatusEffects(content: Content) {
 		id = UUID.fromString("917c2cd1-f59d-4d85-9c21-f321feb3ad07"),
 	))
 
+	val blindParticleSprite = ParticleSprite(
+		"Blindness", passiveSprites(sheet32, intArrayOf(14))[0]
+	)
+	content.battle.particleSprites.add(blindParticleSprite)
 	stats.statusEffects.add(StatusEffect(
-		flashName = "CNF",
-		niceName = "Confusion",
+		abbreviation = "DRK",
+		name = "Blindness",
+		shortName = "Blind",
+		isPositive = false,
+		disappearsAfterCombat = false,
+		missChance = 50,
+		icon = icon("Blind"),
+		innerTextColor = rgb(57, 52, 165),
+		outerTextColor = rgb(25, 20, 133),
+		particleEmitters = arrayOf(
+			ParticleEmitter(
+				transform = EmitterTransform(),
+				sprite = blindParticleSprite,
+				waves = EmissionWaves(
+					delay = Duration.ZERO, delayedSound = null, period = 130.milliseconds,
+					particlesPerWave = 1, numRounds = null,
+				),
+				spawn = ParticleSpawnProperties(
+					baseX = 0f, baseY = 2f,
+					shiftX = 0f, shiftY = 0f,
+					variationX = 8f, variationY = 6f,
+					shiftVariationX = 0f, shiftVariationY = 0f,
+					rotation = 0f, rotationVariation = 0f, rotationMultiplier = 1f,
+					linear = LinearParticleSpawnProperties(),
+					radial = null,
+				),
+				dynamics = ParticleDynamics(),
+				size = ParticleSize(
+					baseWidth = 8f * MAGIC_PARTY_POSITION_SCALE, baseHeight = 8f * MAGIC_PARTY_POSITION_SCALE,
+					shiftWidth = 0f, shiftHeight = 0f,
+					minSizeMultiplier = 1f, maxSizeMultiplier = 3f,
+					growX = 1f, growY = 1f,
+					dynamicGrowX = 0f, dynamicGrowY = 0f,
+				),
+				opacity = ParticleOpacity(initial = 0.8f, grow = -2.4f, limit = null),
+				lifeTime = 1.seconds,
+				mirror = false,
+			)
+		),
+		id = UUID.fromString("c3d5b0e1-2bac-4497-8762-9dbd098104cb"),
+	))
+
+	stats.statusEffects.add(StatusEffect(
+		abbreviation = "CNF",
+		name = "Confusion",
 		isPositive = false,
 		disappearsAfterCombat = true,
 		disappearAfterHitChance = 100,
@@ -214,8 +261,8 @@ fun addStatusEffects(content: Content) {
 	)
 	content.battle.particleSprites.add(sleepParticleSprite)
 	stats.statusEffects.add(StatusEffect(
-		flashName = "SLP",
-		niceName = "Sleep",
+		abbreviation = "SLP",
+		name = "Sleep",
 		isPositive = false,
 		disappearsAfterCombat = true,
 		disappearAfterHitChance = 100,
@@ -262,56 +309,22 @@ fun addStatusEffects(content: Content) {
 		id = UUID.fromString("f2a13009-8436-486c-a2d6-72a510d0d5f7"),
 	))
 
-	val blindParticleSprite = ParticleSprite(
-		"Blindness", passiveSprites(sheet32, intArrayOf(14))[0]
-	)
-	content.battle.particleSprites.add(blindParticleSprite)
 	stats.statusEffects.add(StatusEffect(
-		flashName = "DRK",
-		niceName = "Blindness",
-		shortName = "Blind",
+		abbreviation = "ZOM",
+		name = "Zombie",
 		isPositive = false,
 		disappearsAfterCombat = false,
-		missChance = 50,
-		icon = icon("Blind"),
-		innerTextColor = rgb(57, 52, 165),
-		outerTextColor = rgb(25, 20, 133),
-		particleEmitters = arrayOf(
-			ParticleEmitter(
-				transform = EmitterTransform(),
-				sprite = blindParticleSprite,
-				waves = EmissionWaves(
-					delay = Duration.ZERO, delayedSound = null, period = 130.milliseconds,
-					particlesPerWave = 1, numRounds = null,
-				),
-				spawn = ParticleSpawnProperties(
-					baseX = 0f, baseY = 2f,
-					shiftX = 0f, shiftY = 0f,
-					variationX = 8f, variationY = 6f,
-					shiftVariationX = 0f, shiftVariationY = 0f,
-					rotation = 0f, rotationVariation = 0f, rotationMultiplier = 1f,
-					linear = LinearParticleSpawnProperties(),
-					radial = null,
-				),
-				dynamics = ParticleDynamics(),
-				size = ParticleSize(
-					baseWidth = 8f * MAGIC_PARTY_POSITION_SCALE, baseHeight = 8f * MAGIC_PARTY_POSITION_SCALE,
-					shiftWidth = 0f, shiftHeight = 0f,
-					minSizeMultiplier = 1f, maxSizeMultiplier = 3f,
-					growX = 1f, growY = 1f,
-					dynamicGrowX = 0f, dynamicGrowY = 0f,
-				),
-				opacity = ParticleOpacity(initial = 0.8f, grow = -2.4f, limit = null),
-				lifeTime = 1.seconds,
-				mirror = false,
-			)
-		),
-		id = UUID.fromString("c3d5b0e1-2bac-4497-8762-9dbd098104cb"),
+		isZombie = true,
+		icon = icon("Zombie"),
+		innerTextColor = rgb(0, 136, 136),
+		outerTextColor = rgb(0, 102, 102),
+		particleEmitters = emptyArray(),
+		id = UUID.fromString("5e911a15-5ecc-450b-aaf7-622ae958f24d"),
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "BLD",
-		niceName = "Bleed",
+		abbreviation = "BLD",
+		name = "Bleed",
 		isPositive = false,
 		damagePerTurn = StatusEffect.TurnDamage(
 			0.1f, element("DARK"),
@@ -327,21 +340,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "ZOM",
-		niceName = "Zombie",
-		isPositive = false,
-		disappearsAfterCombat = false,
-		isZombie = true,
-		icon = icon("Zombie"),
-		innerTextColor = rgb(0, 136, 136),
-		outerTextColor = rgb(0, 102, 102),
-		particleEmitters = emptyArray(),
-		id = UUID.fromString("5e911a15-5ecc-450b-aaf7-622ae958f24d"),
-	))
-
-	stats.statusEffects.add(StatusEffect(
-		flashName = "RGN",
-		niceName = "Regeneration",
+		abbreviation = "RGN",
+		name = "Regeneration",
 		shortName = "Regen",
 		isPositive = true,
 		disappearsAfterCombat = true,
@@ -358,8 +358,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "PSH",
-		niceName = "Shield",
+		abbreviation = "PSH",
+		name = "Shield",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		meleeDamageReduction = 0.5f,
@@ -371,8 +371,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "MSH",
-		niceName = "M.Shield",
+		abbreviation = "MSH",
+		name = "M.Shield",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		rangedDamageReduction = 0.5f,
@@ -384,8 +384,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "BSK",
-		niceName = "Berserk",
+		abbreviation = "BSK",
+		name = "Berserk",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		meleeDamageModifier = 1f,
@@ -398,8 +398,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "HST",
-		niceName = "Haste",
+		abbreviation = "HST",
+		name = "Haste",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		extraTurns = 1,
@@ -411,8 +411,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "UWB",
-		niceName = "Aqualong",
+		abbreviation = "UWB",
+		name = "Aqualong",
 		isPositive = true,
 		disappearsAfterCombat = false,
 		canWaterBreathe = true,
@@ -424,8 +424,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "GST",
-		niceName = "Astral",
+		abbreviation = "GST",
+		name = "Astral",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		isAstralForm = true,
@@ -451,8 +451,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "BRK",
-		niceName = "Barskin",
+		abbreviation = "BRK",
+		name = "Barskin",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		hasBarskin = true,
@@ -478,8 +478,8 @@ fun addStatusEffects(content: Content) {
 		if (element.weakAgainst == null) continue // Skip physical and thauma
 		val (innerColor, outerColor) = colorMap[element.rawName]!!
 		stats.statusEffects.add(StatusEffect(
-			flashName = "${element.primaryChar}N1",
-			niceName = "Null ${element.properName.lowercase(Locale.ROOT)}",
+			abbreviation = "${element.primaryChar}N1",
+			name = "Null ${element.properName.lowercase(Locale.ROOT)}",
 			isPositive = true,
 			disappearsAfterCombat = true,
 			nullifiesElement = element,
@@ -492,8 +492,8 @@ fun addStatusEffects(content: Content) {
 	}
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "SHF",
-		niceName = "Pyro Shell",
+		abbreviation = "SHF",
+		name = "Pyro Shell",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		elementShell = element("FIRE"),
@@ -505,8 +505,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "SHW",
-		niceName = "Hydro Shell",
+		abbreviation = "SHW",
+		name = "Hydro Shell",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		elementShell = element("WATER"),
@@ -518,8 +518,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "SHE",
-		niceName = "Geo Shell",
+		abbreviation = "SHE",
+		name = "Geo Shell",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		elementShell = element("EARTH"),
@@ -531,8 +531,8 @@ fun addStatusEffects(content: Content) {
 	))
 
 	stats.statusEffects.add(StatusEffect(
-		flashName = "SHA",
-		niceName = "Aero Shell",
+		abbreviation = "SHA",
+		name = "Aero Shell",
 		isPositive = true,
 		disappearsAfterCombat = true,
 		elementShell = element("AIR"),

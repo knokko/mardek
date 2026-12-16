@@ -134,7 +134,7 @@ object TestMonsterStrategyCalculator {
 		instance.apply {
 			val campaign = simpleCampaignState()
 
-			val magicShield = content.stats.statusEffects.find { it.niceName == "M.Shield" }!!
+			val magicShield = content.stats.statusEffects.find { it.name == "M.Shield" }!!
 			val mardekState = campaign.characterStates[heroMardek]!!
 			val firePendant = content.items.items.find { it.displayName == "FirePendant" }!!
 			mardekState.equipment[heroMardek.characterClass.equipmentSlots[4]] = firePendant
@@ -221,9 +221,9 @@ object TestMonsterStrategyCalculator {
 		instance.apply {
 			val campaign = simpleCampaignState()
 
-			val meleeShield = content.stats.statusEffects.find { it.niceName == "Shield" }!!
-			val magicShield = content.stats.statusEffects.find { it.niceName == "M.Shield" }!!
-			val regen = content.stats.statusEffects.find { it.niceName == "Regeneration" }!!
+			val meleeShield = content.stats.statusEffects.find { it.name == "Shield" }!!
+			val magicShield = content.stats.statusEffects.find { it.name == "M.Shield" }!!
+			val regen = content.stats.statusEffects.find { it.name == "Regeneration" }!!
 
 			val monster = content.battle.monsters.find { it.name == "monster" }!!
 			val aalia = content.battle.monsters.find { it.name == "aaliaChapter3" }!!
