@@ -5,6 +5,8 @@ import mardek.content.BITSER
 import mardek.content.Content
 import mardek.editor.view.inventory.ItemsContentView
 import mardek.editor.view.stats.StatsContentView
+import mardek.editor.view.ui.FontsView
+import mardek.editor.view.ui.UiSpritesView
 
 object ContentView {
 
@@ -13,6 +15,9 @@ object ContentView {
 	init {
 		content.markChildStructField(null, "stats", listOf(StatsContentView.statsContent), true)
 		content.markChildStructField(null, "items", listOf(ItemsContentView.itemsContent), true)
+		content.markChildStructField(null, "fonts", listOf(FontsView.fonts), true)
+		content.markChildStructField(null, "ui", listOf(UiSpritesView.all), true)
+
 		content.finishRegistration()
 	}
 }

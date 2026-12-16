@@ -10,15 +10,18 @@ import mardek.editor.EDITOR_APPLICATION_PROTOCOL_NAME
 import mardek.editor.view.EditorView
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.TrackStruct
-import mardek.editor.client.file.FileTabs
+import mardek.editor.client.file.MainTabs
 import mardek.editor.client.inventory.ItemsContentTabs
 import mardek.editor.client.navbar.EditorClientNavbar
 import mardek.editor.client.navbar.NavbarTab
 import mardek.editor.client.stats.StatsContentTabs
+import mardek.editor.client.ui.UiTabs
 import mardek.editor.client.util.BcSpriteCoder
 import mardek.editor.view.ContentView
 import mardek.editor.view.inventory.ItemsContentView
 import mardek.editor.view.stats.StatsContentView
+import mardek.editor.view.ui.FontsView
+import mardek.editor.view.ui.UiSpritesView
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -47,26 +50,33 @@ private fun InnerApp(
     val mutateScope = rememberCoroutineScope()
     var statsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var itemsContent by remember { mutableStateOf<BitClientStruct?>(null) }
+    var fonts by remember { mutableStateOf<BitClientStruct?>(null) }
+    var uiSprites by remember { mutableStateOf<BitClientStruct?>(null) }
     var bcCoder by remember { mutableStateOf<BcSpriteCoder?>(null) }
 
-    var currentTab by remember { mutableStateOf(NavbarTab.Settings) }
+    var currentTab by remember { mutableStateOf(NavbarTab.Exporting) }
     Column(modifier = Modifier.fillMaxWidth()) {
         EditorClientNavbar(currentTab) { currentTab = it }
 
         val finalStatsContent = statsContent
         val finalItemsContent = itemsContent
+        val finalSprites = uiSprites
+        val finalFonts = fonts
         val finalBcSampler = bcCoder
-        if (finalStatsContent != null && finalItemsContent != null && finalBcSampler != null) {
+        if (finalStatsContent != null && finalItemsContent != null && finalBcSampler != null && finalSprites != null && finalFonts != null) {
             val context = EditorClientContext(
                 contentWrapper = wrappedContent,
                 content = content,
                 statsContent = finalStatsContent,
                 itemsContent = finalItemsContent,
+                uiSprites = finalSprites,
+                fonts = finalFonts,
                 bcSpriteCoder = finalBcSampler,
             )
+            MainTabs(context, currentTab, testRunState)
             StatsContentTabs(context, currentTab)
             ItemsContentTabs(context, currentTab)
-            FileTabs(context, currentTab, testRunState)
+            UiTabs(context, currentTab)
         }
     }
 
@@ -75,6 +85,12 @@ private fun InnerApp(
     }
     ChildStruct(mutateScope, content, null, "items", ItemsContentView.itemsContent) {
         itemsContent = it
+    }
+    ChildStruct(mutateScope, content, null, "ui", UiSpritesView.all) {
+        uiSprites = it
+    }
+    ChildStruct(mutateScope, content, null, "fonts", FontsView.fonts) {
+        fonts = it
     }
 
     LaunchedEffect(Unit) { bcCoder = BcSpriteCoder.create() }

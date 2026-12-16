@@ -15,15 +15,17 @@ import mardek.editor_client.shared.generated.resources.save_24px
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun DedicatedStructsSaveButtons(structs: Array<BitClientStruct?>, goBack: () -> Unit) {
+fun DedicatedStructsSaveButtons(structs: Array<BitClientStruct?>, goBack: (() -> Unit)?) {
 	val mutateScope = rememberCoroutineScope()
 	val properStructs = structs.filterNotNull()
 	val canSave = properStructs.map { remember { mutableStateOf(false) } }
 	val canSaveAny = canSave.any { it.value }
 
-	Button(onClick = goBack) {
-		if (canSaveAny) Text("Cancel")
-		else Text("Back")
+	if (goBack != null) {
+		Button(onClick = goBack) {
+			if (canSaveAny) Text("Cancel")
+			else Text("Back")
+		}
 	}
 
 	Button(onClick = {

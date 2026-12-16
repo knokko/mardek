@@ -6,6 +6,6 @@ import mardek.editor.client.TestRunState
 import mardek.editor.client.navbar.NavbarTab
 
 @Composable
-fun FileTabs(context: EditorClientContext, currentTab: NavbarTab, testRunState: TestRunState) {
+fun MainTabs(context: EditorClientContext, currentTab: NavbarTab, testRunState: TestRunState) {
 	if (currentTab == NavbarTab.Exporting) ExportingMenu(context, testRunState)
 }
