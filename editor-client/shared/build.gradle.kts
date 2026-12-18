@@ -20,6 +20,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             api(project(":editor-protocol"))
+            implementation(project(":audio"))
             implementation(project(":client-export-helper"))
             implementation(project(":bitser-kwik"))
             implementation(project(":vk2d"))
@@ -34,6 +35,7 @@ kotlin {
                 implementation("com.github.knokko.vk-compressor:$format:${libs.versions.vk.compressor.get()}")
             }
             implementation(libs.lwjgl.nfd)
+            implementation(libs.lwjgl.openal)
             implementation(libs.lwjgl.stb)
             implementation(libs.lwjgl.vma)
             implementation(libs.lwjgl.vulkan)

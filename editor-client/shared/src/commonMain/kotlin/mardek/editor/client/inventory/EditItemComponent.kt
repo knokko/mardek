@@ -21,6 +21,7 @@ import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
@@ -56,7 +57,7 @@ fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBac
 					setGem = { newGem -> gem = newGem },
 					setWeapon = { newWeapon -> weapon = newWeapon },
 				) }
-				weapon?.let { WeaponPropertiesComponent(it) }
+				weapon?.let { WeaponPropertiesComponent(it, context) }
 				gem?.let { GemPropertiesComponent(it) }
 				consumable?.let { ConsumablePropertiesComponent(it, mutateScope) { newDamage -> consumableDamage = newDamage } }
 				consumableDamage?.let { ConsumableDamageComponent(it, context.statsContent) }
@@ -99,7 +100,7 @@ fun EquipmentPropertiesComponent(
 }
 
 @Composable
-fun WeaponPropertiesComponent(weapon: BitClientStruct) {
+fun WeaponPropertiesComponent(weapon: BitClientStruct, context: EditorClientContext) {
 	EditComponents.HeaderRow("Weapon properties")
 	EditComponents.IntFieldRow(weapon, "hitChance", "Hit chance", 50.dp, "%")
 	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp, "%")
@@ -108,7 +109,10 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct) {
 	// TODO BITSER effectiveAgainstCreatureTypes
 	// TODO BITSER effectiveAgainstElements
 	// TODO BITSER addEffects
-	// TODO BITSER hitSound
+	EditComponents.ReferenceDropdownRow(
+		weapon, "hitSound", "Hit sound", 200.dp,
+		context.audioContent, "effects", SoundEffectView.flatList
+	) { it.flashName }
 }
 
 @Composable

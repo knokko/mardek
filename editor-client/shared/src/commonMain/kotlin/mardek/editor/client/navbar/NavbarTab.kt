@@ -11,6 +11,11 @@ enum class NavbarTab(val category: NavbarCategory, val overrideDisplayName: Stri
 	Items(NavbarCategory.Items),
 	ItemTypes(NavbarCategory.Items, "Item types"),
 
+	MusicTracks(NavbarCategory.Audio, "Music tracks"),
+	MusicCategories(NavbarCategory.Audio, "Music categories"),
+	SoundEffects(NavbarCategory.Audio, "Sound effects"),
+	FixedSoundEffects(NavbarCategory.Audio, "Fixed sound effects"),
+
 	Sprites(NavbarCategory.Ui),
 	Fonts(NavbarCategory.Ui);
 

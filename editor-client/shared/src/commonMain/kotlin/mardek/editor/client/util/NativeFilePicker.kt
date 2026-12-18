@@ -38,4 +38,6 @@ object NativeFilePicker {
 	}
 
 	fun openImageDialog() = openDialog("Image", arrayOf("png", "jpg", "jpeg"))
+
+	fun openAudioDialog() = openDialog("Audio", arrayOf("ogg"))
 }

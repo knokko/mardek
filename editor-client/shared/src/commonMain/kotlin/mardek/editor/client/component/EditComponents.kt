@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -14,6 +19,8 @@ import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import mardek.content.sprite.BcSprite
+import mardek.editor.client.audio.EditorAudioPlayer
+import mardek.editor.client.component.audio.BitserSoundEdit
 import mardek.editor.client.component.sprite.BitserBcSpriteEdit
 import mardek.editor.client.component.input.BitserBigTextField
 import mardek.editor.client.component.input.BitserCheckbox
@@ -23,7 +30,10 @@ import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
 import mardek.editor.client.component.sprite.BitserKimSpriteEdit
 import mardek.editor.client.component.input.BitserTextField
+import mardek.editor.client.component.tracking.ChildStruct
+import mardek.editor.client.component.tracking.InlineStructsSaveButton
 import mardek.editor.client.util.BcSpriteCoder
+import mardek.editor.view.audio.SoundEffectView
 
 object EditComponents {
 
@@ -109,5 +119,23 @@ object EditComponents {
 	) = FieldRow(label, "") {
 		val field = structInstance.getSimpleField<BcSprite>(null, fieldName)
 		BitserBcSpriteEdit(field, label, previewSize, coder)
+	}
+
+	@Composable
+	fun SoundEffectRow(
+		parentStruct: BitClientStruct, fieldName: String, label: String, player: EditorAudioPlayer
+	) = FieldRow(label, "") {
+		val mutateScope = rememberCoroutineScope()
+		var childStruct by remember { mutableStateOf<BitClientStruct?>(null) }
+
+		childStruct?.let { finalChildStruct ->
+			Row {
+				BitserSoundEdit(finalChildStruct.getSimpleField(null, "oggData"), player)
+				InlineStructsSaveButton(arrayOf(finalChildStruct))
+			}
+		}
+		ChildStruct(mutateScope, parentStruct, null, fieldName, SoundEffectView.dataOnly) {
+			childStruct = it
+		}
 	}
 }

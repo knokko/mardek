@@ -14,6 +14,7 @@ import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
 import mardek.content.sprite.KimSprite
 import mardek.content.stats.Element
+import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.stats.ElementView
 
 object ItemView {
@@ -58,6 +59,10 @@ object ItemView {
 		consumable.finishRegistration()
 
 		weapon.markAllSimpleFields(true, true)
+		weapon.markStructReferenceField(
+			null, "hitSound",
+			listOf(SoundEffectView.nameOnlyReference), true, true
+		)
 		weapon.finishRegistration()
 
 		gem.markAllSimpleFields(true, true)

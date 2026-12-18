@@ -92,7 +92,7 @@ class BcSprite(
 	private fun validateData(data: ByteArray?) {
 		if (data != null) {
 			var expectedDataSize = nextMultipleOf(width, 4) * nextMultipleOf(height, 4)
-			if (version == 0) expectedDataSize *= 4
+			if (version == 0) expectedDataSize = 4 * width * height
 			else if (version == 1 || version == 4) expectedDataSize /= 2
 			else if (version != 7) throw Error("Unexpected BcSprite version $version")
 			if (data.size != expectedDataSize) throw Error(

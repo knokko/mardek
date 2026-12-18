@@ -1,6 +1,8 @@
 package mardek.editor.client.component.input
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -8,6 +10,7 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
@@ -16,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -27,6 +31,11 @@ import com.github.knokko.bitser.connection.BitClientSimpleFlatField
 import kotlinx.coroutines.launch
 import java.lang.Float.parseFloat
 import java.lang.Integer.parseInt
+import java.lang.Long.parseLong
+import kotlin.math.roundToLong
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.DurationUnit
 
 @Composable
 private fun <T> BitserEditField(
@@ -35,31 +44,39 @@ private fun <T> BitserEditField(
 	contentPadding: PaddingValues = PaddingValues(horizontal = 5.dp),
 	isMultiline: Boolean = false,
 	onChange: TextFieldBuffer.(MutableState<Boolean>) -> Unit,
+	valueToString: (T) -> String = { it.toString() },
+	suffix: String? = null,
 ) {
 	val mutateScope = rememberCoroutineScope()
 	val textFieldState = rememberTextFieldState()
 	var changeState by remember { mutableStateOf(BitClientChangeState.UNINITIALIZED) }
 	val isValid = remember { mutableStateOf(true) }
 
-	OutlinedTextField(
-		state = textFieldState,
-		modifier = modifier,
-		textStyle = TextStyle(
-			fontSize = 1.05.em,
-			color = if (changeState == BitClientChangeState.MODIFIED) {
-				if (isValid.value) Color.Blue else Color.Red
-			} else Color.Unspecified
-		),
-		contentPadding = contentPadding,
-		lineLimits = if (isMultiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
-		inputTransformation = { onChange(this, isValid) },
-		enabled = changeState != BitClientChangeState.UNINITIALIZED,
-	)
+	Row {
+		OutlinedTextField(
+			state = textFieldState,
+			modifier = modifier,
+			textStyle = TextStyle(
+				fontSize = 1.05.em,
+				color = if (changeState == BitClientChangeState.MODIFIED) {
+					if (isValid.value) Color.Blue else Color.Red
+				} else Color.Unspecified
+			),
+			contentPadding = contentPadding,
+			lineLimits = if (isMultiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
+			inputTransformation = { onChange(this, isValid) },
+			enabled = changeState != BitClientChangeState.UNINITIALIZED && field.canWrite(),
+		)
+
+		if (suffix != null) {
+			Column(modifier = Modifier.align(Alignment.CenterVertically)) { Text(suffix) }
+		}
+	}
 
 	DisposableEffect(field) {
 		val valueSubscription = field.subscribe(true) {
 			mutateScope.launch {
-				val stringValue = it.toString()
+				val stringValue = valueToString(it)
 				if (stringValue != textFieldState.text) {
 					textFieldState.edit { replace(0, length, stringValue) }
 				}
@@ -113,6 +130,22 @@ fun BitserFloatField(field: BitClientSimpleFlatField<Float>, width: Dp? = null) 
 			isValid.value = false
 		}
 	},
+)
+
+@Composable
+fun BitserDurationField(field: BitClientSimpleFlatField<Long>) = BitserEditField(
+	field = field,
+	modifier = baseModifier(70.dp),
+	onChange = { isValid ->
+		try {
+			val milliseconds = parseLong(this.toString())
+			isValid.value = field.set(milliseconds.milliseconds.inWholeNanoseconds)
+		} catch (_: NumberFormatException) {
+			isValid.value = false
+		}
+	},
+	valueToString = { it.nanoseconds.toDouble(DurationUnit.MILLISECONDS).roundToLong().toString() },
+	suffix = "ms",
 )
 
 @Composable

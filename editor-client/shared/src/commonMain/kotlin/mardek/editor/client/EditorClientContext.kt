@@ -1,6 +1,7 @@
 package mardek.editor.client
 
 import com.github.knokko.bitser.connection.BitClientStruct
+import mardek.editor.client.audio.EditorAudioPlayer
 import mardek.editor.client.util.BcSpriteCoder
 
 class EditorClientContext(
@@ -8,7 +9,9 @@ class EditorClientContext(
 	val content: BitClientStruct,
 	val statsContent: BitClientStruct,
 	val itemsContent: BitClientStruct,
+	val audioContent: BitClientStruct,
 	val fonts: BitClientStruct,
 	val uiSprites: BitClientStruct,
 	val bcSpriteCoder: BcSpriteCoder,
+	val audioPlayer: EditorAudioPlayer,
 )

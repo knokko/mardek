@@ -84,10 +84,8 @@ public class BitClientStructReferenceField extends BitClientField {
 		}
 
 		output.write(true);
-		if (localControllerID == NULL_CONTROLLER_ID) {
-			output.write(false);
-		} else {
-			output.write(true);
+		if (view.protocol.isFieldOptional(fieldID)) output.write(localControllerID != NULL_CONTROLLER_ID);
+		if (localControllerID != NULL_CONTROLLER_ID) {
 			IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
 					localControllerID, 0L, Long.MAX_VALUE, output
 			);

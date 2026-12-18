@@ -24,4 +24,8 @@ abstract class BitClientField {
 	public boolean isOptional() {
 		return view.protocol.isFieldOptional(fieldID);
 	}
+
+	public boolean canWrite() {
+		return view.canUpload(fieldID);
+	}
 }

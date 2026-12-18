@@ -23,7 +23,7 @@ import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private fun readVorbis(fileName: String?, byteArray: ByteArray?, alBuffer: Int, stack: MemoryStack): Float {
+fun readVorbis(fileName: String?, byteArray: ByteArray?, alBuffer: Int, stack: MemoryStack): Float {
 	val vorbisBuffer = if (byteArray != null) {
 		val buffer = memCalloc(byteArray.size)
 		buffer.put(0, byteArray)
