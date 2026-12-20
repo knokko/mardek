@@ -71,6 +71,6 @@ public class BitStructListConnectionView<T> extends BitConnectionView {
 
 	@Override
 	public String toString() {
-		return "BitStructListConnectionView(" + elementsProtocol + ")";
+		return "BitStructListConnectionView(" + localId + ", " + elementsProtocol + ")";
 	}
 }

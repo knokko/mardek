@@ -142,7 +142,7 @@ public class BitServerStructController<T> extends BitServerController {
 		if (!context.globalLock().isWriteLockedByCurrentThread() && context.globalLock().getReadHoldCount() == 0) {
 			throw new IllegalStateException("The global read lock or global write lock must be held while modifying objects");
 		}
-		if (!lock.isWriteLockedByCurrentThread()) {
+		if (!lock.isWriteLockedByCurrentThread() && !context.globalLock().isWriteLockedByCurrentThread()) {
 			throw new IllegalStateException("The write lock of this controller must be held while modifying this object");
 		}
 		if (hasChanges == null) {
@@ -254,36 +254,33 @@ public class BitServerStructController<T> extends BitServerController {
 			try {
 				byte[] packet = ConnectionHelper.capture(toClients -> {
 					for (int fieldID = 0; fieldID < protocol.getNumFields(); fieldID++) {
+						if (!view.canDownloadAfterInitialization(fieldID)) continue;
+						toClients.write(hasChanges[fieldID]);
+						if (!hasChanges[fieldID]) continue;
+
 						var referenceViews = view.getStructReferenceViewsOrNull(fieldID);
-						if (referenceViews == null) {
-							if (!view.canDownloadFlat(fieldID)) continue;
-							toClients.write(hasChanges[fieldID]);
-							if (hasChanges[fieldID]) {
-								Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
-								if (view.protocol.isFieldOptional(fieldID)) {
-									toClients.write(newValue != null);
-									if (newValue == null) continue;
-								}
-
-								view.protocol.serializeFlatFieldValue(fieldID, toClients, structInstance, newValue);
+						var childViews = view.getChildStructViewsOrNull(fieldID);
+						if (referenceViews == null && childViews == null) {
+							Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
+							if (view.protocol.isFieldOptional(fieldID)) {
+								toClients.write(newValue != null);
+								if (newValue == null) continue;
 							}
+
+							view.protocol.serializeFlatFieldValue(fieldID, toClients, structInstance, newValue);
 						} else {
-							if (!view.canUploadReference(fieldID)) continue;
-							toClients.write(hasChanges[fieldID]);
-							if (hasChanges[fieldID]) {
-								Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
+							Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
 
-								if (view.protocol.isFieldOptional(fieldID)) {
-									toClients.write(newValue != null);
-									if (newValue == null) continue;
-								}
-
-								var controller = context.controllerMapping().getControllerByTarget(newValue);
-								var controllerID = context.controllerMapping().getIdForController(controller);
-								IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
-										controllerID, 0L, Long.MAX_VALUE, toClients
-								);
+							if (view.protocol.isFieldOptional(fieldID)) {
+								toClients.write(newValue != null);
+								if (newValue == null) continue;
 							}
+
+							var controller = context.controllerMapping().getControllerByTarget(newValue);
+							var controllerID = context.controllerMapping().getIdForController(controller);
+							IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
+									controllerID, 0L, Long.MAX_VALUE, toClients
+							);
 						}
 					}
 				});

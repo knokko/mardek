@@ -92,9 +92,9 @@ public class BitClientStruct {
 		//noinspection InfiniteLoopStatement
 		while (true) {
 			for (int fieldID = 0; fieldID < view.protocol.getNumFields(); fieldID++) {
-				if (!view.canDownloadFlat(fieldID)) continue;
+				if (!view.canDownloadAfterInitialization(fieldID)) continue;
 				if (fromServer.read()) {
-					if (view.getStructReferenceViewsOrNull(fieldID) == null) {
+					if (view.getStructReferenceViewsOrNull(fieldID) == null && view.getChildStructViewsOrNull(fieldID) == null) {
 						Object newValue;
 						if (view.protocol.isFieldOptional(fieldID) && !fromServer.read()) {
 							newValue = null;

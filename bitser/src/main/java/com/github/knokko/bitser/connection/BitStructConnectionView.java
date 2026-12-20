@@ -190,7 +190,7 @@ public class BitStructConnectionView extends BitConnectionView {
 		return canDownloadFlat[fieldID];
 	}
 
-	boolean canDownloadFlat(int fieldID) {
+	boolean canDownloadAfterInitialization(int fieldID) {
 		assertRegistrationIsClosed();
 		return canDownloadFlat[fieldID] && !isConstant[fieldID];
 	}
