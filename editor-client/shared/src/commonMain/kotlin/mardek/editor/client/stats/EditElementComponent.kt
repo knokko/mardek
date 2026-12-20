@@ -14,6 +14,7 @@ import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor.view.particle.ParticleView
 import mardek.editor.view.stats.ElementView
 
 @Composable
@@ -41,7 +42,10 @@ fun EditElementComponent(element: BitClientStruct, context: EditorClientContext,
 				EditComponents.HeaderRow("Combat sprites")
 				EditComponents.BcSpriteRow(element, "swingEffect", "Swing effect", 64.dp, context.bcSpriteCoder)
 				EditComponents.BcSpriteRow(element, "spellCastBackground", "Casting background", 128.dp, context.bcSpriteCoder)
-				// TODO BITSER spellCastEffect
+				EditComponents.ReferenceDropdownRow(
+					element, "spellCastEffect", "Spell cast particle effect",
+					200.dp, context.battleContent, "particles", ParticleView.flatList
+				) { it.name }
 			}
 		}
 

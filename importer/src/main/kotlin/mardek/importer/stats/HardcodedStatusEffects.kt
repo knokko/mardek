@@ -67,7 +67,7 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Poison"),
 		innerTextColor = rgb(128, 221, 70),
 		outerTextColor = rgb(96, 189, 38),
-		particleEmitters = arrayOf(
+		particleEmitters = arrayListOf(
 			ParticleEmitter(
 				transform = EmitterTransform(),
 				sprite = poisonParticleSprite,
@@ -122,7 +122,7 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Paralysis"),
 		innerTextColor = rgb(255, 253, 74),
 		outerTextColor = rgb(223, 221, 42),
-		particleEmitters = arrayOf(ParticleEmitter(
+		particleEmitters = arrayListOf(ParticleEmitter(
 			transform = EmitterTransform(),
 			sprite = paralysisParticleSprite,
 			waves = EmissionWaves(
@@ -164,7 +164,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Numb"),
 		innerTextColor = rgb(219, 107, 66),
 		outerTextColor = rgb(187, 75, 34),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("ff0f0e3e-12de-4b9f-bb5c-520dbefacf26"),
 	))
 
@@ -177,7 +176,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Silence"),
 		innerTextColor = rgb(230, 254, 255),
 		outerTextColor = rgb(198, 222, 223),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("ad763dcd-4f09-4745-a770-96a0c25ccbe7"),
 	))
 
@@ -191,7 +189,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Curse"),
 		innerTextColor = rgb(142, 97, 205),
 		outerTextColor = rgb(110, 65, 173),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("917c2cd1-f59d-4d85-9c21-f321feb3ad07"),
 	))
 
@@ -209,7 +206,7 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Blind"),
 		innerTextColor = rgb(57, 52, 165),
 		outerTextColor = rgb(25, 20, 133),
-		particleEmitters = arrayOf(
+		particleEmitters = arrayListOf(
 			ParticleEmitter(
 				transform = EmitterTransform(),
 				sprite = blindParticleSprite,
@@ -252,7 +249,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Confusion"),
 		innerTextColor = rgb(194, 171, 228),
 		outerTextColor = rgb(162, 139, 196),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("fee0b22f-b960-4029-8508-24bbb355af3a"),
 	))
 
@@ -271,7 +267,7 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Sleep"),
 		innerTextColor = rgb(227, 227, 227),
 		outerTextColor = rgb(195, 195, 195),
-		particleEmitters = arrayOf(
+		particleEmitters = arrayListOf(
 			ParticleEmitter(
 				transform = EmitterTransform(),
 				sprite = sleepParticleSprite,
@@ -318,7 +314,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Zombie"),
 		innerTextColor = rgb(0, 136, 136),
 		outerTextColor = rgb(0, 102, 102),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("5e911a15-5ecc-450b-aaf7-622ae958f24d"),
 	))
 
@@ -335,7 +330,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Bleed"),
 		innerTextColor = rgb(204, 0, 0),
 		outerTextColor = rgb(153, 0, 0),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("cbfd96f5-a4e1-43cb-855a-1576f0b5232e"),
 	))
 
@@ -353,7 +347,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Regen"),
 		innerTextColor = rgb(152, 255, 182),
 		outerTextColor = rgb(120, 223, 150),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("3f52d1ef-73a2-4f92-ac07-fd6526439968"),
 	))
 
@@ -366,7 +359,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Shield"),
 		innerTextColor = rgb(52, 223, 232),
 		outerTextColor = rgb(21, 223, 200),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("40fee21c-df5d-4f17-9c81-89cd56bb9a02"),
 	))
 
@@ -379,7 +371,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("MagicShield"),
 		innerTextColor = rgb(197, 64, 221),
 		outerTextColor = rgb(165, 32, 189),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("fb56cc76-25ff-4283-8520-45caa6d8b34d"),
 	))
 
@@ -393,7 +384,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Berserk"),
 		innerTextColor = rgb(170, 0, 0),
 		outerTextColor = rgb(136, 0, 0),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("0dada7f4-39d1-4d7d-8e71-0f5e7c32ab40"),
 	))
 
@@ -406,7 +396,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Haste"),
 		innerTextColor = rgb(246, 194, 97),
 		outerTextColor = rgb(214, 162, 65),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("d8dfcb47-8213-45ef-af28-a95673dcf050"),
 	))
 
@@ -419,7 +408,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Aqualung"),
 		innerTextColor = rgb(153, 255, 255),
 		outerTextColor = rgb(120, 200, 200),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("4f30fef7-4569-4a53-be6b-b5a959569a77"),
 	))
 
@@ -446,7 +434,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Astral"),
 		innerTextColor = rgb(102, 255, 153),
 		outerTextColor = rgb(68, 204, 119),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("0282808b-bb21-4ead-b5aa-17248f2ed066"),
 	))
 
@@ -459,7 +446,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("Barskin"),
 		innerTextColor = rgb(170, 136, 102),
 		outerTextColor = rgb(136, 102, 68),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("a93e2ab9-f650-4071-bea4-dae823e303b1"),
 	))
 
@@ -486,7 +472,6 @@ fun addStatusEffects(content: Content) {
 			icon = icon("null/${element.properName}"),
 			innerTextColor = innerColor,
 			outerTextColor = outerColor,
-			particleEmitters = emptyArray(),
 			id = UUID.nameUUIDFromBytes("HardcodedNull${element.rawName}".encodeToByteArray())
 		))
 	}
@@ -500,7 +485,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("shell/Pyro"),
 		outerTextColor = rgb(255, 153, 0),
 		innerTextColor = rgb(204, 102, 0),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("e023ca58-bfce-45b2-a005-638e5bbf07ea"),
 	))
 
@@ -513,7 +497,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("shell/Hydro"),
 		innerTextColor = rgb(0, 221, 255),
 		outerTextColor = rgb(0, 170, 204),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("29a52d0e-e8fa-41e1-860b-9eba1788a30d"),
 	))
 
@@ -526,7 +509,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("shell/Geo"),
 		innerTextColor = rgb(102, 255, 0),
 		outerTextColor = rgb(51, 204, 0),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("7deded10-364b-4d14-9e29-16796435da8b"),
 	))
 
@@ -539,7 +521,6 @@ fun addStatusEffects(content: Content) {
 		icon = icon("shell/Aero"),
 		innerTextColor = rgb(255, 255, 85),
 		outerTextColor = rgb(204, 204, 34),
-		particleEmitters = emptyArray(),
 		id = UUID.fromString("2a6c42e7-f779-498a-b813-7a90d819c781"),
 	))
 }

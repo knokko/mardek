@@ -115,10 +115,4 @@ class ParticleSpawnProperties(
 	 */
 	@BitField(id = 12, optional = true)
 	val radial: RadialParticleSpawnProperties?,
-) : Serializable {
-	internal constructor() : this(
-		0f, 0f, 0f, 0f,
-		0f, 0f, 0f, 0f,
-		0f, 0f, 0f, null, null
-	)
-}
+) : Serializable

@@ -25,6 +25,7 @@ import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
+import mardek.editor.view.particle.ParticleView
 
 @Composable
 fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
@@ -58,8 +59,10 @@ fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBac
 					setWeapon = { newWeapon -> weapon = newWeapon },
 				) }
 				weapon?.let { WeaponPropertiesComponent(it, context) }
-				gem?.let { GemPropertiesComponent(it) }
-				consumable?.let { ConsumablePropertiesComponent(it, mutateScope) { newDamage -> consumableDamage = newDamage } }
+				gem?.let { GemPropertiesComponent(it, context) }
+				consumable?.let { ConsumablePropertiesComponent(it, mutateScope, context) {
+					newDamage -> consumableDamage = newDamage }
+				}
 				consumableDamage?.let { ConsumableDamageComponent(it, context.statsContent) }
 			}
 		}
@@ -116,21 +119,32 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct, context: EditorClientCont
 }
 
 @Composable
-fun GemPropertiesComponent(gem: BitClientStruct) {
+fun GemPropertiesComponent(gem: BitClientStruct, context: EditorClientContext) {
 	EditComponents.HeaderRow("Gem properties")
 	EditComponents.IntFieldRow(gem, "power", "Power", 50.dp)
 	EditComponents.FloatFieldRow(
 		gem, "drainHp",
 		"HP Drain", 50.dp, "(1.0 for Blood Opal)",
 	)
-	// TODO BITSER particleEffect
+	EditComponents.ReferenceDropdownRow(
+		gem, "particleEffect", "Particle effect",
+		200.dp, context.battleContent, "particles", ParticleView.flatList
+	) { it.name }
 	// TODO BITSER inflictStatusEffects
 }
 
 @Composable
-fun ConsumablePropertiesComponent(consumable: BitClientStruct, mutateScope: CoroutineScope, setDamage: (BitClientStruct?) -> Unit) {
+fun ConsumablePropertiesComponent(
+	consumable: BitClientStruct,
+	mutateScope: CoroutineScope,
+	context: EditorClientContext,
+	setDamage: (BitClientStruct?) -> Unit,
+) {
 	EditComponents.HeaderRow("Consumable properties")
-	// TODO BITSER particleEffect
+	EditComponents.ReferenceDropdownRow(
+		consumable, "particleEffect", "Particle effect",
+		200.dp, context.battleContent, "particles", ParticleView.flatList
+	) { it.name }
 	EditComponents.ColorFieldsRow(consumable, "blinkColor", "Blink color")
 	EditComponents.CheckboxRow(consumable, "isFullCure", "Restore all health & mana")
 	EditComponents.IntFieldRow(consumable, "restoreHealth", "Restore", 50.dp, "health")

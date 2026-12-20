@@ -233,7 +233,7 @@ class StatusEffect(
 	 * For instance, all poisoned combatants keep emitting these green poison bubble particles.
 	 */
 	@BitField(id = 30)
-	val particleEmitters: Array<ParticleEmitter> = emptyArray(),
+	val particleEmitters: ArrayList<ParticleEmitter> = ArrayList(),
 
 	/**
 	 * This is yet another name for the particle effect. It is typically longer than [abbreviation], but shorter than

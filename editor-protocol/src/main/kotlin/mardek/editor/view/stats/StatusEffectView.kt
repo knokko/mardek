@@ -8,6 +8,7 @@ import mardek.content.BITSER
 import mardek.content.sprite.BcSprite
 import mardek.content.stats.Resistances
 import mardek.content.stats.StatusEffect
+import mardek.editor.view.particle.ParticleEmitterView
 
 object StatusEffectView {
 
@@ -44,6 +45,9 @@ object StatusEffectView {
 		full.markStructReferenceField(
 			null, "elementShell",
 			listOf(ElementView.nameOnlyReference), true, true
+		)
+		full.markStructListField(
+			null, "particleEmitters", ParticleEmitterView.list, true
 		)
 		full.finishRegistration()
 

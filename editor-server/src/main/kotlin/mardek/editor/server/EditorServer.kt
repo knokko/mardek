@@ -15,6 +15,11 @@ import mardek.editor.server.operation.OperationSyncForExport
 import mardek.editor.server.operation.audio.OperationCreateMusicCategory
 import mardek.editor.server.operation.audio.OperationCreateMusicTrack
 import mardek.editor.server.operation.audio.OperationCreateSoundEffect
+import mardek.editor.server.operation.particle.OperationCreateParticle
+import mardek.editor.server.operation.particle.OperationCreateParticleEmitter
+import mardek.editor.server.operation.particle.OperationCreateParticleSprite
+import mardek.editor.server.operation.particle.OperationMakeParticleEmitterLinear
+import mardek.editor.server.operation.particle.OperationMakeParticleEmitterRadial
 import mardek.editor.server.operation.stats.OperationCreateCreatureType
 import mardek.editor.server.operation.stats.OperationCreateElement
 import mardek.editor.view.audio.MusicCategoryView
@@ -22,6 +27,9 @@ import mardek.editor.view.audio.MusicTrackView
 import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
+import mardek.editor.view.particle.ParticleEmitterView
+import mardek.editor.view.particle.ParticleSpriteView
+import mardek.editor.view.particle.ParticleView
 import mardek.editor.view.stats.CreatureTypeView
 import mardek.editor.view.stats.ElementView
 
@@ -44,6 +52,12 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(ItemView.operationAddGem, ::OperationCreateGem)
 	operationRegistry.implement(ItemView.operationAddPotion, ::OperationCreatePotion)
 	operationRegistry.implement(ItemView.operationAddGrenade, ::OperationCreateGrenade)
+
+	operationRegistry.implement(ParticleSpriteView.operationAdd, ::OperationCreateParticleSprite)
+	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)
+	operationRegistry.implement(ParticleEmitterView.operationAdd, ::OperationCreateParticleEmitter)
+	operationRegistry.implement(ParticleEmitterView.operationMakeLinear, ::OperationMakeParticleEmitterLinear)
+	operationRegistry.implement(ParticleEmitterView.operationMakeRadial, ::OperationMakeParticleEmitterRadial)
 
 	operationRegistry.implement(MusicCategoryView.operationAdd, ::OperationCreateMusicCategory)
 	operationRegistry.implement(MusicTrackView.operationAdd, ::OperationCreateMusicTrack)

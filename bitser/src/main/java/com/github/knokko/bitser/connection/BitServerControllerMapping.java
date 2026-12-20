@@ -53,6 +53,19 @@ public class BitServerControllerMapping {
 		}
 	}
 
+	public void remove(Object target) {
+		lock.writeLock().lock();
+		try {
+			var controller = targetToController.remove(target);
+			if (controller == null) throw new IllegalArgumentException("No controller was registered for " + target);
+			long id = controllerToID.remove(controller);
+			idToController.remove(id);
+			controller.close();
+		} finally {
+			lock.writeLock().unlock();
+		}
+	}
+
 	public long getIdForController(BitServerController controller) {
 		lock.readLock().lock();
 		try {

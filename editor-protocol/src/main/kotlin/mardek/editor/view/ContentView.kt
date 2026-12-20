@@ -4,6 +4,7 @@ import com.github.knokko.bitser.connection.BitStructConnectionView
 import mardek.content.BITSER
 import mardek.content.Content
 import mardek.editor.view.audio.AudioContentView
+import mardek.editor.view.battle.BattleContentView
 import mardek.editor.view.inventory.ItemsContentView
 import mardek.editor.view.stats.StatsContentView
 import mardek.editor.view.ui.FontsView
@@ -15,6 +16,7 @@ object ContentView {
 
 	init {
 		content.markChildStructField(null, "audio", listOf(AudioContentView.audioContent), true)
+		content.markChildStructField(null, "battle", listOf(BattleContentView.view), true)
 		content.markChildStructField(null, "fonts", listOf(FontsView.fonts), true)
 		content.markChildStructField(null, "items", listOf(ItemsContentView.itemsContent), true)
 		content.markChildStructField(null, "stats", listOf(StatsContentView.statsContent), true)

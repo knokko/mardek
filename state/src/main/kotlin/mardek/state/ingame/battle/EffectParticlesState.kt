@@ -14,7 +14,7 @@ class EffectParticlesState(
 	 * (Normally, this should be almost right after the status effect was given to the combatant.)
 	 */
 	val firstRenderTime: Time,
-	emitters: Array<ParticleEmitter>,
+	emitters: List<ParticleEmitter>,
 ) {
 
 	/**

@@ -45,8 +45,9 @@ class RadialParticleSpawnProperties(
 	 * evenly spaced/divided over 360 degrees when they are spawned. For instance, for 3 particles, they would be
 	 * spaced 120 degrees apart.
 	 *
-	 * When `evenlySpaced == null`, particles are **not** evenly spaced. When `evenlySpaced != null`, particles are
-	 * evenly spaced, and the direction of the first particle will be `evenlySpaced` degrees.
+	 * - When `evenlySpaced == null`, particles are **not** evenly spaced.
+	 * - When `evenlySpaced != null`, particles are evenly spaced, and the rotation of the first particle
+	 * will be `evenlySpaced` degrees.
 	 */
 	@BitField(id = 4, optional = true)
 	@FloatField(expectMultipleOf = 1.0)

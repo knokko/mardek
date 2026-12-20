@@ -56,7 +56,7 @@ class ItemOverview(
 
 		rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
 			Button(onClick = { itemControllerToEdit.value = controllerID }) {
-				Icon(painterResource(Res.drawable.edit_24px), contentDescription = null)
+				Icon(painterResource(Res.drawable.edit_24px), contentDescription = "Edit")
 			}
 		})
 

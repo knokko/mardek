@@ -4,6 +4,7 @@ enum class NavbarCategory(private val overrideDisplayName: String? = null) {
 	Main,
 	Stats,
 	Items,
+	Particles,
 	Audio,
 	Ui("UI");
 

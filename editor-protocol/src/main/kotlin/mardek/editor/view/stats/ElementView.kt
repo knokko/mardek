@@ -7,9 +7,9 @@ import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
 import mardek.content.sprite.BcSprite
 import mardek.content.stats.Element
+import mardek.editor.view.particle.ParticleView
 
 object ElementView {
-
 	val flatList: BitStructListConnectionView<Element>
 	val full = BitStructConnectionView(1, BITSER.getProtocol(Element::class.java))
 	val mainList: BitStructListConnectionView<Element>
@@ -35,6 +35,10 @@ object ElementView {
 		full.markStructReferenceField(
 			null, "weakAgainst",
 			listOf(nameOnlyReference), true, true
+		)
+		full.markStructReferenceField(
+			null, "spellCastEffect",
+			listOf(ParticleView.nameOnlyReference), true, true
 		)
 		full.finishRegistration()
 

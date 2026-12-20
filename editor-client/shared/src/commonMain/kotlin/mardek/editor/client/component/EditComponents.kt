@@ -1,8 +1,11 @@
 package mardek.editor.client.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,6 +29,7 @@ import mardek.editor.client.component.sprite.BitserBcSpriteEdit
 import mardek.editor.client.component.input.BitserBigTextField
 import mardek.editor.client.component.input.BitserCheckbox
 import mardek.editor.client.component.input.BitserColorFields
+import mardek.editor.client.component.input.BitserDurationField
 import mardek.editor.client.component.input.BitserFloatField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
@@ -136,6 +141,33 @@ object EditComponents {
 		}
 		ChildStruct(mutateScope, parentStruct, null, fieldName, SoundEffectView.dataOnly) {
 			childStruct = it
+		}
+	}
+
+	@Composable
+	fun DurationFieldRow(parentStruct: BitClientStruct, fieldName: String, label: String) = FieldRow(label, "") {
+		BitserDurationField(parentStruct.getSimpleField(null, fieldName))
+	}
+
+	@Composable
+	fun RadioButtonsRow(label: String, options: Array<Pair<String, () -> Unit>>, selectedIndex: Int) = FieldRow(label, "") {
+		Row(modifier = Modifier.selectableGroup()) {
+			fun columnModifier(isSelected: Boolean, onClick: () -> Unit): Modifier {
+				return Modifier.background(if (isSelected) Color.Green else Color.Gray).selectable(
+					selected = isSelected,
+					onClick = { if (!isSelected) onClick() },
+					enabled = !isSelected,
+				).align(Alignment.CenterVertically)
+			}
+
+			for ((index, optionPair) in options.withIndex()) {
+				val (optionText, clickOption) = optionPair
+				Column(modifier = columnModifier(selectedIndex == index, clickOption)) {
+					Row(modifier = Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 15.dp, vertical = 5.dp)) {
+						Text(optionText, fontSize = 1.1.em)
+					}
+				}
+			}
 		}
 	}
 }

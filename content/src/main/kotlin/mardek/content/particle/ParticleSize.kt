@@ -98,10 +98,4 @@ class ParticleSize(
 	@BitField(id = 9)
 	@FloatField(expectMultipleOf = 0.1, commonValues = [1.0])
 	val dynamicGrowY: Float,
-) : Serializable {
-	internal constructor() : this(
-		0f, 0f, 0f, 0f,
-		0f, 0f, 0f, 0f,
-		0f, 0f,
-	)
-}
+) : Serializable
