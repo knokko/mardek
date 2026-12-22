@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,6 +47,7 @@ private fun <T> BitserEditField(
 	isMultiline: Boolean = false,
 	onChange: TextFieldBuffer.(MutableState<Boolean>) -> Unit,
 	valueToString: (T) -> String = { it.toString() },
+	stringToValue: (String) -> T?,
 	suffix: String? = null,
 ) {
 	val mutateScope = rememberCoroutineScope()
@@ -52,19 +55,29 @@ private fun <T> BitserEditField(
 	var changeState by remember { mutableStateOf(BitClientChangeState.UNINITIALIZED) }
 	val isValid = remember { mutableStateOf(true) }
 
+	val textColor = if (isValid.value) {
+		if (changeState == BitClientChangeState.MODIFIED) Color.Blue else Color.Unspecified
+	} else Color.Red
 	Row {
 		OutlinedTextField(
 			state = textFieldState,
 			modifier = modifier,
 			textStyle = TextStyle(
 				fontSize = 1.05.em,
-				color = if (changeState == BitClientChangeState.MODIFIED) {
-					if (isValid.value) Color.Blue else Color.Red
-				} else Color.Unspecified
+				color = textColor,
+			),
+			colors = OutlinedTextFieldDefaults.colors().copy(
+				focusedIndicatorColor = textColor, unfocusedIndicatorColor = textColor
 			),
 			contentPadding = contentPadding,
 			lineLimits = if (isMultiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
-			inputTransformation = { onChange(this, isValid) },
+			inputTransformation = {
+				if (this.toString().isEmpty() && field.isOptional) {
+					isValid.value = field.set(null)
+				} else {
+					onChange(this, isValid)
+				}
+			},
 			enabled = changeState != BitClientChangeState.UNINITIALIZED && field.canWrite(),
 		)
 
@@ -76,9 +89,16 @@ private fun <T> BitserEditField(
 	DisposableEffect(field) {
 		val valueSubscription = field.subscribe(true) {
 			mutateScope.launch {
-				val stringValue = valueToString(it)
-				if (stringValue != textFieldState.text) {
-					textFieldState.edit { replace(0, length, stringValue) }
+				if (it == null && field.isOptional) {
+					textFieldState.clearText()
+				} else {
+					val stringValue = valueToString(it)
+					if (stringValue != textFieldState.text) {
+						val oldValue = stringToValue(textFieldState.text.toString())
+						if (oldValue == null || oldValue != it) {
+							textFieldState.edit { replace(0, length, stringValue) }
+						}
+					}
 				}
 			}
 		}
@@ -102,6 +122,7 @@ fun BitserTextField(field: BitClientSimpleFlatField<String>, width: Dp? = null) 
 	field = field,
 	modifier = baseModifier(width),
 	onChange = { isValid -> isValid.value = field.set(this.toString()) },
+	stringToValue = { it },
 )
 
 @Composable
@@ -116,6 +137,13 @@ fun BitserIntField(field: BitClientSimpleFlatField<Int>, width: Dp? = null) = Bi
 			isValid.value = false
 		}
 	},
+	stringToValue = {
+		try {
+			parseInt(it)
+		} catch (_: NumberFormatException) {
+			null
+		}
+	},
 )
 
 @Composable
@@ -128,6 +156,13 @@ fun BitserFloatField(field: BitClientSimpleFlatField<Float>, width: Dp? = null) 
 			isValid.value = field.set(floatValue)
 		} catch (_: NumberFormatException) {
 			isValid.value = false
+		}
+	},
+	stringToValue = {
+		try {
+			parseFloat(it)
+		} catch (_: NumberFormatException) {
+			null
 		}
 	},
 )
@@ -145,6 +180,14 @@ fun BitserDurationField(field: BitClientSimpleFlatField<Long>) = BitserEditField
 		}
 	},
 	valueToString = { it.nanoseconds.toDouble(DurationUnit.MILLISECONDS).roundToLong().toString() },
+	stringToValue = {
+		try {
+			val milliseconds = parseLong(it)
+			milliseconds.milliseconds.inWholeNanoseconds
+		} catch (_: NumberFormatException) {
+			null
+		}
+	},
 	suffix = "ms",
 )
 
@@ -155,4 +198,5 @@ fun BitserBigTextField(field: BitClientSimpleFlatField<String>, width: Dp, heigh
 	contentPadding = PaddingValues(5.dp),
 	isMultiline = true,
 	onChange = { isValid -> isValid.value = field.set(this.toString()) },
+	stringToValue = { it },
 )
