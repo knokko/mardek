@@ -1,0 +1,22 @@
+package mardek.editor.view.stats
+
+import com.github.knokko.bitser.connection.BitStructConnectionView
+import mardek.content.BITSER
+import mardek.content.stats.Resistances
+
+object ResistancesView {
+
+	val view = BitStructConnectionView(1, BITSER.getProtocol(Resistances::class.java))
+
+	init {
+		view.markStructListField(
+			null, "elements",
+			ElementalResistanceView.list, true,
+		)
+		view.markStructListField(
+			null, "effects",
+			EffectResistanceView.list, true,
+		)
+		view.finishRegistration()
+	}
+}

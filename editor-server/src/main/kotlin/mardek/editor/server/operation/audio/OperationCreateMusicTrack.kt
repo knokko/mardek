@@ -5,9 +5,8 @@ import com.github.knokko.bitser.connection.BitServerStructListController
 import com.github.knokko.bitser.connection.BitServerStructListOperation
 import com.github.knokko.bitser.io.BitInputStream
 import mardek.content.ContentWrapper
-import mardek.content.audio.MusicCategory
 import mardek.content.audio.MusicTrack
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.server.operation.OperationAddElement
 import java.util.UUID
 import kotlin.time.Duration
 
@@ -22,11 +21,9 @@ class OperationCreateMusicTrack : BitServerStructListOperation<MusicTrack> {
 		val wasQueued = context.globalQueue.offer {
 			val root = context.rootStruct as ContentWrapper
 			val categories = root.content.audio.musicCategories
-			if (categories.isEmpty()) {
-				categories.add(MusicCategory("New music category", DummySprites.dummyBcSprite()))
-				val categoriesController = context.controllerMapping.getControllerByTarget(categories) as BitServerStructListController<*>
-				categoriesController.refreshClientConnections()
-			}
+			OperationAddElement.ensureNonEmpty(
+				context.controllerMapping, categories, ::OperationCreateMusicCategory
+			)
 			controller.structList.add(MusicTrack(
 				id = UUID.randomUUID(),
 				displayName = "New music track",

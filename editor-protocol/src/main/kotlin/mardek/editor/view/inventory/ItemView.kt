@@ -16,7 +16,13 @@ import mardek.content.sprite.KimSprite
 import mardek.content.stats.Element
 import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.stats.CreatureTypeBonusView
 import mardek.editor.view.stats.ElementView
+import mardek.editor.view.stats.ElementalDamageBonusView
+import mardek.editor.view.stats.PossibleStatusEffectView
+import mardek.editor.view.stats.ResistancesView
+import mardek.editor.view.stats.StatModifierRangeView
+import mardek.editor.view.stats.StatModifierView
 
 object ItemView {
 
@@ -54,6 +60,17 @@ object ItemView {
 		consumableDamage.finishRegistration()
 
 		consumable.markAllSimpleFields(true, true)
+		consumable.markStructListField(
+			null, "statModifiers", StatModifierRangeView.list, true
+		)
+		consumable.markStructListField(
+			null, "addStatusEffects",
+			PossibleStatusEffectView.list, true,
+		)
+		consumable.markStructListField(
+			null, "removeStatusEffects",
+			PossibleStatusEffectView.list, true,
+		)
 		consumable.markChildStructField(
 			null, "damage", listOf(consumableDamage), true
 		)
@@ -64,6 +81,17 @@ object ItemView {
 		consumable.finishRegistration()
 
 		weapon.markAllSimpleFields(true, true)
+		weapon.markStructListField(
+			null, "effectiveAgainstElements",
+			ElementalDamageBonusView.list, true,
+		)
+		weapon.markStructListField(
+			null, "effectiveAgainstCreatureTypes",
+			CreatureTypeBonusView.list, true,
+		)
+		weapon.markStructListField(
+			null, "addEffects", PossibleStatusEffectView.list, true
+		)
 		weapon.markStructReferenceField(
 			null, "hitSound",
 			listOf(SoundEffectView.nameOnlyReference), true, true
@@ -75,9 +103,22 @@ object ItemView {
 			null, "particleEffect",
 			listOf(ParticleView.nameOnlyReference), true, true,
 		)
+		gem.markStructListField(
+			null, "inflictStatusEffects",
+			PossibleStatusEffectView.list, true,
+		)
 		gem.finishRegistration()
 
 		equipment.markAllSimpleFields(true, true)
+		equipment.markStructListField(
+			null, "stats", StatModifierView.list, true
+		)
+		equipment.markStructListField(
+			null, "elementalBonuses", ElementalDamageBonusView.list, true
+		)
+		equipment.markChildStructField(
+			null, "resistances", listOf(ResistancesView.view), true
+		)
 		equipment.markChildStructField(null, "gem", listOf(gem), true)
 		equipment.markChildStructField(
 			null, "weapon", listOf(weapon), true

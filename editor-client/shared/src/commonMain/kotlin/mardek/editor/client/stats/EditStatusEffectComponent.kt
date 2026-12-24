@@ -27,6 +27,7 @@ import mardek.editor.client.particle.ParticleEmitterOverview
 import mardek.editor.client.template.FlatStructListOverview
 import mardek.editor.view.particle.ParticleEmitterView
 import mardek.editor.view.stats.ElementView
+import mardek.editor.view.stats.StatModifierView
 
 @Composable
 fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
@@ -144,8 +145,11 @@ fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientCont
 						effect, "isAstralForm",
 						"Astral form",
 					)
-					// TODO BITSER statModifiers
-					// TODO BITSER resistances
+					EditComponents.InlineStructList(
+						effect, "statModifiers", "Stat modifiers", 450.dp,
+						StatModifierView.list, ::StatModifierList,
+					)
+					EditResistancesComponent(effect, "resistances", context)
 					// TODO BITSER skipTurn
 
 					EditComponents.HeaderRow("Miscellaneous")

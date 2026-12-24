@@ -1,25 +1,14 @@
 package mardek.editor.server.operation.audio
 
-import com.github.knokko.bitser.connection.BitServerContext
-import com.github.knokko.bitser.connection.BitServerStructListController
-import com.github.knokko.bitser.connection.BitServerStructListOperation
-import com.github.knokko.bitser.io.BitInputStream
 import mardek.content.audio.SoundEffect
+import mardek.editor.server.operation.OperationAddElement
 import java.util.UUID
 
-class OperationCreateSoundEffect : BitServerStructListOperation<SoundEffect> {
+class OperationCreateSoundEffect : OperationAddElement<SoundEffect>() {
 
-	override fun readRequestData(fromClient: BitInputStream) {}
-
-	override fun execute(
-		controller: BitServerStructListController<SoundEffect>,
-		context: BitServerContext
-	) {
-		controller.structList.add(SoundEffect(
-			flashName = "New sound effect", oggData = DUMMY_OGG_DATA.copyOf(), id = UUID.randomUUID(),
-		))
-		controller.refreshClientConnections()
-	}
+	override fun createElement() = SoundEffect(
+		flashName = "New sound effect", oggData = DUMMY_OGG_DATA.copyOf(), id = UUID.randomUUID(),
+	)
 
 	companion object {
 

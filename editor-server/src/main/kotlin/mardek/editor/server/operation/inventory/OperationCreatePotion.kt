@@ -1,5 +1,6 @@
 package mardek.editor.server.operation.inventory
 
+import com.github.knokko.bitser.connection.BitServerControllerMapping
 import mardek.content.ContentWrapper
 import mardek.content.inventory.ConsumableProperties
 import mardek.content.inventory.Item
@@ -10,7 +11,12 @@ import java.util.UUID
 
 class OperationCreatePotion : OperationCreateItem("EXPENDABLE") {
 
-	override fun create(contentWrapper: ContentWrapper, itemType: ItemType, element: Element) = Item(
+	override fun create(
+		contentWrapper: ContentWrapper,
+		controllerMapping: BitServerControllerMapping,
+		itemType: ItemType,
+		element: Element,
+	) = Item(
 		id = UUID.randomUUID(),
 		displayName = "New potion",
 		sprite = DummySprites.dummyKimSprite(),

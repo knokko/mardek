@@ -53,8 +53,8 @@ fun EditParticleComponent(particle: BitClientStruct, context: EditorClientContex
 						particle, "damageSound", "Damage sound", 200.dp,
 						context.audioContent, "effects", SoundEffectView.flatList
 					) { it.flashName }
-					// TODO BITSER quake
-					// TODO BITSER extraSoundDelays
+					// TODO CHAP3 quake
+					// TODO CHAP3 extraSoundDelays
 					// TODO BITSER inheritance
 					Row {
 						Button(

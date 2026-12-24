@@ -21,11 +21,22 @@ import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor.client.stats.CreatureTypeBonusList
+import mardek.editor.client.stats.EditResistancesComponent
+import mardek.editor.client.stats.ElementalDamageBonusList
+import mardek.editor.client.stats.PossibleStatusEffectList
+import mardek.editor.client.stats.StatModifierList
+import mardek.editor.client.stats.StatModifierRangeList
 import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.stats.CreatureTypeBonusView
+import mardek.editor.view.stats.ElementalDamageBonusView
+import mardek.editor.view.stats.PossibleStatusEffectView
+import mardek.editor.view.stats.StatModifierRangeView
+import mardek.editor.view.stats.StatModifierView
 
 @Composable
 fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
@@ -54,7 +65,7 @@ fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBac
 					context.statsContent, "elements", ElementView.flatList,
 				) { it.properName }
 				equipment?.let { EquipmentPropertiesComponent(
-					it, mutateScope,
+					it, mutateScope, context,
 					setGem = { newGem -> gem = newGem },
 					setWeapon = { newWeapon -> weapon = newWeapon },
 				) }
@@ -79,15 +90,21 @@ fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBac
 
 @Composable
 fun EquipmentPropertiesComponent(
-	equipment: BitClientStruct, mutateScope: CoroutineScope,
+	equipment: BitClientStruct, mutateScope: CoroutineScope, context: EditorClientContext,
 	setGem: (BitClientStruct?) -> Unit, setWeapon: (BitClientStruct?) -> Unit
 ) {
 	EditComponents.HeaderRow("Equipment properties")
 
 	// TODO BITSER skills
-	// TODO BITSER stats
-	// TODO BITSER elementalBonuses
-	// TODO BITSER resistances
+	EditComponents.InlineStructList(
+		equipment, "stats", "Stat modifiers", 450.dp,
+		StatModifierView.list, ::StatModifierList,
+	)
+	EditComponents.InlineStructList(
+		equipment, "elementalBonuses", "Elemental damage bonuses",
+		450.dp, ElementalDamageBonusView.list,
+	) { ElementalDamageBonusList(it, context) }
+	EditResistancesComponent(equipment, "resistances", context)
 	// TODO BITSER autoEffects
 	// TODO BITSER onlyUser
 	EditComponents.IntFieldRow(
@@ -109,9 +126,21 @@ fun WeaponPropertiesComponent(weapon: BitClientStruct, context: EditorClientCont
 	EditComponents.IntFieldRow(weapon, "critChance", "Critical hit chance", 50.dp, "%")
 	EditComponents.FloatFieldRow(weapon, "hpDrain", "HP Drain", 50.dp, "(1.0 for BloodSword)")
 	EditComponents.FloatFieldRow(weapon, "mpDrain", "MP Drain", 50.dp, "(1.0 for Emela wands)")
-	// TODO BITSER effectiveAgainstCreatureTypes
-	// TODO BITSER effectiveAgainstElements
-	// TODO BITSER addEffects
+	EditComponents.InlineStructList(
+		weapon, "effectiveAgainstElements",
+		"Damage bonuses against monsters with specific elements", 450.dp,
+		ElementalDamageBonusView.list,
+	) { ElementalDamageBonusList(it, context) }
+	EditComponents.InlineStructList(
+		weapon, "effectiveAgainstCreatureTypes",
+		"Damage bonuses against specific types of monsters", 450.dp,
+		CreatureTypeBonusView.list,
+	) { CreatureTypeBonusList(it, context) }
+	EditComponents.InlineStructList(
+		weapon, "addEffects",
+		"Inflict status effects", 450.dp,
+		PossibleStatusEffectView.list,
+	) { PossibleStatusEffectList(it, context) }
 	EditComponents.ReferenceDropdownRow(
 		weapon, "hitSound", "Hit sound", 200.dp,
 		context.audioContent, "effects", SoundEffectView.flatList
@@ -130,7 +159,11 @@ fun GemPropertiesComponent(gem: BitClientStruct, context: EditorClientContext) {
 		gem, "particleEffect", "Particle effect",
 		200.dp, context.battleContent, "particles", ParticleView.flatList
 	) { it.name }
-	// TODO BITSER inflictStatusEffects
+	EditComponents.InlineStructList(
+		gem, "inflictStatusEffects",
+		"Inflict status effects", 450.dp,
+		PossibleStatusEffectView.list,
+	) { PossibleStatusEffectList(it, context) }
 }
 
 @Composable
@@ -153,12 +186,23 @@ fun ConsumablePropertiesComponent(
 		consumable, "revive", "Revive", 50.dp,
 		"(0.5 for PhoenixDown, 1.0 for PhoenixPinion)"
 	)
-	// TODO BITSER addStatusEffects
-	// TODO BITSER removeStatusEffects
+	EditComponents.InlineStructList(
+		consumable, "addStatusEffects",
+		"Add status effects", 450.dp,
+		PossibleStatusEffectView.list,
+	) { PossibleStatusEffectList(it, context) }
+	EditComponents.InlineStructList(
+		consumable, "removeStatusEffects",
+		"Remove status effects", 450.dp,
+		PossibleStatusEffectView.list,
+	) { PossibleStatusEffectList(it, context) }
 	EditComponents.CheckboxRow(
 		consumable, "removeNegativeStatusEffects", "Cure all negative status effects"
 	)
-	// TODO BITSER statModifiers
+	EditComponents.InlineStructList(
+		consumable, "statModifiers", "Stat modifiers", 650.dp,
+		StatModifierRangeView.list, ::StatModifierRangeList,
+	)
 
 	ChildStruct(mutateScope, consumable, null, "damage", ItemView.consumableDamage, setDamage)
 }

@@ -15,6 +15,7 @@ import mardek.content.particle.ParticleSize
 import mardek.content.particle.ParticleSpawnProperties
 import mardek.content.particle.ParticleSprite
 import mardek.editor.server.operation.DummySprites
+import mardek.editor.server.operation.OperationAddElement
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -29,11 +30,9 @@ class OperationCreateParticleEmitter : BitServerStructListOperation<ParticleEmit
 		val wasQueued = context.globalQueue.offer {
 			val root = context.rootStruct as ContentWrapper
 			val sprites = root.content.battle.particleSprites
-			if (sprites.isEmpty()) {
-				sprites.add(ParticleSprite("New particle sprite", DummySprites.dummyBcSprite()))
-				val controller = context.controllerMapping.getControllerByTarget(sprites) as BitServerStructListController<*>
-				controller.refreshClientConnections()
-			}
+			OperationAddElement.ensureNonEmpty(
+				context.controllerMapping, sprites, ::OperationCreateParticleSprite
+			)
 
 			controller.structList.add(ParticleEmitter(
 				transform = EmitterTransform(),

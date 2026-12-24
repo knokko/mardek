@@ -1,9 +1,11 @@
 package mardek.editor.client.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStruct
+import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import mardek.content.sprite.BcSprite
 import mardek.editor.client.audio.EditorAudioPlayer
@@ -37,6 +40,8 @@ import mardek.editor.client.component.sprite.BitserKimSpriteEdit
 import mardek.editor.client.component.input.BitserTextField
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.InlineStructsSaveButton
+import mardek.editor.client.template.InlineStructListOverview
+import mardek.editor.client.template.StructListOverview
 import mardek.editor.client.util.BcSpriteCoder
 import mardek.editor.view.audio.SoundEffectView
 
@@ -168,6 +173,17 @@ object EditComponents {
 					}
 				}
 			}
+		}
+	}
+
+	@Composable
+	fun <T> InlineStructList(
+		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp,
+		view: BitStructListConnectionView<T>, constructor: (list: BitClientStructList<T>) -> InlineStructListOverview<T>
+	) {
+		Row { Text("$label: ", fontSize = 1.1.em) }
+		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
+			StructListOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
 		}
 	}
 }

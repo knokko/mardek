@@ -2,7 +2,15 @@ package mardek.editor.server
 
 import com.github.knokko.bitser.connection.BitServerOperationRegistry
 import com.github.knokko.bitser.kwik.BikServer
+import mardek.content.stats.CreatureTypeBonus
+import mardek.content.stats.EffectResistance
+import mardek.content.stats.ElementalDamageBonus
+import mardek.content.stats.ElementalResistance
+import mardek.content.stats.PossibleStatusEffect
+import mardek.content.stats.StatModifier
+import mardek.content.stats.StatModifierRange
 import mardek.editor.EDITOR_APPLICATION_PROTOCOL_NAME
+import mardek.editor.server.operation.OperationRemoveElement
 import mardek.editor.server.operation.inventory.OperationCreateArmor
 import mardek.editor.server.operation.inventory.OperationCreateGem
 import mardek.editor.server.operation.inventory.OperationCreateGrenade
@@ -21,7 +29,15 @@ import mardek.editor.server.operation.particle.OperationCreateParticleSprite
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterLinear
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterRadial
 import mardek.editor.server.operation.stats.OperationCreateCreatureType
+import mardek.editor.server.operation.stats.OperationCreateCreatureTypeBonus
+import mardek.editor.server.operation.stats.OperationCreateEffectResistance
 import mardek.editor.server.operation.stats.OperationCreateElement
+import mardek.editor.server.operation.stats.OperationCreateElementalBonus
+import mardek.editor.server.operation.stats.OperationCreateElementalResistance
+import mardek.editor.server.operation.stats.OperationCreatePossibleStatusEffect
+import mardek.editor.server.operation.stats.OperationCreateStatModifier
+import mardek.editor.server.operation.stats.OperationCreateStatModifierRange
+import mardek.editor.server.operation.stats.OperationCreateStatusEffect
 import mardek.editor.view.audio.MusicCategoryView
 import mardek.editor.view.audio.MusicTrackView
 import mardek.editor.view.audio.SoundEffectView
@@ -30,8 +46,16 @@ import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.particle.ParticleEmitterView
 import mardek.editor.view.particle.ParticleSpriteView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.stats.CreatureTypeBonusView
 import mardek.editor.view.stats.CreatureTypeView
+import mardek.editor.view.stats.EffectResistanceView
 import mardek.editor.view.stats.ElementView
+import mardek.editor.view.stats.ElementalDamageBonusView
+import mardek.editor.view.stats.ElementalResistanceView
+import mardek.editor.view.stats.PossibleStatusEffectView
+import mardek.editor.view.stats.StatModifierRangeView
+import mardek.editor.view.stats.StatModifierView
+import mardek.editor.view.stats.StatusEffectView
 
 fun main(args: Array<String>) {
 	val wrappedContent = loadContent()
@@ -44,6 +68,7 @@ fun main(args: Array<String>) {
 
 	operationRegistry.implement(CreatureTypeView.operationAdd, ::OperationCreateCreatureType)
 	operationRegistry.implement(ElementView.operationAdd, ::OperationCreateElement)
+	operationRegistry.implement(StatusEffectView.operationAdd, ::OperationCreateStatusEffect)
 
 	operationRegistry.implement(ItemTypeView.operationAdd, ::OperationCreateItemType)
 	operationRegistry.implement(ItemView.operationAddSimpleItem, ::OperationCreateSimpleItem)
@@ -52,6 +77,20 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(ItemView.operationAddGem, ::OperationCreateGem)
 	operationRegistry.implement(ItemView.operationAddPotion, ::OperationCreatePotion)
 	operationRegistry.implement(ItemView.operationAddGrenade, ::OperationCreateGrenade)
+	operationRegistry.implement(StatModifierView.operationAdd, ::OperationCreateStatModifier)
+	operationRegistry.implement(StatModifierView.operationRemove) { OperationRemoveElement<StatModifier>() }
+	operationRegistry.implement(StatModifierRangeView.operationAdd, ::OperationCreateStatModifierRange)
+	operationRegistry.implement(StatModifierRangeView.operationRemove) { OperationRemoveElement<StatModifierRange>() }
+	operationRegistry.implement(ElementalDamageBonusView.operationAdd, ::OperationCreateElementalBonus)
+	operationRegistry.implement(ElementalDamageBonusView.operationRemove) { OperationRemoveElement<ElementalDamageBonus>() }
+	operationRegistry.implement(CreatureTypeBonusView.operationAdd, ::OperationCreateCreatureTypeBonus)
+	operationRegistry.implement(CreatureTypeBonusView.operationRemove) { OperationRemoveElement<CreatureTypeBonus>() }
+	operationRegistry.implement(ElementalResistanceView.operationAdd, ::OperationCreateElementalResistance)
+	operationRegistry.implement(ElementalResistanceView.operationRemove) { OperationRemoveElement<ElementalResistance>() }
+	operationRegistry.implement(EffectResistanceView.operationAdd, ::OperationCreateEffectResistance)
+	operationRegistry.implement(EffectResistanceView.operationRemove) { OperationRemoveElement<EffectResistance>() }
+	operationRegistry.implement(PossibleStatusEffectView.operationAdd, ::OperationCreatePossibleStatusEffect)
+	operationRegistry.implement(PossibleStatusEffectView.operationRemove) { OperationRemoveElement<PossibleStatusEffect>() }
 
 	operationRegistry.implement(ParticleSpriteView.operationAdd, ::OperationCreateParticleSprite)
 	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)

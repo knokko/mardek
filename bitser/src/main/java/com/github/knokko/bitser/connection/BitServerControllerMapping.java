@@ -75,13 +75,17 @@ public class BitServerControllerMapping {
 		}
 	}
 
-	public BitServerController getControllerById(long id) {
+	public BitServerController getControllerByIdOrNull(long id) {
 		lock.readLock().lock();
 		try {
-			return Objects.requireNonNull(idToController.get(id));
+			return idToController.get(id);
 		} finally {
 			lock.readLock().unlock();
 		}
+	}
+
+	public BitServerController getControllerById(long id) {
+		return Objects.requireNonNull(getControllerByIdOrNull(id));
 	}
 
 	public BitServerController getControllerByTargetOrNull(Object target) {

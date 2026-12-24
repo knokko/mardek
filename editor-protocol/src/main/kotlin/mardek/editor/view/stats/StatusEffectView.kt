@@ -6,7 +6,6 @@ import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
 import mardek.content.sprite.BcSprite
-import mardek.content.stats.Resistances
 import mardek.content.stats.StatusEffect
 import mardek.editor.view.particle.ParticleEmitterView
 
@@ -30,14 +29,16 @@ object StatusEffectView {
 		flatList = BitStructListConnectionView<StatusEffect>(2, nameOnly.protocol, nameOnly)
 		flatList.finishRegistration()
 
-		val resistancesView = BitStructConnectionView(1, BITSER.getProtocol(Resistances::class.java))
-		resistancesView.finishRegistration()
-
 		full.markAllSimpleFields(true, true)
 		for (structField in arrayOf("damageWhileWalking", "icon")) {
 			full.markStructFieldAsFlat(null, structField, true, true)
 		}
-		full.markChildStructField(null, "resistances", listOf(resistancesView), true)
+		full.markStructListField(
+			null, "statModifiers", StatModifierView.list, true
+		)
+		full.markChildStructField(
+			null, "resistances", listOf(ResistancesView.view), true
+		)
 		full.markStructReferenceField(
 			null, "nullifiesElement",
 			listOf(ElementView.nameOnlyReference), true, true

@@ -1,5 +1,6 @@
 package mardek.editor.server.operation.inventory
 
+import com.github.knokko.bitser.connection.BitServerControllerMapping
 import mardek.content.ContentWrapper
 import mardek.content.inventory.EquipmentProperties
 import mardek.content.inventory.Item
@@ -12,7 +13,12 @@ import java.util.UUID
 
 class OperationCreateWeapon : OperationCreateItem("WEAPON") {
 
-	override fun create(contentWrapper: ContentWrapper, itemType: ItemType, element: Element) = Item(
+	override fun create(
+		contentWrapper: ContentWrapper,
+		controllerMapping: BitServerControllerMapping,
+		itemType: ItemType,
+		element: Element,
+	) = Item(
 		id = UUID.randomUUID(),
 		displayName = "New weapon",
 		sprite = DummySprites.dummyKimSprite(),

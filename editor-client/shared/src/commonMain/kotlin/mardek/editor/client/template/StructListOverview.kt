@@ -80,7 +80,7 @@ abstract class StructListOverview<T>(
 	}
 
 	@Composable
-	private fun RenderList(controllerIDs: List<Long>) {
+	protected open fun RenderList(controllerIDs: List<Long>) {
 		val scrollState = rememberScrollState()
 
 		Column(modifier = Modifier.fillMaxSize()) {
@@ -114,14 +114,14 @@ abstract class StructListOverview<T>(
 	}
 
 	@Composable
-	private fun RenderOuterRow(controllerID: Long, scrollState: ScrollState) {
+	protected fun RenderOuterRow(controllerID: Long, scrollState: ScrollState) {
 		Row(modifier = Modifier.horizontalScroll(scrollState)) {
 			RenderInnerRow(list.createConnectionToElement(controllerID, getElementView()))
 		}
 	}
 
 	@Composable
-	private fun RenderInnerRow(element: BitClientStruct) {
+	protected fun RenderInnerRow(element: BitClientStruct) {
 		Row {
 			for (column in columns) {
 				Column(modifier = column.modifier.align(alignment = Alignment.CenterVertically)) {
