@@ -5,11 +5,12 @@ import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
-import mardek.content.sprite.BcSprite
 import mardek.content.stats.Element
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.sprite.BcSpriteView
 
 object ElementView {
+
 	val flatList: BitStructListConnectionView<Element>
 	val full = BitStructConnectionView(1, BITSER.getProtocol(Element::class.java))
 	val mainList: BitStructListConnectionView<Element>
@@ -42,12 +43,8 @@ object ElementView {
 		)
 		full.finishRegistration()
 
-		val flatSpriteView = BitFlatStructView(BITSER.getProtocol(BcSprite::class.java))
-		flatSpriteView.markAllSimpleFields()
-		flatSpriteView.finishRegistration()
-
 		val flatElementInfo = BitFlatStructView(BITSER.getProtocol(Element::class.java))
-		flatElementInfo.markStructField(null, "thickSprite", flatSpriteView)
+		flatElementInfo.markStructField(null, "thickSprite", BcSpriteView.fullFlat)
 		flatElementInfo.markSimpleField(null, "properName")
 		flatElementInfo.finishRegistration()
 

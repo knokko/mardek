@@ -14,9 +14,7 @@ import mardek.content.particle.ParticleEmitter
 import mardek.content.particle.ParticleOpacity
 import mardek.content.particle.ParticleSize
 import mardek.content.particle.ParticleSpawnProperties
-import mardek.content.particle.ParticleSprite
 import mardek.content.particle.RadialParticleSpawnProperties
-import mardek.content.sprite.BcSprite
 import mardek.editor.view.audio.SoundEffectView
 
 object ParticleEmitterView {
@@ -55,19 +53,6 @@ object ParticleEmitterView {
 	val operationMakeRadial: BitStructOperation
 
 	init {
-		val flatSprite = BitFlatStructView(BITSER.getProtocol(BcSprite::class.java))
-		flatSprite.markAllSimpleFields()
-		flatSprite.finishRegistration()
-
-		val flatParticleSprite = BitFlatStructView(BITSER.getProtocol(ParticleSprite::class.java))
-		flatParticleSprite.markSimpleField(null, "name")
-		flatParticleSprite.markStructField(null, "sprite", flatSprite)
-		flatParticleSprite.finishRegistration()
-
-		val flat = BitFlatStructView(emitter.protocol)
-		flat.markStructField(null, "sprite", flatParticleSprite)
-		flat.finishRegistration()
-
 		transform.markAllSimpleFields(true, true)
 		transform.finishRegistration()
 
@@ -114,6 +99,10 @@ object ParticleEmitterView {
 		emitter.markSimpleField(null, "lifeTime", true, true)
 		emitter.markSimpleField(null, "mirror", true, true)
 		emitter.finishRegistration()
+
+		val flat = BitFlatStructView(emitter.protocol)
+		flat.markStructField(null, "sprite", ParticleSpriteView.fullFlat)
+		flat.finishRegistration()
 
 		list = BitStructListConnectionView<ParticleEmitter>(1, emitter.protocol, flat)
 		list.addElementsView(emitter)

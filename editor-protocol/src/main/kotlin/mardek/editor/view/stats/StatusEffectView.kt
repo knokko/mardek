@@ -6,9 +6,9 @@ import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
 import mardek.content.BITSER
-import mardek.content.sprite.BcSprite
 import mardek.content.stats.StatusEffect
 import mardek.editor.view.particle.ParticleEmitterView
+import mardek.editor.view.sprite.BcSpriteView
 
 object StatusEffectView {
 
@@ -56,12 +56,8 @@ object StatusEffectView {
 		)
 		full.finishRegistration()
 
-		val flatSpriteView = BitFlatStructView(BITSER.getProtocol(BcSprite::class.java))
-		flatSpriteView.markAllSimpleFields()
-		flatSpriteView.finishRegistration()
-
 		val flatEffectInfo = BitFlatStructView(BITSER.getProtocol(StatusEffect::class.java))
-		flatEffectInfo.markStructField(null, "icon", flatSpriteView)
+		flatEffectInfo.markStructField(null, "icon", BcSpriteView.fullFlat)
 		flatEffectInfo.markSimpleField(null, "abbreviation")
 		flatEffectInfo.markSimpleField(null, "name")
 		flatEffectInfo.markSimpleField(null, "isPositive")
@@ -75,12 +71,8 @@ object StatusEffectView {
 		nameOnlyReference.markSimpleField(null, "name", true, false)
 		nameOnlyReference.finishRegistration()
 
-		val flatIcon = BitFlatStructView(BITSER.getProtocol(BcSprite::class.java))
-		flatIcon.markAllSimpleFields()
-		flatIcon.finishRegistration()
-
 		val referenceFlat = BitFlatStructView(full.protocol)
-		referenceFlat.markStructField(null, "icon", flatIcon)
+		referenceFlat.markStructField(null, "icon", BcSpriteView.fullFlat)
 		referenceFlat.markSimpleField(null, "name")
 		referenceFlat.finishRegistration()
 
