@@ -26,8 +26,10 @@ import mardek.editor.client.component.tracking.TrackStruct
 import mardek.editor.client.particle.ParticleEmitterOverview
 import mardek.editor.client.template.FlatStructListOverview
 import mardek.editor.view.particle.ParticleEmitterView
+import mardek.editor.view.particle.ParticleView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.stats.StatModifierView
+import mardek.editor.view.stats.StatusEffectView
 
 @Composable
 fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
@@ -35,6 +37,9 @@ fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientCont
 	val mutateScope = rememberCoroutineScope()
 	var canSave by remember { mutableStateOf(false) }
 	var showEmitters by remember { mutableStateOf(false) }
+	var damagePerTurn by remember { mutableStateOf<BitClientStruct?>(null) }
+	var damageWhileWalking by remember { mutableStateOf<BitClientStruct?>(null) }
+	var skipTurn by remember { mutableStateOf<BitClientStruct?>(null) }
 
 	if (showEmitters) {
 		FlatStructListOverview.ComposeFromParent(effect, "particleEmitters", ParticleEmitterView.list) {
@@ -79,8 +84,19 @@ fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientCont
 					)
 
 					EditComponents.HeaderRow("Effects")
-					// TODO BITSER damagePerTurn
-					// TODO BITSER damageWhileWalking
+					EditComponents.OptionalChildStruct(
+						effect, "damagePerTurn", "Damage or healing per turn",
+						StatusEffectView.operationToggleDamagePerTurn,
+						StatusEffectView.damagePerTurn,
+						damagePerTurn, { damagePerTurn = it },
+					) { EditDamagePerTurnComponent(it, context) }
+					EditComponents.OptionalChildStruct(
+						effect, "damageWhileWalking", "Damage while walking",
+						StatusEffectView.operationToggleDamageWhileWalking,
+						StatusEffectView.damageWhileWalking,
+						damageWhileWalking, { damageWhileWalking = it },
+						::EditDamageWhileWalkingComponent,
+					)
 					EditComponents.FloatFieldRow(
 						effect, "meleeDamageModifier",
 						"Melee damage modifier", 50.dp, "(1.0 for Berserk)",
@@ -150,7 +166,12 @@ fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientCont
 						StatModifierView.list, ::StatModifierList,
 					)
 					EditResistancesComponent(effect, "resistances", context)
-					// TODO BITSER skipTurn
+					EditComponents.OptionalChildStruct(
+						effect, "skipTurn", "Chance to skip turns",
+						StatusEffectView.operationToggleSkipTurn,
+						StatusEffectView.skipTurn,
+						skipTurn, { skipTurn = it },
+					) { EditSkipTurnComponent(it, context) }
 
 					EditComponents.HeaderRow("Miscellaneous")
 					EditComponents.ColorFieldsRow(
@@ -168,7 +189,9 @@ fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientCont
 				}
 			}
 
-			Row { DedicatedStructsSaveButtons(arrayOf(effect), goBack) }
+			Row { DedicatedStructsSaveButtons(arrayOf(
+				effect, damagePerTurn, damageWhileWalking, skipTurn
+			), goBack) }
 		}
 	}
 
@@ -177,4 +200,43 @@ fun EditStatusEffectComponent(effect: BitClientStruct, context: EditorClientCont
 		val subscription = effect.subscribeCanSave { mutateScope.launch { canSave = it } }
 		onDispose { effect.cancelSubscription(subscription) }
 	}
+}
+
+@Composable
+private fun EditDamagePerTurnComponent(damage: BitClientStruct, context: EditorClientContext) {
+	EditComponents.FloatFieldRow(
+		damage, "hpFraction", "HP fraction", 50.dp,
+		"(e.g. 0.05 for poison or -0.1 for regeneration)"
+	)
+	EditComponents.ReferenceDropdownRow(
+		damage, "element", "Damage element", 150.dp,
+		context.statsContent, "elements", ElementView.flatList,
+	) { it.properName }
+	EditComponents.ReferenceDropdownRow(
+		damage, "particleEffect", "Particle effect", 200.dp,
+		context.battleContent, "particles", ParticleView.flatList,
+	) { it.name }
+	EditComponents.ColorFieldsRow(damage, "blinkColor", "Blink color")
+}
+
+@Composable
+private fun EditDamageWhileWalkingComponent(damage: BitClientStruct) {
+	EditComponents.IntFieldRow(
+		damage, "period", "Period", 50.dp, "steps"
+	)
+	EditComponents.FloatFieldRow(
+		damage, "hpFraction", "HP fraction", 50.dp,
+		"(e.g. 0.02 for poison)"
+	)
+	EditComponents.ColorFieldsRow(damage, "blinkColor", "Blink color")
+}
+
+@Composable
+private fun EditSkipTurnComponent(skipTurn: BitClientStruct, context: EditorClientContext) {
+	EditComponents.IntFieldRow(skipTurn, "chance", "Chance", 50.dp, "%")
+	EditComponents.ColorFieldsRow(skipTurn, "blinkColor", "Blink color")
+	EditComponents.ReferenceDropdownRow(
+		skipTurn, "particleEffect", "Particle effect", 200.dp,
+		context.battleContent, "particles", ParticleView.flatList,
+	) { it.name }
 }

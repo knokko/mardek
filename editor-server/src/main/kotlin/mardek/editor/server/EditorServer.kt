@@ -28,6 +28,7 @@ import mardek.editor.server.operation.particle.OperationCreateParticleEmitter
 import mardek.editor.server.operation.particle.OperationCreateParticleSprite
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterLinear
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterRadial
+import mardek.editor.server.operation.particle.OperationToggleParticleInheritance
 import mardek.editor.server.operation.stats.OperationCreateCreatureType
 import mardek.editor.server.operation.stats.OperationCreateCreatureTypeBonus
 import mardek.editor.server.operation.stats.OperationCreateEffectResistance
@@ -38,6 +39,9 @@ import mardek.editor.server.operation.stats.OperationCreatePossibleStatusEffect
 import mardek.editor.server.operation.stats.OperationCreateStatModifier
 import mardek.editor.server.operation.stats.OperationCreateStatModifierRange
 import mardek.editor.server.operation.stats.OperationCreateStatusEffect
+import mardek.editor.server.operation.stats.OperationToggleDamagePerTurn
+import mardek.editor.server.operation.stats.OperationToggleDamageWhileWalking
+import mardek.editor.server.operation.stats.OperationToggleSkipTurn
 import mardek.editor.view.audio.MusicCategoryView
 import mardek.editor.view.audio.MusicTrackView
 import mardek.editor.view.audio.SoundEffectView
@@ -69,6 +73,9 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(CreatureTypeView.operationAdd, ::OperationCreateCreatureType)
 	operationRegistry.implement(ElementView.operationAdd, ::OperationCreateElement)
 	operationRegistry.implement(StatusEffectView.operationAdd, ::OperationCreateStatusEffect)
+	operationRegistry.implement(StatusEffectView.operationToggleDamagePerTurn, ::OperationToggleDamagePerTurn)
+	operationRegistry.implement(StatusEffectView.operationToggleDamageWhileWalking, ::OperationToggleDamageWhileWalking)
+	operationRegistry.implement(StatusEffectView.operationToggleSkipTurn, ::OperationToggleSkipTurn)
 
 	operationRegistry.implement(ItemTypeView.operationAdd, ::OperationCreateItemType)
 	operationRegistry.implement(ItemView.operationAddSimpleItem, ::OperationCreateSimpleItem)
@@ -94,6 +101,7 @@ fun main(args: Array<String>) {
 
 	operationRegistry.implement(ParticleSpriteView.operationAdd, ::OperationCreateParticleSprite)
 	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)
+	operationRegistry.implement(ParticleView.operationToggleInheritance, ::OperationToggleParticleInheritance)
 	operationRegistry.implement(ParticleEmitterView.operationAdd, ::OperationCreateParticleEmitter)
 	operationRegistry.implement(ParticleEmitterView.operationMakeLinear, ::OperationMakeParticleEmitterLinear)
 	operationRegistry.implement(ParticleEmitterView.operationMakeRadial, ::OperationMakeParticleEmitterRadial)

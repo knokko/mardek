@@ -26,6 +26,8 @@ import mardek.editor.client.component.tracking.TrackStruct
 import mardek.editor.client.template.FlatStructListOverview
 import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.particle.ParticleEmitterView
+import mardek.editor.view.particle.ParticleSpriteView
+import mardek.editor.view.particle.ParticleView
 
 @Composable
 fun EditParticleComponent(particle: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
@@ -34,6 +36,7 @@ fun EditParticleComponent(particle: BitClientStruct, context: EditorClientContex
 
 	var showEmitters by remember { mutableStateOf(false) }
 	var canSave by remember { mutableStateOf(false) }
+	var inheritance by remember { mutableStateOf<BitClientStruct?>(null) }
 
 	if (showEmitters) {
 		FlatStructListOverview.ComposeFromParent(particle, "emitters", ParticleEmitterView.list) {
@@ -55,7 +58,11 @@ fun EditParticleComponent(particle: BitClientStruct, context: EditorClientContex
 					) { it.flashName }
 					// TODO CHAP3 quake
 					// TODO CHAP3 extraSoundDelays
-					// TODO BITSER inheritance
+					EditComponents.OptionalChildStruct(
+						particle, "inheritance", "Inheritance",
+						ParticleView.operationToggleInheritance, ParticleView.inheritance,
+						inheritance, { newInheritance -> inheritance = newInheritance },
+					) { EditParticleInheritanceComponent(it, context)}
 					Row {
 						Button(
 							onClick = { showEmitters = true },
@@ -65,7 +72,7 @@ fun EditParticleComponent(particle: BitClientStruct, context: EditorClientContex
 				}
 			}
 
-			Row { DedicatedStructsSaveButtons(arrayOf(particle), goBack) }
+			Row { DedicatedStructsSaveButtons(arrayOf(particle, inheritance), goBack) }
 		}
 	}
 
@@ -74,4 +81,17 @@ fun EditParticleComponent(particle: BitClientStruct, context: EditorClientContex
 		val subscription = particle.subscribeCanSave { mutateScope.launch { canSave = it } }
 		onDispose { particle.cancelSubscription(subscription) }
 	}
+}
+
+@Composable
+private fun EditParticleInheritanceComponent(inheritance: BitClientStruct, context: EditorClientContext) {
+	EditComponents.ReferenceDropdownRow(
+		inheritance, "parent", "Parent particle", 200.dp,
+		context.battleContent, "particles", ParticleView.flatList
+	) { it.name }
+	EditComponents.InlineReferenceCollection(
+		inheritance, "overrideSprites",
+		"Override sprites: (or empty to NOT override any sprites)",
+		400.dp, ParticleSpriteView.referenceList,
+	) { ParticleSpriteList(it, context) }
 }

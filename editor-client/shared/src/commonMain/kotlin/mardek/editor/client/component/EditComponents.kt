@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +27,9 @@ import com.github.knokko.bitser.connection.BitClientReferenceCollection
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
+import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
+import com.github.knokko.bitser.connection.BitStructOperation
 import mardek.content.sprite.BcSprite
 import mardek.editor.client.audio.EditorAudioPlayer
 import mardek.editor.client.component.audio.BitserSoundEdit
@@ -184,7 +187,7 @@ object EditComponents {
 		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp,
 		view: BitStructListConnectionView<T>, constructor: (list: BitClientStructList<T>) -> InlineStructListOverview<T>
 	) {
-		Row { Text("$label: ", fontSize = 1.1.em) }
+		Row { Text("$label: ", fontSize = 1.05.em) }
 		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
 			StructListOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
 		}
@@ -196,9 +199,45 @@ object EditComponents {
 		width: Dp, view: BitReferenceCollectionConnectionView,
 		constructor: (collection: BitClientReferenceCollection<T>) -> ReferenceCollectionOverview<T>,
 	) {
-		Row { Text("$label: ", fontSize = 1.1.em) }
+		Row { Text("$label: ", fontSize = 1.05.em) }
 		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
 			ReferenceCollectionOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
+		}
+	}
+
+	@Composable
+	fun OptionalChildStruct(
+		parent: BitClientStruct, fieldName: String, label: String, toggleOperation: BitStructOperation,
+		childView: BitStructConnectionView, child: BitClientStruct?, setChild: (BitClientStruct?) -> Unit,
+		renderChildViews: @Composable (BitClientStruct) -> Unit,
+	) {
+		val mutateScope = rememberCoroutineScope()
+
+		var finishedLoading by remember { mutableStateOf(false) }
+
+		if (finishedLoading) {
+			Row {
+				Column(modifier = Modifier.align(Alignment.CenterVertically)) {
+					Text(label, fontSize = 1.05.em)
+				}
+				Checkbox(checked = child != null, onCheckedChange = {
+					parent.executeOperation(toggleOperation) { _, _ ->}
+				})
+			}
+			if (child != null) {
+				Column(modifier = Modifier.padding(start = 20.dp)) {
+					renderChildViews(child)
+				}
+			}
+		}
+
+		ChildStruct(
+			mutateScope, parent,
+			null, fieldName,
+			childView,
+		) { newChild ->
+			setChild(newChild)
+			finishedLoading = true
 		}
 	}
 }
