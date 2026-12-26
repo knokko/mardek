@@ -315,7 +315,7 @@ public class BitServerStructController<T> extends BitServerController {
 					if (fromClient.read()) {
 						for (int fieldID = 0; fieldID < numFields; fieldID++) {
 							var referenceViews = view.getStructReferenceViewsOrNull(fieldID);
-							if (!view.canUploadFlat(fieldID)) continue;
+							if (!view.canUpload(fieldID)) continue;
 							if (!fromClient.read()) continue;
 
 							hasChanges[fieldID] = true;
