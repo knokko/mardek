@@ -19,7 +19,8 @@ public class BitStructProtocol {
 		STRUCT,
 		STRUCT_LIST,
 		COLLECTION,
-		REFERENCE
+		REFERENCE,
+		REFERENCE_COLLECTION
 	}
 
 	@FunctionalInterface
@@ -48,6 +49,7 @@ public class BitStructProtocol {
 			FieldType type,
 			String referenceLabel,
 			String referenceTargetLabel,
+			String elementsReferenceLabel,
 			String elementsReferenceTargetLabel,
 			Field classField,
 			Serializer flatSerializer, Deserializer flatDeserializer,
@@ -77,7 +79,8 @@ public class BitStructProtocol {
 
 	public void addField(
 			Field field, boolean isOptional, FieldType type,
-			String referenceLabel, String referenceTargetLabel, String elementsReferenceTargetLabel,
+			String referenceLabel, String referenceTargetLabel,
+			String elementsReferenceLabel, String elementsReferenceTargetLabel,
 			Serializer flatSerializer, Deserializer flatDeserializer
 	) {
 		if (finishedRegistration) throw new IllegalStateException("Registration is finished");
@@ -85,7 +88,8 @@ public class BitStructProtocol {
 		int fieldID = numFields;
 		FieldInfo fieldInfo = new FieldInfo(
 				fieldID, isOptional, type,
-				referenceLabel, referenceTargetLabel, elementsReferenceTargetLabel,
+				referenceLabel, referenceTargetLabel,
+				elementsReferenceLabel, elementsReferenceTargetLabel,
 				field, flatSerializer, flatDeserializer,
 				structInstance -> {
 					try {
@@ -163,6 +167,10 @@ public class BitStructProtocol {
 
 	String getFieldReferenceTargetLabelOrNull(int fieldID) {
 		return idToInfo[fieldID].referenceTargetLabel;
+	}
+
+	String getFieldElementsReferenceLabelOrNull(int fieldID) {
+		return idToInfo[fieldID].elementsReferenceLabel;
 	}
 
 	String getFieldElementsReferenceTargetLabelOrNull(int fieldID) {

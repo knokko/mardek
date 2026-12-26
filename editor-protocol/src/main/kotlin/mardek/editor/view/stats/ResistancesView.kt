@@ -11,11 +11,11 @@ object ResistancesView {
 	init {
 		view.markStructListField(
 			null, "elements",
-			ElementalResistanceView.list, true,
+			listOf(ElementalResistanceView.list), true,
 		)
 		view.markStructListField(
 			null, "effects",
-			EffectResistanceView.list, true,
+			listOf(EffectResistanceView.list), true,
 		)
 		view.finishRegistration()
 	}

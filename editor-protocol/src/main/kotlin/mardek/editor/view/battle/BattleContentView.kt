@@ -11,10 +11,14 @@ object BattleContentView {
 	val view = BitStructConnectionView(1, BITSER.getProtocol(BattleContent::class.java))
 
 	init {
-		view.markStructListField(null, "particleSprites", ParticleSpriteView.mainList, true)
-		view.markStructListField(null, "particleSprites", ParticleSpriteView.flatList, true)
-		view.markStructListField(null, "particles", ParticleView.mainList, true)
-		view.markStructListField(null, "particles", ParticleView.flatList, true)
+		view.markStructListField(
+			null, "particleSprites",
+			listOf(ParticleSpriteView.mainList, ParticleSpriteView.flatList), true,
+		)
+		view.markStructListField(
+			null, "particles",
+			listOf(ParticleView.mainList, ParticleView.flatList), true,
+		)
 		view.finishRegistration()
 	}
 }

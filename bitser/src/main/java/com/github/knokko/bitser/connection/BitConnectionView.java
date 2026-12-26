@@ -9,6 +9,6 @@ public abstract class BitConnectionView {
 	}
 
 	public abstract BitServerController initializeController(
-			BitServerContext context, Object targetObject, String referenceTargetLabel
+			BitServerContext context, Object targetObject, String elementsReferenceLabel, String referenceTargetLabel
 	);
 }

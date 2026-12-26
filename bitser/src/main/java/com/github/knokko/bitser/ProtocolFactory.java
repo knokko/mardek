@@ -57,6 +57,7 @@ class ProtocolFactory {
 					}
 				}
 
+				String elementsReferenceLabel = null;
 				String elementsReferenceTargetLabel = null;
 				if (field.bitField() instanceof BitCollectionFieldWrapper collectionField) {
 					fieldType = BitStructProtocol.FieldType.COLLECTION;
@@ -65,6 +66,10 @@ class ProtocolFactory {
 						var elementsWrapper = collectionField.valuesWrapper;
 						if (elementsWrapper instanceof StructFieldWrapper) {
 							fieldType = BitStructProtocol.FieldType.STRUCT_LIST;
+						}
+						if (elementsWrapper instanceof ReferenceFieldWrapper referenceWrapper) {
+							fieldType = BitStructProtocol.FieldType.REFERENCE_COLLECTION;
+							elementsReferenceLabel = referenceWrapper.label;
 						}
 					}
 
@@ -79,7 +84,8 @@ class ProtocolFactory {
 
 				protocol.addField(
 						field.classField(), field.bitField().field.optional, fieldType,
-						referenceLabel, field.bitField().field.referenceTargetLabel, elementsReferenceTargetLabel,
+						referenceLabel, field.bitField().field.referenceTargetLabel,
+						elementsReferenceLabel, elementsReferenceTargetLabel,
 						(output, parentObject, value) -> {
 							if (finalReadFunction != null) {
 								var functionContext = new FunctionContext(

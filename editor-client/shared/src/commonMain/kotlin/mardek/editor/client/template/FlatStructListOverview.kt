@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +34,7 @@ import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import kotlinx.coroutines.launch
 import mardek.editor.client.component.tracking.ChildStructList
+import mardek.editor.client.component.tracking.TrackFlatStructListElements
 
 abstract class FlatStructListOverview<T>(
 	protected val list: BitClientStructList<T>
@@ -68,17 +68,11 @@ abstract class FlatStructListOverview<T>(
 			RenderListOrChildScreen(elements, controllerIDs)
 		}
 
-		DisposableEffect(list) {
-			val elementsSubscription = list.subscribeFlat { newElements, newControllerIDs -> mutateScope.launch {
-				elements = newElements
-				controllerIDs = newControllerIDs
-				isLoading = false
-			} }
-
-			onDispose {
-				list.cancelSubscription(elementsSubscription)
-			}
-		}
+		TrackFlatStructListElements(list) {newElements, newControllerIDs -> mutateScope.launch {
+			elements = newElements
+			controllerIDs = newControllerIDs
+			isLoading = false
+		}}
 	}
 
 	@Composable

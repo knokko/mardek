@@ -11,13 +11,22 @@ object AudioContentView {
 	)
 
 	init {
-		audioContent.markStructListField(null, "effects", SoundEffectView.mainList, true)
-		audioContent.markStructListField(null, "effects", SoundEffectView.flatList, true)
-		audioContent.markChildStructField(null, "fixedEffects", listOf(FixedSoundEffectsView.view), true)
-		audioContent.markStructListField(null, "musicCategories", MusicCategoryView.mainList, true)
-		audioContent.markStructListField(null, "musicCategories", MusicCategoryView.flatList, true)
-		audioContent.markStructListField(null, "musicTracks", MusicTrackView.mainList, true)
-		audioContent.markStructListField(null, "musicTracks", MusicTrackView.flatList, true)
+		audioContent.markStructListField(
+			null, "effects",
+			listOf(SoundEffectView.mainList, SoundEffectView.flatList), true,
+		)
+		audioContent.markChildStructField(
+			null, "fixedEffects",
+			listOf(FixedSoundEffectsView.view), true,
+		)
+		audioContent.markStructListField(
+			null, "musicCategories",
+			listOf(MusicCategoryView.mainList, MusicCategoryView.flatList), true,
+		)
+		audioContent.markStructListField(
+			null, "musicTracks",
+			listOf(MusicTrackView.mainList, MusicTrackView.flatList), true,
+		)
 		for (trackReference in arrayOf("titleScreenTrack", "gameOverTrack", "defaultBattleTrack", "defaultVictoryTrack")) {
 			audioContent.markStructReferenceField(
 				null, trackReference,

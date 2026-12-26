@@ -57,6 +57,10 @@ public class BitClientStruct {
 						referenceField.fieldID, newChangeState == BitClientChangeState.MODIFIED
 				));
 			}
+
+			if (fieldType == BitStructProtocol.FieldType.REFERENCE_COLLECTION) {
+				this.fields[fieldID] = new BitClientReferenceCollectionField(streamFactory, view, fieldID);
+			}
 		}
 	}
 
@@ -94,7 +98,12 @@ public class BitClientStruct {
 			for (int fieldID = 0; fieldID < view.protocol.getNumFields(); fieldID++) {
 				if (!view.canDownloadAfterInitialization(fieldID)) continue;
 				if (fromServer.read()) {
-					if (view.getStructReferenceViewsOrNull(fieldID) == null && view.getChildStructViewsOrNull(fieldID) == null) {
+					if (
+							view.getStructReferenceViewsOrNull(fieldID) == null &&
+									view.getChildStructViewsOrNull(fieldID) == null &&
+									view.getStructListViewsOrNull(fieldID) == null &&
+									view.getReferenceCollectionViewsOrNull(fieldID) == null
+					) {
 						Object newValue;
 						if (view.protocol.isFieldOptional(fieldID) && !fromServer.read()) {
 							newValue = null;
@@ -140,6 +149,11 @@ public class BitClientStruct {
 		return (BitClientStructListField) fields[fieldID];
 	}
 
+	private BitClientReferenceCollectionField getReferenceCollectionField(Class<?> declaringClass, String fieldName) {
+		int fieldID = view.protocol.getFieldId(declaringClass, fieldName);
+		return (BitClientReferenceCollectionField) fields[fieldID];
+	}
+
 	public Object subscribeChildStruct(
 			Class<?> declaringClass, String fieldName, BitStructConnectionView view,
 			Consumer<BitClientStruct> updateChildStruct
@@ -154,12 +168,23 @@ public class BitClientStruct {
 		return getStructListField(declaringClass, fieldName).subscribe(listView, updateStructList);
 	}
 
+	public <T> Object subscribeReferenceCollection(
+			Class<?> declaringClass, String fieldName, BitReferenceCollectionConnectionView listView,
+			Consumer<BitReferenceCollectionView<T>> updateStructList
+	) {
+		return getReferenceCollectionField(declaringClass, fieldName).subscribe(listView, updateStructList);
+	}
+
 	public void cancelChildStructSubscription(Class<?> declaringClass, String fieldName, Object subscription) {
 		getChildStructField(declaringClass, fieldName).cancelSubscription(subscription);
 	}
 
 	public void cancelStructListSubscription(Class<?> declaringClass, String fieldName, Object subscription) {
 		getStructListField(declaringClass, fieldName).cancelSubscription(subscription);
+	}
+
+	public void cancelReferenceCollectionSubscription(Class<?> declaringClass, String fieldName, Object subscription) {
+		getReferenceCollectionField(declaringClass, fieldName).cancelSubscription(subscription);
 	}
 
 	private void updateCanSave(int fieldID, boolean canSaveField) {

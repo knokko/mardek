@@ -6,7 +6,12 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class BitServerControllerMapping {
 
-	record ViewPair(Object targetObject, BitConnectionView view, String referenceTargetLabel) {}
+	record ViewEntry(
+			Object targetObject,
+			BitConnectionView view,
+			String elementsReferenceLabel,
+			String referenceTargetLabel
+	) {}
 
 	private final Map<BitServerController, Long> controllerToID = new IdentityHashMap<>();
 	private final Map<Long, BitServerController> idToController = new HashMap<>();
@@ -19,14 +24,17 @@ public class BitServerControllerMapping {
 			BitServerContext context,
 			Collection<?> objects,
 			List<? extends BitConnectionView> views,
+			String elementsReferenceLabel,
 			String referenceTargetLabel
 	) {
 		lock.writeLock().lock();
 		try {
-			var remainingViews = new ArrayDeque<ViewPair>();
+			var remainingViews = new ArrayDeque<ViewEntry>();
 
 			for (var object : objects) {
-				for (var view : views.reversed()) remainingViews.push(new ViewPair(object, view, referenceTargetLabel));
+				for (var view : views.reversed()) remainingViews.push(new ViewEntry(
+						object, view, elementsReferenceLabel, referenceTargetLabel
+				));
 			}
 
 			while (!remainingViews.isEmpty()) {
@@ -35,7 +43,10 @@ public class BitServerControllerMapping {
 				var controller = targetToController.get(nextViewPair.targetObject);
 				if (controller == null) {
 					controller = nextViewPair.view.initializeController(
-							context, nextViewPair.targetObject, nextViewPair.referenceTargetLabel
+							context,
+							nextViewPair.targetObject,
+							nextViewPair.elementsReferenceLabel,
+							nextViewPair.referenceTargetLabel
 					);
 					controllerToID.put(controller, nextID);
 					idToController.put(nextID, controller);

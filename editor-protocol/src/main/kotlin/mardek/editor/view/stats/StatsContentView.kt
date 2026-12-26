@@ -12,22 +12,16 @@ object StatsContentView {
 
 	init {
 		statsContent.markStructListField(
-			null, "elements", ElementView.flatList, true
+			null, "elements",
+			listOf(ElementView.flatList, ElementView.mainList), true,
 		)
 		statsContent.markStructListField(
-			null, "elements", ElementView.mainList, true
+			null, "statusEffects",
+			listOf(StatusEffectView.flatList, StatusEffectView.mainList), true,
 		)
 		statsContent.markStructListField(
-			null, "statusEffects", StatusEffectView.flatList, true
-		)
-		statsContent.markStructListField(
-			null, "statusEffects", StatusEffectView.mainList, true
-		)
-		statsContent.markStructListField(
-			null, "creatureTypes", CreatureTypeView.flatList, true
-		)
-		statsContent.markStructListField(
-			null, "creatureTypes", CreatureTypeView.mainList, true
+			null, "creatureTypes",
+			listOf(CreatureTypeView.flatList, CreatureTypeView.mainList), true,
 		)
 		statsContent.finishRegistration()
 	}

@@ -1,6 +1,7 @@
 package mardek.editor.view.stats
 
 import com.github.knokko.bitser.connection.BitFlatStructView
+import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
@@ -14,6 +15,7 @@ object StatusEffectView {
 	val flatList: BitStructListConnectionView<StatusEffect>
 	val full = BitStructConnectionView(1, BITSER.getProtocol(StatusEffect::class.java))
 	val mainList: BitStructListConnectionView<StatusEffect>
+	val referenceList: BitReferenceCollectionConnectionView
 
 	val nameOnlyReference = BitStructConnectionView(
 		2, BITSER.getProtocol(StatusEffect::class.java)
@@ -34,7 +36,8 @@ object StatusEffectView {
 			full.markStructFieldAsFlat(null, structField, true, true)
 		}
 		full.markStructListField(
-			null, "statModifiers", StatModifierView.list, true
+			null, "statModifiers",
+			listOf(StatModifierView.list), true,
 		)
 		full.markChildStructField(
 			null, "resistances", listOf(ResistancesView.view), true
@@ -48,7 +51,8 @@ object StatusEffectView {
 			listOf(ElementView.nameOnlyReference), true, true
 		)
 		full.markStructListField(
-			null, "particleEmitters", ParticleEmitterView.list, true
+			null, "particleEmitters",
+			listOf(ParticleEmitterView.list), true,
 		)
 		full.finishRegistration()
 
@@ -70,5 +74,18 @@ object StatusEffectView {
 
 		nameOnlyReference.markSimpleField(null, "name", true, false)
 		nameOnlyReference.finishRegistration()
+
+		val flatIcon = BitFlatStructView(BITSER.getProtocol(BcSprite::class.java))
+		flatIcon.markAllSimpleFields()
+		flatIcon.finishRegistration()
+
+		val referenceFlat = BitFlatStructView(full.protocol)
+		referenceFlat.markStructField(null, "icon", flatIcon)
+		referenceFlat.markSimpleField(null, "name")
+		referenceFlat.finishRegistration()
+
+		referenceList = BitReferenceCollectionConnectionView(
+			1, referenceFlat, true, true
+		)
 	}
 }

@@ -40,7 +40,7 @@ class OperationMakeParticleEmitterRadial: BitServerStructOperation<ParticleSpawn
 			SPAWN_PROTOCOL.setFieldValue(controller.structInstance, RADIAL_FIELD_ID, radialProperties)
 			context.controllerMapping.addIfNotPresent(
 				context, listOf(radialProperties),
-				listOf(ParticleEmitterView.radialSpawn), null,
+				listOf(ParticleEmitterView.radialSpawn), null, null,
 			)
 			controller.refreshClients(HAS_CHANGES_ARRAY)
 		}

@@ -27,6 +27,7 @@ import mardek.editor.client.stats.ElementalDamageBonusList
 import mardek.editor.client.stats.PossibleStatusEffectList
 import mardek.editor.client.stats.StatModifierList
 import mardek.editor.client.stats.StatModifierRangeList
+import mardek.editor.client.stats.StatusEffectList
 import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.inventory.ItemTypeView
@@ -37,6 +38,7 @@ import mardek.editor.view.stats.ElementalDamageBonusView
 import mardek.editor.view.stats.PossibleStatusEffectView
 import mardek.editor.view.stats.StatModifierRangeView
 import mardek.editor.view.stats.StatModifierView
+import mardek.editor.view.stats.StatusEffectView
 
 @Composable
 fun EditItemComponent(item: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
@@ -105,7 +107,10 @@ fun EquipmentPropertiesComponent(
 		450.dp, ElementalDamageBonusView.list,
 	) { ElementalDamageBonusList(it, context) }
 	EditResistancesComponent(equipment, "resistances", context)
-	// TODO BITSER autoEffects
+	EditComponents.InlineReferenceCollection(
+		equipment, "autoEffects", "Auto status effects",
+		350.dp, StatusEffectView.referenceList,
+	) { StatusEffectList(it, context) }
 	// TODO BITSER onlyUser
 	EditComponents.IntFieldRow(
 		equipment,

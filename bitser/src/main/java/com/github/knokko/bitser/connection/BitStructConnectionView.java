@@ -1,6 +1,5 @@
 package com.github.knokko.bitser.connection;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -12,7 +11,8 @@ public class BitStructConnectionView extends BitConnectionView {
 	private final boolean[] isConstant;
 	private final boolean[] flatStructs;
 	private final BitStructConnectionView[][] childStructs;
-	private final List<BitStructListConnectionView<?>>[] structLists;
+	private final BitStructListConnectionView<?>[][] structLists;
+	private final BitReferenceCollectionConnectionView[][] referenceCollections;
 	private final BitStructConnectionView[][] referenceStructs;
 	private int numOperations;
 
@@ -31,8 +31,8 @@ public class BitStructConnectionView extends BitConnectionView {
 		this.isConstant = new boolean[numFields];
 		this.flatStructs = new boolean[numFields];
 		this.childStructs = new BitStructConnectionView[numFields][];
-		//noinspection unchecked
-		this.structLists = new List[numFields];
+		this.structLists = new BitStructListConnectionView[numFields][];
+		this.referenceCollections = new BitReferenceCollectionConnectionView[numFields][];
 		this.referenceStructs = new BitStructConnectionView[numFields][];
 	}
 
@@ -70,6 +70,34 @@ public class BitStructConnectionView extends BitConnectionView {
 		}
 		if (referenceStructs[fieldID] != null) {
 			throw new IllegalStateException("Field " + fieldName + " is already a reference");
+		}
+		return fieldID;
+	}
+
+	private int getUnclaimedStructListField(Class<?> declaringClass, String fieldName) {
+		assertRegistrationIsOpen();
+
+		int fieldID = protocol.getFieldId(declaringClass, fieldName);
+		var fieldType = protocol.getFieldType(fieldID);
+		if (fieldType != BitStructProtocol.FieldType.STRUCT_LIST) {
+			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct field");
+		}
+		if (structLists[fieldID] != null) {
+			throw new IllegalStateException("Field " + fieldName + " is already a struct list");
+		}
+		return fieldID;
+	}
+
+	private int getUnclaimedReferenceCollectionField(Class<?> declaringClass, String fieldName) {
+		assertRegistrationIsOpen();
+
+		int fieldID = protocol.getFieldId(declaringClass, fieldName);
+		var fieldType = protocol.getFieldType(fieldID);
+		if (fieldType != BitStructProtocol.FieldType.REFERENCE_COLLECTION) {
+			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a reference collection field");
+		}
+		if (referenceCollections[fieldID] != null) {
+			throw new IllegalStateException("Field " + fieldName + " is already a reference collection");
 		}
 		return fieldID;
 	}
@@ -112,20 +140,32 @@ public class BitStructConnectionView extends BitConnectionView {
 
 	public void markStructListField(
 			Class<?> declaringClass, String fieldName,
-			BitStructListConnectionView<?> listView, boolean constant
+			List<BitStructListConnectionView<?>> listViews, boolean constant
 	) {
 		assertRegistrationIsOpen();
 
-		int fieldID = protocol.getFieldId(declaringClass, fieldName);
-		var fieldType = protocol.getFieldType(fieldID);
-		if (fieldType != BitStructProtocol.FieldType.STRUCT_LIST) {
-			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct list field");
+		int fieldID = getUnclaimedStructListField(declaringClass, fieldName);
+		var childViewIDs = listViews.stream().map(view -> view.localId).toList();
+		if (new HashSet<>(childViewIDs).size() != childViewIDs.size()) {
+			throw new IllegalArgumentException("There are duplicate local IDs");
 		}
-		if (structLists[fieldID] == null) structLists[fieldID] = new ArrayList<>();
-		if (structLists[fieldID].stream().anyMatch(
-				otherView -> otherView.localId == listView.localId
-		)) throw new IllegalArgumentException("Duplicate local ID " + listView.localId);
-		structLists[fieldID].add(listView);
+		structLists[fieldID] = listViews.toArray(new BitStructListConnectionView[0]);
+		canDownloadFlat[fieldID] = true;
+		isConstant[fieldID] = constant;
+	}
+
+	public void markReferenceCollectionField(
+			Class<?> declaringClass, String fieldName,
+			List<BitReferenceCollectionConnectionView> collectionViews, boolean constant
+	) {
+		assertRegistrationIsOpen();
+
+		int fieldID = getUnclaimedReferenceCollectionField(declaringClass, fieldName);
+		var childViewIDs = collectionViews.stream().map(view -> view.localId).toList();
+		if (new HashSet<>(childViewIDs).size() != childViewIDs.size()) {
+			throw new IllegalArgumentException("There are duplicate local IDs");
+		}
+		referenceCollections[fieldID] = collectionViews.toArray(new BitReferenceCollectionConnectionView[0]);
 		canDownloadFlat[fieldID] = true;
 		isConstant[fieldID] = constant;
 	}
@@ -225,7 +265,13 @@ public class BitStructConnectionView extends BitConnectionView {
 	List<BitStructListConnectionView<?>> getStructListViewsOrNull(int fieldID) {
 		assertRegistrationIsClosed();
 		if (structLists[fieldID] == null) return null;
-		return new ArrayList<>(structLists[fieldID]);
+		return List.of(structLists[fieldID]);
+	}
+
+	List<BitReferenceCollectionConnectionView> getReferenceCollectionViewsOrNull(int fieldID) {
+		assertRegistrationIsClosed();
+		if (referenceCollections[fieldID] == null) return null;
+		return List.of(referenceCollections[fieldID]);
 	}
 
 	List<BitStructConnectionView> getStructReferenceViewsOrNull(int fieldID) {
@@ -252,7 +298,7 @@ public class BitStructConnectionView extends BitConnectionView {
 
 	@Override
 	public BitServerController initializeController(
-			BitServerContext context, Object targetObject, String referenceTargetLabel
+			BitServerContext context, Object targetObject, String elementsReferenceLabel, String referenceTargetLabel
 	) {
 		return new BitServerStructController<>(context, targetObject, protocol, referenceTargetLabel);
 	}

@@ -25,7 +25,7 @@ public abstract class BitServerController {
 
 	abstract boolean addViewIfNotPresent(BitConnectionView view);
 
-	abstract void getChildViews(Deque<BitServerControllerMapping.ViewPair> destination);
+	abstract void getChildViews(Deque<BitServerControllerMapping.ViewEntry> destination);
 
 	abstract void close();
 }

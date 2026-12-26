@@ -97,7 +97,7 @@ public class BitServerStructListController<T> extends BitServerController {
 
 				if (connection.view.getNumOperations() > 0) {
 					var fromClientThread = new Thread(connection::readFromClient);
-					fromClientThread.setName("BitServerStructListController.fromNestedClient");
+					fromClientThread.setName("BitServerStructListController.fromClient");
 					fromClientThread.setDaemon(true);
 					fromClientThread.start();
 				}
@@ -151,10 +151,12 @@ public class BitServerStructListController<T> extends BitServerController {
 	}
 
 	@Override
-	void getChildViews(Deque<BitServerControllerMapping.ViewPair> destination) {
+	void getChildViews(Deque<BitServerControllerMapping.ViewEntry> destination) {
 		for (var element : structList) {
 			for (var view : elementsViews) {
-				destination.add(new BitServerControllerMapping.ViewPair(element, view, elementsReferenceTargetLabel));
+				destination.add(new BitServerControllerMapping.ViewEntry(
+						element, view, null, elementsReferenceTargetLabel
+				));
 			}
 		}
 	}
@@ -170,7 +172,7 @@ public class BitServerStructListController<T> extends BitServerController {
 		context.globalLock().readLock().lock();
 		try {
 			context.controllerMapping().addIfNotPresent(
-					context, structList, elementsViews, elementsReferenceTargetLabel
+					context, structList, elementsViews, null, elementsReferenceTargetLabel
 			);
 			hasFlatUpdatesSemaphore.release();
 		} finally {
@@ -271,7 +273,7 @@ public class BitServerStructListController<T> extends BitServerController {
 				}
 			} catch (Throwable failed) {
 				if (!(failed instanceof IOException)) {
-					System.err.println("StructListController.NestedConnection.readFromClient thread died: " + failed.getMessage());
+					System.err.println("StructListController.Connection.readFromClient thread died: " + failed.getMessage());
 				}
 			} finally {
 				close();

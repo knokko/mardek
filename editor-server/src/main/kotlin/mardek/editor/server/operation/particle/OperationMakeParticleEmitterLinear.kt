@@ -27,7 +27,7 @@ class OperationMakeParticleEmitterLinear : BitServerStructOperation<ParticleSpaw
 			SPAWN_PROTOCOL.setFieldValue(controller.structInstance, RADIAL_FIELD_ID, null)
 			context.controllerMapping.addIfNotPresent(
 				context, listOf(linearProperties),
-				listOf(ParticleEmitterView.linearSpawn), null,
+				listOf(ParticleEmitterView.linearSpawn), null, null,
 			)
 			controller.refreshClients(HAS_CHANGES_ARRAY)
 		}

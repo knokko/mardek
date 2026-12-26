@@ -42,7 +42,10 @@ object ParticleView {
 		)
 		full.markStructFieldAsFlat(null, "quake", true, true)
 		full.markStructFieldAsFlat(null, "inheritance", true, true)
-		full.markStructListField(null, "emitters", ParticleEmitterView.list, true)
+		full.markStructListField(
+			null, "emitters",
+			listOf(ParticleEmitterView.list), true,
+		)
 		full.finishRegistration()
 
 		val flat = BitFlatStructView(BITSER.getProtocol(ParticleEffect::class.java))

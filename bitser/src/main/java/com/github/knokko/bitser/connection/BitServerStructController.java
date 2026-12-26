@@ -19,7 +19,7 @@ public class BitServerStructController<T> extends BitServerController {
 
 	public final T structInstance;
 	final BitStructProtocol protocol;
-	private final String referenceTargetLabel;
+	final String referenceTargetLabel;
 	final List<BitStructConnectionView> views = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
 	public final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
@@ -106,7 +106,7 @@ public class BitServerStructController<T> extends BitServerController {
 	}
 
 	@Override
-	void getChildViews(Deque<BitServerControllerMapping.ViewPair> destination) {
+	void getChildViews(Deque<BitServerControllerMapping.ViewEntry> destination) {
 		for (int fieldID = 0; fieldID < protocol.getNumFields(); fieldID++) {
 			for (var view : views) {
 
@@ -116,8 +116,8 @@ public class BitServerStructController<T> extends BitServerController {
 					var childStruct = protocol.getFieldValue(structInstance, fieldID);
 					if (childStruct != null) {
 						for (var childView : childStructViews) {
-							destination.add(new BitServerControllerMapping.ViewPair(
-									childStruct, childView, referenceTargetLabel
+							destination.add(new BitServerControllerMapping.ViewEntry(
+									childStruct, childView, null, referenceTargetLabel
 							));
 						}
 					}
@@ -129,8 +129,19 @@ public class BitServerStructController<T> extends BitServerController {
 					@SuppressWarnings("unchecked")
 					var structList = (List<T>) protocol.getFieldValue(structInstance, fieldID);
 					for (var structListView : structListViews) {
-						destination.add(new BitServerControllerMapping.ViewPair(
-								structList, structListView, elementsReferenceTargetLabel
+						destination.add(new BitServerControllerMapping.ViewEntry(
+								structList, structListView, null, elementsReferenceTargetLabel
+						));
+					}
+				}
+
+				var referenceCollectionViews = view.getReferenceCollectionViewsOrNull(fieldID);
+				if (referenceCollectionViews != null) {
+					String elementsReferenceLabel = protocol.getFieldElementsReferenceLabelOrNull(fieldID);
+					var referenceCollection = (Collection<?>) protocol.getFieldValue(structInstance, fieldID);
+					for (var referenceCollectionView : referenceCollectionViews) {
+						destination.add(new BitServerControllerMapping.ViewEntry(
+								referenceCollection, referenceCollectionView, elementsReferenceLabel, null
 						));
 					}
 				}
@@ -197,9 +208,13 @@ public class BitServerStructController<T> extends BitServerController {
 
 							var childStructViews = view.getChildStructViewsOrNull(fieldID);
 							var structListViews = view.getStructListViewsOrNull(fieldID);
+							var referenceCollectionViews = view.getReferenceCollectionViewsOrNull(fieldID);
 							var structReferenceViews = view.getStructReferenceViewsOrNull(fieldID);
 
-							if (childStructViews == null && structListViews == null && structReferenceViews == null) {
+							if (
+									childStructViews == null && structListViews == null &&
+											referenceCollectionViews == null && structReferenceViews == null
+							) {
 								view.protocol.serializeFlatFieldValue(fieldID, initialOutput, structInstance, value);
 							} else {
 								var childController = context.controllerMapping().getControllerByTarget(value);
@@ -260,22 +275,17 @@ public class BitServerStructController<T> extends BitServerController {
 
 						var referenceViews = view.getStructReferenceViewsOrNull(fieldID);
 						var childViews = view.getChildStructViewsOrNull(fieldID);
-						if (referenceViews == null && childViews == null) {
-							Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
-							if (view.protocol.isFieldOptional(fieldID)) {
-								toClients.write(newValue != null);
-								if (newValue == null) continue;
-							}
 
+						Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
+
+						if (view.protocol.isFieldOptional(fieldID)) {
+							toClients.write(newValue != null);
+							if (newValue == null) continue;
+						}
+
+						if (referenceViews == null && childViews == null) {
 							view.protocol.serializeFlatFieldValue(fieldID, toClients, structInstance, newValue);
 						} else {
-							Object newValue = view.protocol.getFieldValue(structInstance, fieldID);
-
-							if (view.protocol.isFieldOptional(fieldID)) {
-								toClients.write(newValue != null);
-								if (newValue == null) continue;
-							}
-
 							var controller = context.controllerMapping().getControllerByTarget(newValue);
 							var controllerID = context.controllerMapping().getIdForController(controller);
 							IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
@@ -305,18 +315,16 @@ public class BitServerStructController<T> extends BitServerController {
 					if (fromClient.read()) {
 						for (int fieldID = 0; fieldID < numFields; fieldID++) {
 							var referenceViews = view.getStructReferenceViewsOrNull(fieldID);
-							if (referenceViews == null) {
-								if (!view.canUploadFlat(fieldID)) continue;
-								if (!fromClient.read()) continue;
+							if (!view.canUploadFlat(fieldID)) continue;
+							if (!fromClient.read()) continue;
 
+							hasChanges[fieldID] = true;
+
+							if (referenceViews == null) {
 								if (!protocol.isFieldOptional(fieldID) || fromClient.read()) {
 									newValues[fieldID] = view.protocol.deserializeFlatFieldValue(fieldID, fromClient);
 								}
-								hasChanges[fieldID] = true;
 							} else {
-								if (!view.canUploadReference(fieldID)) continue;
-								if (!fromClient.read()) continue;
-
 								long newControllerID = NULL_CONTROLLER_ID;
 								if (!protocol.isFieldOptional(fieldID) || fromClient.read()) {
 									newControllerID = IntegerBitser.decodeVariableIntegerUsingTerminatorBits(
@@ -324,7 +332,6 @@ public class BitServerStructController<T> extends BitServerController {
 									);
 								}
 								newValues[fieldID] = newControllerID;
-								hasChanges[fieldID] = true;
 							}
 						}
 						fromClient.discardCurrentByte();

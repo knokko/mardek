@@ -22,8 +22,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import com.github.knokko.bitser.connection.BitReferenceCollectionView
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructList
+import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import mardek.content.sprite.BcSprite
 import mardek.editor.client.audio.EditorAudioPlayer
@@ -41,6 +43,7 @@ import mardek.editor.client.component.input.BitserTextField
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.InlineStructsSaveButton
 import mardek.editor.client.template.InlineStructListOverview
+import mardek.editor.client.template.ReferenceCollectionOverview
 import mardek.editor.client.template.StructListOverview
 import mardek.editor.client.util.BcSpriteCoder
 import mardek.editor.view.audio.SoundEffectView
@@ -184,6 +187,18 @@ object EditComponents {
 		Row { Text("$label: ", fontSize = 1.1.em) }
 		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
 			StructListOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
+		}
+	}
+
+	@Composable
+	fun <T> InlineReferenceCollection(
+		structInstance: BitClientStruct, fieldName: String, label: String,
+		width: Dp, view: BitReferenceCollectionConnectionView,
+		constructor: (collection: BitReferenceCollectionView<T>) -> ReferenceCollectionOverview<T>,
+	) {
+		Row { Text("$label: ", fontSize = 1.1.em) }
+		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
+			ReferenceCollectionOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
 		}
 	}
 }

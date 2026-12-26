@@ -34,7 +34,9 @@ public class BitServer<T> {
 	public void start() {
 		if (didStart) throw new IllegalStateException("Already started");
 		didStart = true;
-		context.controllerMapping().addIfNotPresent(context, List.of(rootStruct), rootViews, null);
+		context.controllerMapping().addIfNotPresent(
+				context, List.of(rootStruct), rootViews, null, null
+		);
 
 		var globalThread = new Thread(() -> {
 			while (true) {

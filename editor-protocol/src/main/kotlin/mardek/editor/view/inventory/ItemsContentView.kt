@@ -11,9 +11,14 @@ object ItemsContentView {
 	)
 
 	init {
-		itemsContent.markStructListField(null, "itemTypes", ItemTypeView.mainList, true)
-		itemsContent.markStructListField(null, "itemTypes", ItemTypeView.flatList, true)
-		itemsContent.markStructListField(null, "items", ItemView.list, true)
+		itemsContent.markStructListField(
+			null, "itemTypes",
+			listOf(ItemTypeView.mainList, ItemTypeView.flatList), true,
+		)
+		itemsContent.markStructListField(
+			null, "items",
+			listOf(ItemView.list), true
+		)
 		itemsContent.finishRegistration()
 	}
 }
