@@ -80,8 +80,8 @@ class TestParticleEffectImporter {
 
 		val inheritance = fireWave.inheritance!!
 		assertEquals("mindwave", inheritance.parent.name)
-		assertEquals(1, inheritance.overrideSprites!!.size)
-		assertTrue(inheritance.overrideSprites!![0].name.contains("element48"))
+		assertEquals(1, inheritance.overrideSprites.size)
+		assertTrue(inheritance.overrideSprites[0].name.contains("element48"))
 	}
 
 	@Test

@@ -53,7 +53,7 @@ private fun renderParticleEmitter(
 			Vector2f(pixelX + position.x, pixelY + position.y)
 		}.toTypedArray()
 		val overrideSprites = particleEffect?.inheritance?.overrideSprites
-		val sprite = if (overrideSprites != null) {
+		val sprite = if (overrideSprites?.isNotEmpty() == true) {
 			overrideSprites[emitterIndex].sprite
 		} else emitter.emitter.sprite.sprite
 

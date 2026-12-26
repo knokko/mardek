@@ -2,7 +2,6 @@ package mardek.content.particle
 
 import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField
-import com.github.knokko.bitser.field.NestedFieldSetting
 import com.github.knokko.bitser.field.ReferenceField
 import java.io.Serializable
 
@@ -21,10 +20,9 @@ class ParticleInheritance(
 	val parent: ParticleEffect,
 
 	/**
-	 * The textures/sprites of **this** particle effect, or `null` to use the parent sprites
+	 * The textures/sprites of **this** particle effect, or an empty list to use the parent sprites
 	 */
 	@BitField(id = 1)
-	@NestedFieldSetting(path = "", optional = true)
 	@ReferenceField(stable = false, label = "particle sprites")
-	val overrideSprites: Array<ParticleSprite>?,
+	val overrideSprites: ArrayList<ParticleSprite>,
 ) : Serializable

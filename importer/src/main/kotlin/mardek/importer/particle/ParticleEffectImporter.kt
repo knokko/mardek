@@ -84,13 +84,13 @@ private fun parseParticleEffect(content: Content, name: String, rawEffect: Strin
 				if (rawSheetList !is ArrayList<*>) throw IllegalArgumentException("Unexpected newSheets $rawTypes")
 				rawSheetList.map { parseInt(it.toString()) }
 			} else null
-			overrideElements.mapIndexed { index, newElement ->
+			ArrayList(overrideElements.mapIndexed { index, newElement ->
 				val dummyEmitter = mutableMapOf(Pair("type", newElement.toString()))
 				if (overrideSheets == null) dummyEmitter["sheet"] = parent.emitters[index].sprite.sprite.width.toString()
 				else dummyEmitter["sheet"] = overrideSheets[index].toString()
 				getParticleSprite(content, dummyEmitter)
-			}.toTypedArray()
-		} else null
+			})
+		} else ArrayList(0)
 		ParticleInheritance(parent = parent, overrideSprites = overrideSprites)
 	} else null
 
