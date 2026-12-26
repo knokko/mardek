@@ -170,7 +170,7 @@ public class BitClientStruct {
 
 	public <T> Object subscribeReferenceCollection(
 			Class<?> declaringClass, String fieldName, BitReferenceCollectionConnectionView listView,
-			Consumer<BitReferenceCollectionView<T>> updateStructList
+			Consumer<BitClientReferenceCollection<T>> updateStructList
 	) {
 		return getReferenceCollectionField(declaringClass, fieldName).subscribe(listView, updateStructList);
 	}

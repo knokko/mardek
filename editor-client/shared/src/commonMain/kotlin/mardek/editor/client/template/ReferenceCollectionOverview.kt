@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import com.github.knokko.bitser.connection.BitReferenceCollectionView
+import com.github.knokko.bitser.connection.BitClientReferenceCollection
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
@@ -47,7 +47,7 @@ import mardek.editor_client.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 
 abstract class ReferenceCollectionOverview<T>(
-	protected val collection: BitReferenceCollectionView<T>
+	protected val collection: BitClientReferenceCollection<T>
 ) {
 
 	protected val columns = mutableListOf<Column<T>>()
@@ -232,10 +232,10 @@ abstract class ReferenceCollectionOverview<T>(
 		@Composable
 		fun <T> ComposeFromParent(
 			parent: BitClientStruct, fieldName: String, view: BitReferenceCollectionConnectionView,
-			myConstructor: (BitReferenceCollectionView<T>) -> ReferenceCollectionOverview<T>
+			myConstructor: (BitClientReferenceCollection<T>) -> ReferenceCollectionOverview<T>
 		) {
 			val mutateScope = rememberCoroutineScope()
-			var list by remember { mutableStateOf<BitReferenceCollectionView<T>?>(null)}
+			var list by remember { mutableStateOf<BitClientReferenceCollection<T>?>(null)}
 
 			list?.let { myConstructor(it).Compose() }
 

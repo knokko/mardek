@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import com.github.knokko.bitser.connection.BitReferenceCollectionView
+import com.github.knokko.bitser.connection.BitClientReferenceCollection
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
@@ -194,7 +194,7 @@ object EditComponents {
 	fun <T> InlineReferenceCollection(
 		structInstance: BitClientStruct, fieldName: String, label: String,
 		width: Dp, view: BitReferenceCollectionConnectionView,
-		constructor: (collection: BitReferenceCollectionView<T>) -> ReferenceCollectionOverview<T>,
+		constructor: (collection: BitClientReferenceCollection<T>) -> ReferenceCollectionOverview<T>,
 	) {
 		Row { Text("$label: ", fontSize = 1.1.em) }
 		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {

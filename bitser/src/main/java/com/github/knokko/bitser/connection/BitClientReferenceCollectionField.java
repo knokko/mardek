@@ -14,7 +14,7 @@ import static com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTR
 public class BitClientReferenceCollectionField extends BitClientField {
 
 	private record Listener<T>(
-			Consumer<BitReferenceCollectionView<T>> callback,
+			Consumer<BitClientReferenceCollection<T>> callback,
 			BitReferenceCollectionConnectionView view
 	) {}
 
@@ -39,7 +39,7 @@ public class BitClientReferenceCollectionField extends BitClientField {
 	private void notifyListeners() {
 		for (var listener : listeners) {
 			var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
-			listener.callback.accept(new BitReferenceCollectionView<>(listener.view, childStream));
+			listener.callback.accept(new BitClientReferenceCollection<>(listener.view, childStream));
 		}
 	}
 
@@ -62,7 +62,7 @@ public class BitClientReferenceCollectionField extends BitClientField {
 
 	synchronized <T> Object subscribe(
 			BitReferenceCollectionConnectionView collectionView,
-			Consumer<BitReferenceCollectionView<T>> updateReferenceCollection
+			Consumer<BitClientReferenceCollection<T>> updateReferenceCollection
 	) {
 		var listener = new Listener<>(updateReferenceCollection, collectionView);
 		listeners.add(listener);
@@ -73,7 +73,7 @@ public class BitClientReferenceCollectionField extends BitClientField {
 				throw new IllegalArgumentException("Unexpected view " + collectionView + "; expected one of " + childViews);
 			}
 			var childStream = streamFactory.createStream(serverControllerID, collectionView.localId);
-			updateReferenceCollection.accept(new BitReferenceCollectionView<>(collectionView, childStream));
+			updateReferenceCollection.accept(new BitClientReferenceCollection<>(collectionView, childStream));
 		}
 
 		return listener;

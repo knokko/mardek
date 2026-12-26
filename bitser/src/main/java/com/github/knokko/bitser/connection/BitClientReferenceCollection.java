@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-public class BitReferenceCollectionView<T> {
+public class BitClientReferenceCollection<T> {
 
 	private final BitReferenceCollectionConnectionView view;
 	private final BitClientStream stream;
@@ -19,7 +19,7 @@ public class BitReferenceCollectionView<T> {
 	private boolean finishedInitialization;
 	private final List<BiConsumer<T[], long[]>> listeners = new ArrayList<>();
 
-	public BitReferenceCollectionView(BitReferenceCollectionConnectionView view, BitClientStream stream) {
+	public BitClientReferenceCollection(BitReferenceCollectionConnectionView view, BitClientStream stream) {
 		this.view = view;
 		this.stream = stream;
 	}

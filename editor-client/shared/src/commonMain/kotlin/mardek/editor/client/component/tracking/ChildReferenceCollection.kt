@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.github.knokko.bitser.connection.BitReferenceCollectionView
+import com.github.knokko.bitser.connection.BitClientReferenceCollection
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
 import kotlinx.coroutines.CoroutineScope
@@ -20,9 +20,9 @@ fun <T> ChildReferenceCollection(
 	declaringClass: Class<*>?,
 	fieldName: String,
 	view: BitReferenceCollectionConnectionView,
-	callback: (BitReferenceCollectionView<T>) -> Unit,
+	callback: (BitClientReferenceCollection<T>) -> Unit,
 ) {
-	var currentList by remember { mutableStateOf<BitReferenceCollectionView<T>?>(null) }
+	var currentList by remember { mutableStateOf<BitClientReferenceCollection<T>?>(null) }
 	DisposableEffect(parentStruct) {
 		val listSubscription = parentStruct.subscribeReferenceCollection(declaringClass, fieldName, view) {
 			mutateScope.launch {
@@ -41,7 +41,7 @@ fun <T> ChildReferenceCollection(
 
 @Composable
 fun <T> TrackReferenceCollectionElements(
-	referenceCollection: BitReferenceCollectionView<T>, callback: (Array<T>, LongArray) -> Unit
+	referenceCollection: BitClientReferenceCollection<T>, callback: (Array<T>, LongArray) -> Unit
 ) {
 	DisposableEffect(referenceCollection) {
 		val subscription = referenceCollection.subscribe(callback)
