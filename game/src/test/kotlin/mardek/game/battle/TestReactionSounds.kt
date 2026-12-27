@@ -250,6 +250,8 @@ object TestReactionSounds {
 
 			assertSame(content.audio.fixedEffects.battle.masteredSkill, updateContext.soundQueue.take())
 			assertNotNull(updateContext.soundQueue.take()) // either "punch" or "miss"
+			val critOrNull = updateContext.soundQueue.take()
+			assertTrue(critOrNull == null || critOrNull === content.audio.fixedEffects.battle.critical)
 			assertNull(updateContext.soundQueue.take())
 		}
 	}
