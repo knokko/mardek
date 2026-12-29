@@ -1,6 +1,7 @@
 package mardek.editor.view.inventory
 
 import com.github.knokko.bitser.connection.BitFlatStructView
+import com.github.knokko.bitser.connection.BitReferenceCollectionConnectionView
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import com.github.knokko.bitser.connection.BitStructListOperation
@@ -12,6 +13,7 @@ object ItemTypeView {
 	val flatList: BitStructListConnectionView<ItemType>
 	val full = BitStructConnectionView(1, BITSER.getProtocol(ItemType::class.java))
 	val mainList: BitStructListConnectionView<ItemType>
+	val referenceList: BitReferenceCollectionConnectionView
 
 	val nameOnlyReference = BitStructConnectionView(
 		2, BITSER.getProtocol(ItemType::class.java)
@@ -37,5 +39,9 @@ object ItemTypeView {
 
 		nameOnlyReference.markSimpleField(null, "displayName", true, false)
 		nameOnlyReference.finishRegistration()
+
+		referenceList = BitReferenceCollectionConnectionView(
+			1, nameOnly, true, true
+		)
 	}
 }

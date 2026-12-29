@@ -23,6 +23,8 @@ import mardek.editor.server.operation.OperationSyncForExport
 import mardek.editor.server.operation.audio.OperationCreateMusicCategory
 import mardek.editor.server.operation.audio.OperationCreateMusicTrack
 import mardek.editor.server.operation.audio.OperationCreateSoundEffect
+import mardek.editor.server.operation.characters.OperationCreateCharacterClass
+import mardek.editor.server.operation.inventory.OperationCreateEquipmentSlot
 import mardek.editor.server.operation.particle.OperationCreateParticle
 import mardek.editor.server.operation.particle.OperationCreateParticleEmitter
 import mardek.editor.server.operation.particle.OperationCreateParticleSprite
@@ -50,6 +52,8 @@ import mardek.editor.server.operation.stats.OperationToggleSkipTurn
 import mardek.editor.view.audio.MusicCategoryView
 import mardek.editor.view.audio.MusicTrackView
 import mardek.editor.view.audio.SoundEffectView
+import mardek.editor.view.characters.CharacterClassView
+import mardek.editor.view.inventory.EquipmentSlotView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.particle.ParticleEmitterView
@@ -113,6 +117,9 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(ActiveSkillView.operationToggleDamage, ::OperationToggleActiveSkillDamage)
 	operationRegistry.implement(ReactionSkillView.operationAdd, ::OperationCreateReactionSkill)
 	operationRegistry.implement(PassiveSkillView.operationAdd, ::OperationCreatePassiveSkill)
+
+	operationRegistry.implement(CharacterClassView.operationAdd, ::OperationCreateCharacterClass)
+	operationRegistry.implement(EquipmentSlotView.operationAdd, ::OperationCreateEquipmentSlot)
 
 	operationRegistry.implement(ParticleSpriteView.operationAdd, ::OperationCreateParticleSprite)
 	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)

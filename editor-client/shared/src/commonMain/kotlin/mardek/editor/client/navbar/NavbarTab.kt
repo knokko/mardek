@@ -11,9 +11,12 @@ enum class NavbarTab(val category: NavbarCategory, val overrideDisplayName: Stri
 	Items(NavbarCategory.Items),
 	ItemTypes(NavbarCategory.Items, "Item types"),
 
-	SkillClasses(NavbarCategory.Skills, "Skill classes"),
-	ReactionSkills(NavbarCategory.Skills, "Reaction skills"),
-	PassiveSkills(NavbarCategory.Skills, "Passive skills"),
+	SkillClasses(NavbarCategory.Skills, "Classes"),
+	ReactionSkills(NavbarCategory.Skills, "Reactions"),
+	PassiveSkills(NavbarCategory.Skills, "Passives"),
+
+	PlayableCharacters(NavbarCategory.Players, "Characters"),
+	CharacterClasses(NavbarCategory.Players, "Classes"),
 
 	Particles(NavbarCategory.Particles),
 	ParticleSprites(NavbarCategory.Particles, "Sprites"),

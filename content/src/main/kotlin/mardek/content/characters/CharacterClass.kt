@@ -41,10 +41,10 @@ class CharacterClass(
 	 */
 	@BitField(id = 3)
 	@ReferenceFieldTarget(label = "equipment slots")
-	val equipmentSlots: Array<EquipmentSlot>,
+	val equipmentSlots: ArrayList<EquipmentSlot>,
 ) : Serializable {
 
-	constructor() : this("", "", SkillClass(), emptyArray())
+	constructor() : this("", "", SkillClass(), ArrayList(0))
 
 	override fun toString() = displayName
 }

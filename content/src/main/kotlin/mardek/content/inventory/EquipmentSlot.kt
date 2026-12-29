@@ -37,7 +37,7 @@ class EquipmentSlot(
 	 */
 	@BitField(id = 2)
 	@ReferenceField(stable = false, label = "item types")
-	val itemTypes: Array<ItemType>,
+	val itemTypes: ArrayList<ItemType>,
 
 	/**
 	 * Whether this equipment slot is allowed to be empty. When this is `false`, the user is not allowed to take the

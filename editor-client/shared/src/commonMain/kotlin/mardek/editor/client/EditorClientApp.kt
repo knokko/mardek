@@ -9,6 +9,7 @@ import com.github.knokko.bitser.kwik.BikClient
 import mardek.editor.EDITOR_APPLICATION_PROTOCOL_NAME
 import mardek.editor.client.audio.AudioContentTabs
 import mardek.editor.client.audio.EditorAudioPlayer
+import mardek.editor.client.characters.CharactersContentTabs
 import mardek.editor.view.EditorView
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.TrackStruct
@@ -99,6 +100,7 @@ private fun InnerApp(
             StatsContentTabs(context, currentTab)
             ItemsContentTabs(context, currentTab)
             SkillsContentTabs(context, currentTab)
+            CharactersContentTabs(context, currentTab)
             ParticleTabs(context, currentTab)
             AudioContentTabs(context, currentTab)
             UiTabs(context, currentTab)
