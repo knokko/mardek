@@ -7,7 +7,7 @@ import mardek.content.sprite.KimSprite
 import java.io.Serializable
 
 /**
- * The part of a [mardek.content.stats.CharacterClass] that determines which [ActiveSkill]s the character
+ * The part of a [mardek.content.characters.CharacterClass] that determines which [ActiveSkill]s the character
  * can learn. Since this is a separate class, it allows different characters to have the same skill class, but a
  * different character class (e.g. child Mardek and child Deugan)
  */

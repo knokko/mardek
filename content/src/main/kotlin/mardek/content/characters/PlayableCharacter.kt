@@ -8,7 +8,6 @@ import com.github.knokko.bitser.field.ReferenceFieldTarget
 import com.github.knokko.bitser.field.StableReferenceFieldId
 import mardek.content.animation.CombatantAnimations
 import mardek.content.portrait.PortraitInfo
-import mardek.content.stats.CharacterClass
 import mardek.content.stats.Element
 import mardek.content.stats.StatModifier
 import mardek.content.sprite.DirectionalSprites

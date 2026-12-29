@@ -3,7 +3,7 @@ package mardek.state.ingame.inventory
 import mardek.content.animation.CombatantAnimations
 import mardek.content.audio.FixedSoundEffects
 import mardek.content.characters.PlayableCharacter
-import mardek.content.stats.CharacterClass
+import mardek.content.characters.CharacterClass
 import mardek.content.stats.Element
 import mardek.content.stats.Resistances
 import mardek.content.inventory.*

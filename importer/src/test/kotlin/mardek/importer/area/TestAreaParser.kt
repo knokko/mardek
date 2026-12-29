@@ -28,7 +28,7 @@ import mardek.importer.stats.importStatsContent
 import mardek.importer.inventory.importItemsContent
 import mardek.importer.particle.importParticleEffects
 import mardek.importer.skills.importSkillsContent
-import mardek.importer.stats.importClasses
+import mardek.importer.characters.importClasses
 import mardek.importer.story.importSimpleStoryContent
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test

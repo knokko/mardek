@@ -3,7 +3,6 @@ package mardek.content.area
 import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField
 import com.github.knokko.bitser.field.ReferenceFieldTarget
-import mardek.content.area.AreaShop
 import mardek.content.area.objects.SwitchColor
 import mardek.content.sprite.ArrowSprite
 import mardek.content.sprite.DirectionalSprites

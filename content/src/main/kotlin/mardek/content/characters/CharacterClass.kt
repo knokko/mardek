@@ -1,4 +1,4 @@
-package mardek.content.stats
+package mardek.content.characters
 
 import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField

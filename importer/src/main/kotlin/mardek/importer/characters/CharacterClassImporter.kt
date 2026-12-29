@@ -1,10 +1,10 @@
-package mardek.importer.stats
+package mardek.importer.characters
 
 import mardek.content.Content
 import mardek.content.inventory.EquipmentSlot
 import mardek.content.inventory.ItemType
 import mardek.content.skill.SkillClass
-import mardek.content.stats.CharacterClass
+import mardek.content.characters.CharacterClass
 import mardek.importer.area.parseFlashString
 import mardek.importer.inventory.FatItemType
 import mardek.importer.util.compressKimSprite3
@@ -12,6 +12,7 @@ import mardek.importer.util.parseActionScriptObject
 import mardek.importer.util.parseActionScriptResource
 import java.awt.image.BufferedImage
 import java.util.UUID
+import kotlin.collections.iterator
 
 internal fun importClasses(content: Content, fatItemTypes: List<FatItemType>) {
 	val classCode = parseActionScriptResource("mardek/importer/stats/classes.txt")

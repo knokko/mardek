@@ -13,7 +13,7 @@ class SkillsContent(
 
 	/**
 	 * All the skill classes that players can have (or technically, all skill classes that
-	 * [mardek.content.stats.CharacterClass] can have)
+	 * [mardek.content.characters.CharacterClass] can have)
 	 */
 	@BitField(id = 0)
 	@ReferenceFieldTarget(label = "skill classes")

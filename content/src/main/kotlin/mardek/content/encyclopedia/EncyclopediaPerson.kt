@@ -13,7 +13,7 @@ import mardek.content.expression.ExpressionEncyclopediaPersonValue
 import mardek.content.expression.StateExpression
 import mardek.content.inventory.ItemType
 import mardek.content.portrait.PortraitInfo
-import mardek.content.stats.CharacterClass
+import mardek.content.characters.CharacterClass
 import mardek.content.stats.CreatureType
 import mardek.content.stats.Element
 import java.io.Serializable

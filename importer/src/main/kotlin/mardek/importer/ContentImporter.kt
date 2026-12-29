@@ -32,7 +32,7 @@ import mardek.importer.encyclopedia.importEncyclopediaArtefacts
 import mardek.importer.encyclopedia.importEncyclopediaPeople
 import mardek.importer.encyclopedia.importEncyclopediaPlaces
 import mardek.importer.inventory.hardcodeItemTypes
-import mardek.importer.stats.importClasses
+import mardek.importer.characters.importClasses
 import mardek.importer.stats.importStatsContent
 import mardek.importer.inventory.importItemsContent
 import mardek.importer.particle.importParticleEffects
