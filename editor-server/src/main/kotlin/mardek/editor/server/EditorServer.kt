@@ -31,6 +31,8 @@ import mardek.editor.server.operation.particle.OperationCreateParticleSprite
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterLinear
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterRadial
 import mardek.editor.server.operation.particle.OperationToggleParticleInheritance
+import mardek.editor.server.operation.portrait.OperationCreatePortraitInfo
+import mardek.editor.server.operation.portrait.OperationTogglePortraitVoiceStyle
 import mardek.editor.server.operation.skill.OperationCreateActiveSkill
 import mardek.editor.server.operation.skill.OperationCreatePassiveSkill
 import mardek.editor.server.operation.skill.OperationCreateReactionSkill
@@ -59,6 +61,7 @@ import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.particle.ParticleEmitterView
 import mardek.editor.view.particle.ParticleSpriteView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.portrait.PortraitInfoView
 import mardek.editor.view.skills.ActiveSkillView
 import mardek.editor.view.skills.PassiveSkillView
 import mardek.editor.view.skills.ReactionSkillView
@@ -127,6 +130,9 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(ParticleEmitterView.operationAdd, ::OperationCreateParticleEmitter)
 	operationRegistry.implement(ParticleEmitterView.operationMakeLinear, ::OperationMakeParticleEmitterLinear)
 	operationRegistry.implement(ParticleEmitterView.operationMakeRadial, ::OperationMakeParticleEmitterRadial)
+
+	operationRegistry.implement(PortraitInfoView.operationAdd, ::OperationCreatePortraitInfo)
+	operationRegistry.implement(PortraitInfoView.operationToggleVoiceStyle, ::OperationTogglePortraitVoiceStyle)
 
 	operationRegistry.implement(MusicCategoryView.operationAdd, ::OperationCreateMusicCategory)
 	operationRegistry.implement(MusicTrackView.operationAdd, ::OperationCreateMusicTrack)

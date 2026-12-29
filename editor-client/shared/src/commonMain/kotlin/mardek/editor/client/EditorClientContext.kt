@@ -13,6 +13,7 @@ class EditorClientContext(
 	val skillsContent: BitClientStruct,
 	val battleContent: BitClientStruct,
 	val audioContent: BitClientStruct,
+	val portraitsContent: BitClientStruct,
 	val fonts: BitClientStruct,
 	val uiSprites: BitClientStruct,
 	val bcSpriteCoder: BcSpriteCoder,

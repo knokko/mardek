@@ -8,13 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.LongConsumer;
 
 import static com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTROLLER_ID;
 import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
 
 class BitClientChildStructField extends BitClientField {
 
-	private record Listener(Consumer<BitClientStruct> callback, BitStructConnectionView view) {}
+	private record Listener(LongConsumer callback) {}
 
 	private long serverControllerID = INVALID_CONTROLLER_ID;
 	private final BitClientStream.Factory streamFactory;
@@ -42,17 +43,7 @@ class BitClientChildStructField extends BitClientField {
 	synchronized void postReadFromServerInitial() {
 		if (view.shouldDownloadDuringInitialization(fieldID)) {
 			for (var listener : listeners) {
-				if (serverControllerID == NULL_CONTROLLER_ID) {
-					listener.callback.accept(null);
-				} else {
-					var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
-					listener.callback.accept(new BitClientStruct(
-							listener.view,
-							childStream,
-							streamFactory,
-							serverControllerID
-					));
-				}
+				listener.callback.accept(serverControllerID);
 			}
 		}
 	}
@@ -64,14 +55,7 @@ class BitClientChildStructField extends BitClientField {
 
 		if (oldControllerID != serverControllerID) {
 			for (var listener : listeners) {
-				if (serverControllerID == NULL_CONTROLLER_ID) {
-					listener.callback.accept(null);
-				} else {
-					var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
-					listener.callback.accept(new BitClientStruct(
-							listener.view, childStream, streamFactory, serverControllerID
-					));
-				}
+				listener.callback.accept(serverControllerID);
 			}
 		}
 	}
@@ -81,6 +65,17 @@ class BitClientChildStructField extends BitClientField {
 		// ClientStructField's cannot be saved; save their BitClient.Struct instead
 	}
 
+	synchronized Object subscribeControllerID(LongConsumer updateControllerID) {
+		var listener = new Listener(updateControllerID);
+		listeners.add(listener);
+
+		if (serverControllerID != INVALID_CONTROLLER_ID) {
+			updateControllerID.accept(serverControllerID);
+		}
+
+		return listener;
+	}
+
 	synchronized Object subscribe(
 			Consumer<BitClientStruct> updateChildStruct, BitStructConnectionView childView
 	) {
@@ -88,21 +83,13 @@ class BitClientChildStructField extends BitClientField {
 		if (!childViews.contains(childView)) {
 			throw new IllegalArgumentException("Unexpected view " + childView + "; expected one of " + childViews);
 		}
-		var listener = new Listener(updateChildStruct, childView);
-		listeners.add(listener);
 
-		if (serverControllerID != INVALID_CONTROLLER_ID) {
-			if (serverControllerID == NULL_CONTROLLER_ID) {
-				updateChildStruct.accept(null);
-			} else {
-				var childStream = streamFactory.createStream(serverControllerID, childView.localId);
-				updateChildStruct.accept(new BitClientStruct(
-						listener.view, childStream, streamFactory, serverControllerID
-				));
-			}
-		}
-
-		return listener;
+		return subscribeControllerID(controllerID -> {
+			var childStream = streamFactory.createStream(controllerID, childView.localId);
+			updateChildStruct.accept(new BitClientStruct(
+					childView, childStream, streamFactory, controllerID
+			));
+		});
 	}
 
 	synchronized void cancelSubscription(Object subscription) {

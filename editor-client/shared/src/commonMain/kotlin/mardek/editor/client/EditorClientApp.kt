@@ -18,6 +18,7 @@ import mardek.editor.client.inventory.ItemsContentTabs
 import mardek.editor.client.navbar.EditorClientNavbar
 import mardek.editor.client.navbar.NavbarTab
 import mardek.editor.client.particle.ParticleTabs
+import mardek.editor.client.portrait.PortraitContentTabs
 import mardek.editor.client.skills.SkillsContentTabs
 import mardek.editor.client.stats.StatsContentTabs
 import mardek.editor.client.ui.UiTabs
@@ -26,6 +27,7 @@ import mardek.editor.view.ContentView
 import mardek.editor.view.audio.AudioContentView
 import mardek.editor.view.battle.BattleContentView
 import mardek.editor.view.inventory.ItemsContentView
+import mardek.editor.view.portrait.PortraitContentView
 import mardek.editor.view.skills.SkillsContentView
 import mardek.editor.view.stats.StatsContentView
 import mardek.editor.view.ui.FontsView
@@ -60,6 +62,7 @@ private fun InnerApp(
     var itemsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var skillsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var battleContent by remember { mutableStateOf<BitClientStruct?>(null) }
+    var portraitsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var audioContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var fonts by remember { mutableStateOf<BitClientStruct?>(null) }
     var uiSprites by remember { mutableStateOf<BitClientStruct?>(null) }
@@ -74,13 +77,14 @@ private fun InnerApp(
         val finalItemsContent = itemsContent
         val finalSkillsContent = skillsContent
         val finalBattleContent = battleContent
+        val finalPortraitsContent = portraitsContent
         val finalAudioContent = audioContent
         val finalSprites = uiSprites
         val finalFonts = fonts
         val finalBcSampler = bcCoder
         if (
             finalStatsContent != null && finalItemsContent != null && finalSkillsContent != null &&
-            finalBattleContent != null && finalAudioContent != null &&
+            finalBattleContent != null && finalAudioContent != null && finalPortraitsContent != null &&
             finalBcSampler != null && finalSprites != null && finalFonts != null
         ) {
             val context = EditorClientContext(
@@ -90,6 +94,7 @@ private fun InnerApp(
                 itemsContent = finalItemsContent,
                 skillsContent = finalSkillsContent,
                 battleContent = finalBattleContent,
+                portraitsContent = finalPortraitsContent,
                 audioContent = finalAudioContent,
                 uiSprites = finalSprites,
                 fonts = finalFonts,
@@ -102,6 +107,7 @@ private fun InnerApp(
             SkillsContentTabs(context, currentTab)
             CharactersContentTabs(context, currentTab)
             ParticleTabs(context, currentTab)
+            PortraitContentTabs(context, currentTab)
             AudioContentTabs(context, currentTab)
             UiTabs(context, currentTab)
         }
@@ -118,6 +124,9 @@ private fun InnerApp(
     }
     ChildStruct(mutateScope, content, null, "battle", BattleContentView.view) {
         battleContent = it
+    }
+    ChildStruct(mutateScope, content, null, "portraits", PortraitContentView.full) {
+        portraitsContent = it
     }
     ChildStruct(mutateScope, content, null, "audio", AudioContentView.audioContent) {
         audioContent = it

@@ -21,6 +21,8 @@ enum class NavbarTab(val category: NavbarCategory, val overrideDisplayName: Stri
 	Particles(NavbarCategory.Particles),
 	ParticleSprites(NavbarCategory.Particles, "Sprites"),
 
+	Portraits(NavbarCategory.Portraits),
+
 	MusicTracks(NavbarCategory.Audio, "Music tracks"),
 	MusicCategories(NavbarCategory.Audio, "Music categories"),
 	SoundEffects(NavbarCategory.Audio, "Sound effects"),

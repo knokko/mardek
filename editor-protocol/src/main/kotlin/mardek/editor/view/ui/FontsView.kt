@@ -13,8 +13,11 @@ object FontsView {
 
 	val writeOnlyFont = BitStructConnectionView(1, BITSER.getProtocol(Font::class.java))
 	val readOnlyFont = BitStructConnectionView(2, BITSER.getProtocol(Font::class.java))
+	val emptyFont = BitStructConnectionView(3, BITSER.getProtocol(Font::class.java))
 
 	init {
+		emptyFont.finishRegistration()
+
 		writeOnlyFont.markSimpleField(null, "data", false, true)
 		writeOnlyFont.finishRegistration()
 

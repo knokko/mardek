@@ -58,10 +58,33 @@ fun <T> BitserReferenceDropdown(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun <T> InnerBitserReferenceDropdown(
 	field: BitClientStructReferenceField,
 	optionList: BitClientStructList<T>,
+	width: Dp,
+	createText: (T) -> String,
+) {
+	val mutateScope = rememberCoroutineScope()
+	var selectableControllerIDs by remember { mutableStateOf(LongArray(0)) }
+	var selectableOptions by remember {
+		@Suppress("UNCHECKED_CAST")
+		mutableStateOf<Array<T>>(emptyArray<Any>() as Array<T>)
+	}
+
+	BitserCustomReferenceDropdown(field, selectableControllerIDs, selectableOptions, width, createText)
+
+	TrackFlatStructListElements(optionList) { newOptions, newControllerIDs -> mutateScope.launch {
+		selectableOptions = newOptions
+		selectableControllerIDs = newControllerIDs
+	} }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun <T> BitserCustomReferenceDropdown(
+	field: BitClientStructReferenceField,
+	selectableControllerIDs: LongArray,
+	selectableOptions: Array<T>,
 	width: Dp,
 	createText: (T) -> String,
 ) {
@@ -70,12 +93,6 @@ private fun <T> InnerBitserReferenceDropdown(
 	var changeState by remember { mutableStateOf(BitClientChangeState.UNINITIALIZED) }
 	var expanded by remember { mutableStateOf(false) }
 	var filter by remember { mutableStateOf("") }
-
-	var selectableControllerIDs by remember { mutableStateOf(LongArray(0)) }
-	var selectableOptions by remember {
-		@Suppress("UNCHECKED_CAST")
-		mutableStateOf<Array<T>>(emptyArray<Any>() as Array<T>)
-	}
 
 	val selectedIndex = selectableControllerIDs.indexOfFirst { it == selectedControllerID }
 	val textFieldState = rememberTextFieldState()
@@ -145,11 +162,6 @@ private fun <T> InnerBitserReferenceDropdown(
 			}
 		}
 	}
-
-	TrackFlatStructListElements(optionList) { newOptions, newControllerIDs -> mutateScope.launch {
-		selectableOptions = newOptions
-		selectableControllerIDs = newControllerIDs
-	} }
 
 	DisposableEffect(field) {
 		val selectedOptionSubscription = field.subscribe(true) { mutateScope.launch {

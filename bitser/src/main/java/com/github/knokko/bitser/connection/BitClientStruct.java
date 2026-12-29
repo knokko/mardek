@@ -7,6 +7,7 @@ import com.github.knokko.bitser.io.BitOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.LongConsumer;
 
 import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
 
@@ -159,6 +160,12 @@ public class BitClientStruct {
 			Consumer<BitClientStruct> updateChildStruct
 	) {
 		return getChildStructField(declaringClass, fieldName).subscribe(updateChildStruct, view);
+	}
+
+	public Object subscribeChildStructControllerID(
+			Class<?> declaringClass, String fieldName, LongConsumer updateControllerID
+	) {
+		return getChildStructField(declaringClass, fieldName).subscribeControllerID(updateControllerID);
 	}
 
 	public <T> Object subscribeStructList(

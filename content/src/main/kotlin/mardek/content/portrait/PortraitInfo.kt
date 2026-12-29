@@ -91,8 +91,9 @@ class PortraitInfo(
 	val voiceStyle: DialogueTextStyle?,
 
 	/**
-	 * Not sure what this is: some elemental background?
-	 * Seems to be related to `voiceStyle`?
+	 * When non-null, a translucent circle/oval with the color of this element should be rendered behind this portrait.
+	 *
+	 * This is typically used in combination with [voiceStyle], e.g. show Light/White while Rohoph is speaking.
 	 */
 	@BitField(id = 12, optional = true)
 	@ReferenceField(stable = false, label = "elements")
