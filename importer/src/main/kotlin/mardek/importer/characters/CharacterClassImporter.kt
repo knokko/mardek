@@ -36,11 +36,11 @@ internal fun importClasses(content: Content, fatItemTypes: List<FatItemType>) {
 		fun itemType(fat: FatItemType) = itemType(fat.flashName)
 
 		val allowedArmorTypes = parseActionScriptObject(classMap["amrTypes"]!!).keys.map(::itemType)
-		val weaponTypes = if (weaponTypeName == "none") emptyArray() else arrayOf(itemType(weaponTypeName))
+		val weaponTypes = if (weaponTypeName == "none") ArrayList(0) else arrayListOf(itemType(weaponTypeName))
 		val shieldTypes = allowedArmorTypes.filter { it.displayName == "SHIELD" }
 		val helmetTypes = allowedArmorTypes.filter { it.displayName.contains("HELM") }
 		val chestplateTypes = allowedArmorTypes.filter { it.displayName.contains("ARMOUR") }
-		val accessoryTypes = arrayOf(
+		val accessoryTypes = arrayListOf(
 			itemType(fatItemTypes.find { it.displayName == "ACCESSORY" }!!),
 			itemType(fatItemTypes.find { it.displayName == "GEMSTONE" }!!),
 		)
@@ -52,7 +52,7 @@ internal fun importClasses(content: Content, fatItemTypes: List<FatItemType>) {
 			skillClass = content.skills.classes.find {
 				it.key == parseFlashString(classMap["tech"]!!, "character tech")!!
 			}!!,
-			equipmentSlots = arrayOf( // TODO CHAP3 Handle special cases like Elwyen, Mereador, and Legion
+			equipmentSlots = arrayListOf( // TODO CHAP3 Handle special cases like Elwyen, Mereador, and Legion
 				EquipmentSlot(
 					id = slotId("main"),
 					displayName = "Weapon",
@@ -62,19 +62,19 @@ internal fun importClasses(content: Content, fatItemTypes: List<FatItemType>) {
 				EquipmentSlot(
 					id = slotId("off"),
 					displayName = if (shieldTypes.isEmpty()) "" else "Shield",
-					itemTypes = shieldTypes.toTypedArray(),
+					itemTypes = ArrayList(shieldTypes),
 					canBeEmpty = true,
 				),
 				EquipmentSlot(
 					id = slotId("helmet"),
 					displayName = "Helmet",
-					itemTypes = helmetTypes.toTypedArray(),
+					itemTypes = ArrayList(helmetTypes),
 					canBeEmpty = true,
 				),
 				EquipmentSlot(
 					id = slotId("chest"),
 					displayName = "Armour",
-					itemTypes = chestplateTypes.toTypedArray(),
+					itemTypes = ArrayList(chestplateTypes),
 					canBeEmpty = true,
 				),
 				EquipmentSlot(
@@ -106,114 +106,114 @@ internal fun importClasses(content: Content, fatItemTypes: List<FatItemType>) {
 		rawName = "muriance",
 		displayName = "Bandit Chief",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "vennie",
 		displayName = "Thief",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "bernard",
 		displayName = "Warlock",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "elwyen_child",
 		displayName = "Youngling",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "necromancer",
 		displayName = "Necromancer",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "enki",
 		displayName = "Wanderer",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "mother",
 		displayName = "Mother",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "shop",
 		displayName = "Shopkeeper",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "mugbert",
 		displayName = "Grunt",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "jaques",
 		displayName = "Guard Captain",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "king",
 		displayName = "King",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "gallovar",
 		displayName = "Medium Priest",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "priest",
 		displayName = "High Priest",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "fox",
 		displayName = "Grand Adventurer",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "officer",
 		displayName = "First Officer",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "advisor",
 		displayName = "Trusted Advisor",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "priestess",
 		displayName = "Priestess",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "clavis",
 		displayName = "Equilibriumancer",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 	content.stats.classes.add(CharacterClass(
 		rawName = "qualna",
 		displayName = "Diviner",
 		skillClass = dummySkillClass,
-		equipmentSlots = emptyArray(),
+		equipmentSlots = ArrayList(),
 	))
 }

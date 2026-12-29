@@ -69,14 +69,14 @@ class PortraitInfo(
 	/**
 	 * The skin used for Sprite 1569 (torso), for instance "purple"
 	 */
-	@BitField(id = 8, optional = true)
-	val robeSkin: String?,
+	@BitField(id = 8)
+	val robeSkin: String,
 
 	/**
 	 * Probably the skin for e.g. the face mask of Guardian Emela
 	 */
-	@BitField(id = 9, optional = true)
-	val faceMask: String?,
+	@BitField(id = 9)
+	val faceMask: String,
 
 	/**
 	 * The skin used for Sprite 997, for instance "pallid"
@@ -108,7 +108,7 @@ class PortraitInfo(
 
 	constructor() : this(
 		"", "", "", "", "", "", "",
-		"", null, null, "", null, null,
+		"", "", "", "", null, null,
 		UUID(0, 0),
 	)
 

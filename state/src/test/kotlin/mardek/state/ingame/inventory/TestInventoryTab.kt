@@ -31,29 +31,29 @@ private fun createState(): CampaignState {
 		rawName = "knight",
 		displayName = "Royal Knight",
 		skillClass = SkillClass(),
-		equipmentSlots = arrayOf(
+		equipmentSlots = arrayListOf(
 			EquipmentSlot(
 				id = UUID.randomUUID(),
 				displayName = "",
-				itemTypes = arrayOf(ItemType()),
+				itemTypes = arrayListOf(ItemType()),
 				canBeEmpty = false,
 			),
 			EquipmentSlot(
 				id = UUID.randomUUID(),
 				displayName = "",
-				itemTypes = arrayOf(ItemType()),
+				itemTypes = arrayListOf(ItemType()),
 				canBeEmpty = true,
 			),
 			EquipmentSlot(
 				id = UUID.randomUUID(),
 				displayName = "",
-				itemTypes = arrayOf(ItemType()),
+				itemTypes = arrayListOf(ItemType()),
 				canBeEmpty = true,
 			),
 			EquipmentSlot(
 				id = UUID.randomUUID(),
 				displayName = "",
-				itemTypes = arrayOf(ItemType()),
+				itemTypes = arrayListOf(ItemType()),
 				canBeEmpty = true,
 			),
 		),

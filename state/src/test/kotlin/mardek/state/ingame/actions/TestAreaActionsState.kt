@@ -548,8 +548,8 @@ class TestAreaActionsState {
 		}
 
 		assertTrue((actions.node as FixedActionNode).action is ActionWalk)
-		for (partyMember in context.campaign.usedPartyMembers()) {
-			assertNotEquals(1, partyMember.state.currentHealth)
+		for ((_, _, state) in context.campaign.usedPartyMembers()) {
+			assertNotEquals(1, state.currentHealth)
 		}
 	}
 
@@ -885,9 +885,9 @@ class TestAreaActionsState {
 		val state1 = CharacterState()
 		val state2 = CharacterState()
 
-		val slot1 = EquipmentSlot(UUID.randomUUID(), "", emptyArray(), true)
-		val slot2 = EquipmentSlot(UUID.randomUUID(), "", emptyArray(), true)
-		val slot3 = EquipmentSlot(UUID.randomUUID(), "", emptyArray(), false)
+		val slot1 = EquipmentSlot(UUID.randomUUID(), "", ArrayList(), true)
+		val slot2 = EquipmentSlot(UUID.randomUUID(), "", ArrayList(), true)
+		val slot3 = EquipmentSlot(UUID.randomUUID(), "", ArrayList(), false)
 
 		state1.inventory[1] = ItemStack(otherItem, 2)
 		state1.inventory[3] = ItemStack(fairy, 1)
