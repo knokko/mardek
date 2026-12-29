@@ -8,7 +8,7 @@ import mardek.content.inventory.WeaponProperties
 import mardek.content.stats.Resistances
 import mardek.content.inventory.ItemType
 import mardek.content.stats.Element
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import java.util.UUID
 
 class OperationCreateWeapon : OperationCreateItem("WEAPON") {

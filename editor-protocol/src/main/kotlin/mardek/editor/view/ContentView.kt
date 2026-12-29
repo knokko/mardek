@@ -3,6 +3,7 @@ package mardek.editor.view
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import mardek.content.BITSER
 import mardek.content.Content
+import mardek.editor.view.area.AreaContentView
 import mardek.editor.view.audio.AudioContentView
 import mardek.editor.view.battle.BattleContentView
 import mardek.editor.view.inventory.ItemsContentView
@@ -17,6 +18,7 @@ object ContentView {
 	val content = BitStructConnectionView(1, BITSER.getProtocol(Content::class.java))
 
 	init {
+		content.markChildStructField(null, "areas", listOf(AreaContentView.full), true)
 		content.markChildStructField(null, "audio", listOf(AudioContentView.audioContent), true)
 		content.markChildStructField(null, "battle", listOf(BattleContentView.view), true)
 		content.markChildStructField(null, "fonts", listOf(FontsView.fonts), true)

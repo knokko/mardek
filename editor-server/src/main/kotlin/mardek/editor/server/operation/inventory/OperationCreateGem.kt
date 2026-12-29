@@ -1,7 +1,6 @@
 package mardek.editor.server.operation.inventory
 
 import com.github.knokko.bitser.connection.BitServerControllerMapping
-import com.github.knokko.bitser.connection.BitServerStructListController
 import mardek.content.ContentWrapper
 import mardek.content.inventory.EquipmentProperties
 import mardek.content.inventory.GemProperties
@@ -9,7 +8,7 @@ import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.stats.Element
 import mardek.content.stats.Resistances
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import mardek.editor.server.operation.OperationAddElement
 import mardek.editor.server.operation.particle.OperationCreateParticle
 import java.util.UUID

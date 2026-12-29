@@ -1,9 +1,12 @@
 package com.github.knokko.bitser;
 
 import com.github.knokko.bitser.exceptions.LegacyBitserException;
+import com.github.knokko.bitser.io.BitInputStream;
+import com.github.knokko.bitser.io.BitOutputStream;
 import com.github.knokko.bitser.legacy.LegacyArrayValue;
 import com.github.knokko.bitser.field.ClassField;
 import com.github.knokko.bitser.field.IntegerField;
+import com.github.knokko.bitser.options.CollectionSizeLimit;
 
 import java.lang.reflect.Array;
 import java.util.*;
@@ -100,6 +103,26 @@ class BitCollectionFieldWrapper extends AbstractCollectionFieldWrapper {
 	}
 
 	@Override
+	void writeFlat(Bitser bitser, BitOutputStream output, Object value) throws Throwable {
+		if (field.type.isArray()) {
+			int length = Array.getLength(value);
+			IntegerBitser.encodeUnknownLength(length, output);
+			for (int index = 0; index < length; index++) {
+				var element = Array.get(value, index);
+				if (valuesWrapper.field.optional) output.write(element != null);
+				if (element != null) valuesWrapper.writeFlat(bitser, output, element);
+			}
+		} else {
+			Collection<?> collection = (Collection<?>) value;
+			IntegerBitser.encodeUnknownLength(collection.size(), output);
+			for (var element : collection) {
+				if (valuesWrapper.field.optional) output.write(element != null);
+				if (element != null) valuesWrapper.writeFlat(bitser, output, element);
+			}
+		}
+	}
+
+	@Override
 	public Object read(Deserializer deserializer, RecursionNode parentNode, String fieldName) throws Throwable {
 		RecursionNode childNode = new RecursionNode(parentNode, fieldName);
 		if (field.type.isArray()) {
@@ -174,6 +197,30 @@ class BitCollectionFieldWrapper extends AbstractCollectionFieldWrapper {
 		}
 
 		return new LegacyArrayValue(array);
+	}
+
+	@Override
+	Object readFlat(Bitser bitser, BitInputStream input) throws Throwable {
+		var sizeLimit = new CollectionSizeLimit(10_000_000);
+		int size = IntegerBitser.decodeUnknownLength(sizeLimit, "collection size", input);
+		if (field.type.isArray()) {
+			Object array = Array.newInstance(field.type.getComponentType(), size);
+			for (int index = 0; index < size; index++) {
+				if (valuesWrapper.field.optional && !input.read()) continue;
+				Array.set(array, index, valuesWrapper.readFlat(bitser, input));
+			}
+			return array;
+		} else {
+			@SuppressWarnings("unchecked")
+			Collection<Object> collection = (Collection<Object>) constructCollectionWithSize(
+					field.type, valuesWrapper.field.type, size
+			);
+			for (int counter = 0; counter < size; counter++) {
+				if (valuesWrapper.field.optional && !input.read()) collection.add(null);
+				else collection.add(valuesWrapper.readFlat(bitser, input));
+			}
+			return collection;
+		}
 	}
 
 	@Override

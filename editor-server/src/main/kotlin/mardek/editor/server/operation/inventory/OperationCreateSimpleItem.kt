@@ -5,7 +5,7 @@ import mardek.content.ContentWrapper
 import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.stats.Element
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import java.util.UUID
 
 class OperationCreateSimpleItem: OperationCreateItem("MISC") {

@@ -1,7 +1,7 @@
 package mardek.editor.server.operation.stats
 
 import mardek.content.stats.StatusEffect
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import mardek.editor.server.operation.OperationAddElement
 import java.util.UUID
 

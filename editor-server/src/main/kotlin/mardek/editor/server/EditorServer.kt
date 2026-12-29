@@ -20,6 +20,7 @@ import mardek.editor.server.operation.inventory.OperationCreatePotion
 import mardek.editor.server.operation.inventory.OperationCreateSimpleItem
 import mardek.editor.server.operation.inventory.OperationCreateWeapon
 import mardek.editor.server.operation.OperationSyncForExport
+import mardek.editor.server.operation.area.OperationCreateDirectionalSprites
 import mardek.editor.server.operation.audio.OperationCreateMusicCategory
 import mardek.editor.server.operation.audio.OperationCreateMusicTrack
 import mardek.editor.server.operation.audio.OperationCreateSoundEffect
@@ -51,6 +52,7 @@ import mardek.editor.server.operation.stats.OperationCreateStatusEffect
 import mardek.editor.server.operation.stats.OperationToggleDamagePerTurn
 import mardek.editor.server.operation.stats.OperationToggleDamageWhileWalking
 import mardek.editor.server.operation.stats.OperationToggleSkipTurn
+import mardek.editor.view.area.DirectionalSpritesView
 import mardek.editor.view.audio.MusicCategoryView
 import mardek.editor.view.audio.MusicTrackView
 import mardek.editor.view.audio.SoundEffectView
@@ -114,6 +116,8 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(EffectResistanceView.operationRemove) { OperationRemoveElement<EffectResistance>() }
 	operationRegistry.implement(PossibleStatusEffectView.operationAdd, ::OperationCreatePossibleStatusEffect)
 	operationRegistry.implement(PossibleStatusEffectView.operationRemove) { OperationRemoveElement<PossibleStatusEffect>() }
+
+	operationRegistry.implement(DirectionalSpritesView.operationAdd, ::OperationCreateDirectionalSprites)
 
 	operationRegistry.implement(SkillClassView.operationAdd, ::OperationCreateSkillClass)
 	operationRegistry.implement(ActiveSkillView.operationAdd, ::OperationCreateActiveSkill)

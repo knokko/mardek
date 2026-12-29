@@ -7,7 +7,7 @@ import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.stats.Element
 import mardek.content.stats.Resistances
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import java.util.UUID
 
 class OperationCreateArmor : OperationCreateItem("ARMOUR") {

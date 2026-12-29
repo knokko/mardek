@@ -5,7 +5,9 @@ import com.github.knokko.bitser.io.BitCountStream;
 import com.github.knokko.bitser.io.BitInputStream;
 import com.github.knokko.bitser.io.BitOutputStream;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -194,6 +196,30 @@ public class BitStructProtocol {
 		return switch (fieldInfo.type) {
 			case SIMPLE -> Objects.equals(a, b);
 			case STRUCT -> bitser.deepEquals(a, b);
+			case STRUCT_LIST -> {
+				if (a.getClass().isArray()) {
+					int length = Array.getLength(a);
+					if (length != Array.getLength(b)) yield false;
+					for (int index = 0; index < length; index++) {
+						var elementA = Array.get(a, index);
+						var elementB = Array.get(b, index);
+						if (!bitser.deepEquals(elementA, elementB)) yield false;
+					}
+					yield true;
+				} else {
+					var collectionA = (Collection<?>) a;
+					var collectionB = (Collection<?>) b;
+					var iteratorA = collectionA.iterator();
+					var iteratorB = collectionB.iterator();
+					while (iteratorA.hasNext() || iteratorB.hasNext()) {
+						if (iteratorA.hasNext() != iteratorB.hasNext()) yield false;
+						var elementA = iteratorA.next();
+						var elementB = iteratorB.next();
+						if (!bitser.deepEquals(elementA, elementB)) yield false;
+					}
+					yield true;
+				}
+			}
 			default -> throw new IllegalArgumentException("Can't compare 'flat' " + a + " with " + b);
 		};
 	}

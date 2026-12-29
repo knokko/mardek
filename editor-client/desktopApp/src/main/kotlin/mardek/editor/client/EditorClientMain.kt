@@ -24,7 +24,7 @@ fun main() {
                 Window(
                     onCloseRequest = ::exitApplication,
                     title = "MARDEK Editor",
-                    state = WindowState(size = DpSize(1500.dp, 800.dp))
+                    state = WindowState(size = DpSize(1600.dp, 800.dp))
                 ) {
                     App(content, testRunState)
                 }

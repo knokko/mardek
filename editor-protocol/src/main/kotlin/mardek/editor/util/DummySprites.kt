@@ -1,4 +1,4 @@
-package mardek.editor.server.operation
+package mardek.editor.util
 
 import com.github.knokko.compressor.Kim3Compressor
 import mardek.content.sprite.BcSprite

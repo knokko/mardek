@@ -9,7 +9,7 @@ public class BitStructConnectionView extends BitConnectionView {
 	private final boolean[] canDownloadFlat;
 	private final boolean[] canUploadFlat;
 	private final boolean[] isConstant;
-	private final boolean[] flatStructs;
+	private final boolean[] flatStructsOrLists;
 	private final BitStructConnectionView[][] childStructs;
 	private final BitStructListConnectionView<?>[][] structLists;
 	private final BitReferenceCollectionConnectionView[][] referenceCollections;
@@ -29,7 +29,7 @@ public class BitStructConnectionView extends BitConnectionView {
 		this.canDownloadFlat = new boolean[numFields];
 		this.canUploadFlat = new boolean[numFields];
 		this.isConstant = new boolean[numFields];
-		this.flatStructs = new boolean[numFields];
+		this.flatStructsOrLists = new boolean[numFields];
 		this.childStructs = new BitStructConnectionView[numFields][];
 		this.structLists = new BitStructListConnectionView[numFields][];
 		this.referenceCollections = new BitReferenceCollectionConnectionView[numFields][];
@@ -53,7 +53,7 @@ public class BitStructConnectionView extends BitConnectionView {
 		if (fieldType != BitStructProtocol.FieldType.STRUCT) {
 			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct field");
 		}
-		if (flatStructs[fieldID]) throw new IllegalStateException("Field " + fieldName + " is already flat");
+		if (flatStructsOrLists[fieldID]) throw new IllegalStateException("Field " + fieldName + " is already flat");
 		if (childStructs[fieldID] != null) {
 			throw new IllegalStateException("Field " + fieldName + " is already a child");
 		}
@@ -80,8 +80,9 @@ public class BitStructConnectionView extends BitConnectionView {
 		int fieldID = protocol.getFieldId(declaringClass, fieldName);
 		var fieldType = protocol.getFieldType(fieldID);
 		if (fieldType != BitStructProtocol.FieldType.STRUCT_LIST) {
-			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct field");
+			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct list field");
 		}
+		if (flatStructsOrLists[fieldID]) throw new IllegalStateException("Field " + fieldName + " is already flat");
 		if (structLists[fieldID] != null) {
 			throw new IllegalStateException("Field " + fieldName + " is already a struct list");
 		}
@@ -133,7 +134,14 @@ public class BitStructConnectionView extends BitConnectionView {
 
 	public void markStructFieldAsFlat(Class<?> declaringClass, String fieldName, boolean canRead, boolean canWrite) {
 		int fieldID = getUnclaimedStructField(declaringClass, fieldName);
-		flatStructs[fieldID] = true;
+		flatStructsOrLists[fieldID] = true;
+		canDownloadFlat[fieldID] = canRead;
+		canUploadFlat[fieldID] = canWrite;
+	}
+
+	public void markStructListFieldAsFlat(Class<?> declaringClass, String fieldName, boolean canRead, boolean canWrite) {
+		int fieldID = getUnclaimedStructListField(declaringClass, fieldName);
+		flatStructsOrLists[fieldID] = true;
 		canDownloadFlat[fieldID] = canRead;
 		canUploadFlat[fieldID] = canWrite;
 	}
@@ -220,9 +228,9 @@ public class BitStructConnectionView extends BitConnectionView {
 		if (!finishedRegistration) throw new IllegalStateException("Registration is still open");
 	}
 
-	boolean isStructFlat(int fieldID) {
+	boolean isFieldFlat(int fieldID) {
 		assertRegistrationIsClosed();
-		return flatStructs[fieldID];
+		return flatStructsOrLists[fieldID];
 	}
 
 	boolean shouldDownloadDuringInitialization(int fieldID) {

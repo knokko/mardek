@@ -159,6 +159,7 @@ class StructFieldWrapper extends BitFieldWrapper {
 		return legacyObject;
 	}
 
+	@Override
 	Object readFlat(Bitser bitser, BitInputStream input) throws Throwable {
 		int allowedIndex = (int) IntegerBitser.decodeUniformInteger(0L, allowed.length - 1L, input);
 		return bitser.deserialize(allowed[allowedIndex], input);

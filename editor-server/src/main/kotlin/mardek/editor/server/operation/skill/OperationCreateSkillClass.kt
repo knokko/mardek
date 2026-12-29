@@ -1,7 +1,7 @@
 package mardek.editor.server.operation.skill
 
 import mardek.content.skill.SkillClass
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import mardek.editor.server.operation.OperationAddElement
 
 class OperationCreateSkillClass : OperationAddElement<SkillClass>() {

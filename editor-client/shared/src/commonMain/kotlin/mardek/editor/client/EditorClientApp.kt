@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.kwik.BikClient
 import mardek.editor.EDITOR_APPLICATION_PROTOCOL_NAME
+import mardek.editor.client.area.AreaContentTabs
 import mardek.editor.client.audio.AudioContentTabs
 import mardek.editor.client.audio.EditorAudioPlayer
 import mardek.editor.client.characters.CharactersContentTabs
@@ -24,6 +25,7 @@ import mardek.editor.client.stats.StatsContentTabs
 import mardek.editor.client.ui.UiTabs
 import mardek.editor.client.util.BcSpriteCoder
 import mardek.editor.view.ContentView
+import mardek.editor.view.area.AreaContentView
 import mardek.editor.view.audio.AudioContentView
 import mardek.editor.view.battle.BattleContentView
 import mardek.editor.view.inventory.ItemsContentView
@@ -60,6 +62,7 @@ private fun InnerApp(
     val mutateScope = rememberCoroutineScope()
     var statsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var itemsContent by remember { mutableStateOf<BitClientStruct?>(null) }
+    var areaContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var skillsContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var battleContent by remember { mutableStateOf<BitClientStruct?>(null) }
     var portraitsContent by remember { mutableStateOf<BitClientStruct?>(null) }
@@ -75,6 +78,7 @@ private fun InnerApp(
 
         val finalStatsContent = statsContent
         val finalItemsContent = itemsContent
+        val finalAreaContent = areaContent
         val finalSkillsContent = skillsContent
         val finalBattleContent = battleContent
         val finalPortraitsContent = portraitsContent
@@ -85,13 +89,14 @@ private fun InnerApp(
         if (
             finalStatsContent != null && finalItemsContent != null && finalSkillsContent != null &&
             finalBattleContent != null && finalAudioContent != null && finalPortraitsContent != null &&
-            finalBcSampler != null && finalSprites != null && finalFonts != null
+            finalBcSampler != null && finalSprites != null && finalFonts != null && finalAreaContent != null
         ) {
             val context = EditorClientContext(
                 contentWrapper = wrappedContent,
                 content = content,
                 statsContent = finalStatsContent,
                 itemsContent = finalItemsContent,
+                areaContent = finalAreaContent,
                 skillsContent = finalSkillsContent,
                 battleContent = finalBattleContent,
                 portraitsContent = finalPortraitsContent,
@@ -104,6 +109,7 @@ private fun InnerApp(
             MainTabs(context, currentTab, testRunState)
             StatsContentTabs(context, currentTab)
             ItemsContentTabs(context, currentTab)
+            AreaContentTabs(context, currentTab)
             SkillsContentTabs(context, currentTab)
             CharactersContentTabs(context, currentTab)
             ParticleTabs(context, currentTab)
@@ -118,6 +124,9 @@ private fun InnerApp(
     }
     ChildStruct(mutateScope, content, null, "items", ItemsContentView.itemsContent) {
         itemsContent = it
+    }
+    ChildStruct(mutateScope, content, null, "areas", AreaContentView.full) {
+        areaContent = it
     }
     ChildStruct(mutateScope, content, null, "skills", SkillsContentView.full) {
         skillsContent = it

@@ -62,7 +62,7 @@ class ProtocolFactory {
 				if (field.bitField() instanceof BitCollectionFieldWrapper collectionField) {
 					fieldType = BitStructProtocol.FieldType.COLLECTION;
 
-					if (List.class.isAssignableFrom(field.classField().getType())) {
+					if (List.class.isAssignableFrom(field.classField().getType()) || field.classField().getType().isArray()) {
 						if (collectionField.valuesWrapper instanceof StructFieldWrapper) {
 							fieldType = BitStructProtocol.FieldType.STRUCT_LIST;
 						}

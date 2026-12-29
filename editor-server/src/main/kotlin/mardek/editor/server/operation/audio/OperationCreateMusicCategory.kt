@@ -1,7 +1,7 @@
 package mardek.editor.server.operation.audio
 
 import mardek.content.audio.MusicCategory
-import mardek.editor.server.operation.DummySprites
+import mardek.editor.util.DummySprites
 import mardek.editor.server.operation.OperationAddElement
 
 class OperationCreateMusicCategory : OperationAddElement<MusicCategory>() {
