@@ -14,7 +14,7 @@ class FlatStructDeserializer {
 	private final ArrayList<StructJob> constructStructJobs = new ArrayList<>();
 	private final StructJob rootJob;
 
-	FlatStructDeserializer(BitFlatStructView rootView) {
+	FlatStructDeserializer(BitFlatClassView rootView) {
 		rootJob = new StructJob(rootView, 0);
 		readStructJobs.add(rootJob);
 	}
@@ -22,22 +22,22 @@ class FlatStructDeserializer {
 	Object deserialize(BitInputStream input) throws Throwable {
 		while (!readStructJobs.isEmpty()) {
 			var nextJob = readStructJobs.removeLast();
-			var protocol = nextJob.view.protocol;
+			var structView = nextJob.classView.get(input);
 
 			boolean hasChildStructs = false;
 
-			for (int fieldID = 0; fieldID < protocol.getNumFields(); fieldID++) {
-				if (!nextJob.view.isUsed(fieldID)) continue;
-				var field = protocol.getFieldByID(fieldID);
+			for (int fieldID = 0; fieldID < structView.protocol.getNumFields(); fieldID++) {
+				if (!structView.isUsed(fieldID)) continue;
+				var field = structView.protocol.getFieldByID(fieldID);
 
-				if (nextJob.view.isSimple(fieldID)) {
-					var fieldValue = protocol.deserializeFlatFieldValue(fieldID, input);
+				if (structView.isSimple(fieldID)) {
+					var fieldValue = structView.protocol.deserializeFlatFieldValue(fieldID, input);
 					nextJob.fieldValues.put(field, fieldValue);
 				}
 
-				var childView = nextJob.view.getStructOrNull(fieldID);
+				var childView = structView.getStructOrNull(fieldID);
 				if (childView != null) {
-					if (protocol.isFieldOptional(fieldID) && !input.read()) {
+					if (structView.protocol.isFieldOptional(fieldID) && !input.read()) {
 						nextJob.fieldValues.put(field, null);
 					} else {
 						hasChildStructs = true;
@@ -50,8 +50,9 @@ class FlatStructDeserializer {
 
 			if (hasChildStructs) {
 				constructStructJobs.add(nextJob);
+				nextJob.structView = structView;
 			} else {
-				nextJob.result = protocol.createPartialInstance.createPartialInstance(nextJob.fieldValues);
+				nextJob.result = structView.protocol.createPartialInstance.createPartialInstance(nextJob.fieldValues);
 			}
 		}
 
@@ -63,7 +64,7 @@ class FlatStructDeserializer {
 					nextJob.fieldValues.put(key, Objects.requireNonNull(oldJob.result));
 				}
 			}
-			nextJob.result = nextJob.view.protocol.createPartialInstance.createPartialInstance(nextJob.fieldValues);
+			nextJob.result = nextJob.structView.protocol.createPartialInstance.createPartialInstance(nextJob.fieldValues);
 		}
 
 		return rootJob.result;
@@ -71,13 +72,14 @@ class FlatStructDeserializer {
 
 	private static class StructJob implements Comparable<StructJob> {
 
-		final BitFlatStructView view;
+		final BitFlatClassView classView;
 		final int depth;
 		final Map<Field, Object> fieldValues = new HashMap<>();
+		BitFlatStructView structView;
 		Object result;
 
-		StructJob(BitFlatStructView view, int depth) {
-			this.view = view;
+		StructJob(BitFlatClassView classView, int depth) {
+			this.classView = classView;
 			this.depth = depth;
 		}
 

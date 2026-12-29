@@ -36,14 +36,14 @@ object ParticleSpriteView {
 		nameOnly.markSimpleField(null, "name")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView<ParticleSprite>(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView<ParticleSprite>(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markAllSimpleFields(true, true)
 		full.markStructFieldAsFlat(null, "sprite", true, true)
 		full.finishRegistration()
 
-		mainList = BitStructListConnectionView<ParticleSprite>(1, full.protocol, null)
+		mainList = BitStructListConnectionView(1, ParticleSprite::class.java, null)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

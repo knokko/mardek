@@ -21,7 +21,7 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 	);
 
 	public final Collection<T> referenceCollection;
-	final BitStructProtocol elementsProtocol;
+	final Class<?> elementsBaseClass;
 	private final String elementsReferenceLabel;
 	final List<BitReferenceCollectionConnectionView> views = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
@@ -32,11 +32,11 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 
 	public BitServerReferenceCollectionController(
 			BitServerContext context, Collection<T> referenceCollection,
-			BitStructProtocol elementsProtocol, String elementsReferenceLabel
+			Class<?> elementsBaseClass, String elementsReferenceLabel
 	) {
 		super(context);
 		this.referenceCollection = Objects.requireNonNull(referenceCollection);
-		this.elementsProtocol = Objects.requireNonNull(elementsProtocol);
+		this.elementsBaseClass = Objects.requireNonNull(elementsBaseClass);
 		this.elementsReferenceLabel = Objects.requireNonNull(elementsReferenceLabel);
 
 		var flatUpdateThread = new Thread(this::runUpdateClientsThread);
@@ -125,8 +125,10 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 	@Override
 	boolean addViewIfNotPresent(BitConnectionView view) {
 		var listView = (BitReferenceCollectionConnectionView) view;
-		if (listView.elementsView.protocol != elementsProtocol) {
-			throw new IllegalArgumentException("Protocol mismatch: " + elementsProtocol + " vs " + listView.elementsView.protocol);
+		if (listView.elementsView.baseClass != elementsBaseClass) {
+			throw new IllegalArgumentException(
+					"Protocol class mismatch: " + elementsBaseClass + " vs " + listView.elementsView.baseClass
+			);
 		}
 
 		if (views.contains(listView)) return false;
@@ -240,7 +242,7 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 					try {
 						var controller = (BitServerStructController<?>) context.controllerMapping().getControllerById(controllerID);
 						var target = controller.getTargetObject();
-						if (!elementsProtocol.objectClass.isAssignableFrom(target.getClass())) {
+						if (!elementsBaseClass.isAssignableFrom(target.getClass())) {
 							throw new IllegalArgumentException("Attempted to add target with the wrong class");
 						}
 						if (!elementsReferenceLabel.equals(controller.referenceTargetLabel)) {

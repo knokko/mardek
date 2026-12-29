@@ -9,7 +9,7 @@ import mardek.content.stats.CreatureTypeBonus
 object CreatureTypeBonusView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(CreatureTypeBonus::class.java))
-	val list = BitStructListConnectionView<CreatureTypeBonus>(1, full.protocol, null)
+	val list = BitStructListConnectionView(1, CreatureTypeBonus::class.java, null)
 	val operationAdd: BitStructListOperation<CreatureTypeBonus>
 	val operationRemove: BitStructListOperation<CreatureTypeBonus>
 

@@ -26,7 +26,7 @@ object ElementView {
 		nameOnly.markSimpleField(null, "properName")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView<Element>(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView<Element>(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markAllSimpleFields(true, true)
@@ -48,7 +48,7 @@ object ElementView {
 		flatElementInfo.markSimpleField(null, "properName")
 		flatElementInfo.finishRegistration()
 
-		mainList = BitStructListConnectionView<Element>(1, full.protocol, flatElementInfo)
+		mainList = BitStructListConnectionView<Element>(1, flatElementInfo)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

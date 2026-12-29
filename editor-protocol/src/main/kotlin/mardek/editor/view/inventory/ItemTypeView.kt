@@ -24,13 +24,13 @@ object ItemTypeView {
 		nameOnly.markSimpleField(null, "displayName")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView<ItemType>(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView<ItemType>(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markAllSimpleFields(true, true)
 		full.finishRegistration()
 
-		mainList = BitStructListConnectionView<ItemType>(1, full.protocol, null)
+		mainList = BitStructListConnectionView(1, ItemType::class.java, null)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

@@ -61,16 +61,6 @@ class ActiveSkill(
 	val manaCost: Int,
 
 	/**
-	 * Whether this skill is a healing skill. When this is `true`, [damage] should be non-null, and the computed
-	 * amount of damage will be added to the target HP rather than removed from it.
-	 *
-	 * Furthermore, healing skills will ignore the defense and resistances of the target, unless the target takes
-	 * damage from healing (e.g. undead).
-	 */
-	@BitField(id = 5)
-	val isHealing: Boolean,
-
-	/**
 	 * Whether this skill is a breath attack. Breath attacks have different positioning than regular attacks and skills.
 	 * - Melee breath attacks have slightly longer range than normal melee attacks, so the attacker will keep a bit more
 	 * distance from the target.
@@ -81,18 +71,16 @@ class ActiveSkill(
 	val isBreath: Boolean,
 
 	/**
-	 * Whether this skill is a buff/improvement skill. Such skills ignore protections like Null Earth. Examples of
-	 * buff skills are Remove Taint and Shield.
+	 * Whether this skill is a buff/improvement/healing skill.
+	 *
+	 * Such skills ignore defense and resistances, as well as 'null effects' (e.g. Null Earth Once).
+	 * Furthermore, if [damage] is non-null, the target will be healed rather than damaged,
+	 * unless the target reverts healing (e.g. Undead monsters).
+	 *
+	 * Examples of positive skills are Remove Taint and Heal.
 	 */
 	@BitField(id = 7)
-	val isBuff: Boolean,
-
-	/**
-	 * When this skill deals `X` damage against the target, the caster/attacker regains `X * healthDrain` HP.
-	 */
-	@BitField(id = 8)
-	@FloatField(expectMultipleOf = 0.1)
-	val healthDrain: Float,
+	val isPositive: Boolean,
 
 	/**
 	 * The target stats that can be increased or decreased. This is used by e.g. Perforate to reduce the DEF of the
@@ -147,14 +135,14 @@ class ActiveSkill(
 	val damageSound: SoundEffect?,
 
 	/**
-	 * This field is almost always `null`, which means that the default casting or attack animation of the
-	 * caster/attacker will be played. When this field is non-null, the animation with this name will be played
+	 * This field is almost always empty, which means that the default casting or attack animation of the
+	 * caster/attacker will be played. When this field is non-empty, the animation with this name will be played
 	 * instead.
 	 *
 	 * As far as I know, this is only used by Huff Puff.
 	 */
-	@BitField(id = 15, optional = true)
-	val animation: String?,
+	@BitField(id = 15)
+	val animation: String,
 
 	/**
 	 * Whether this skill can only be used in combat, only out of combat, or both
@@ -192,10 +180,10 @@ class ActiveSkill(
 	val arena: Boolean,
 
 	/**
-	 * This is only used for the song skills of Elwyen. Figuring this out is a problem for chapter 3.
+	 * This is only used for the song skills of Elwyen. TODO CHAP3 Figure this out
 	 */
-	@BitField(id = 21, optional = true)
-	val rawSongPower: String?,
+	@BitField(id = 21)
+	val rawSongPower: String,
 
 	/**
 	 * This field is almost always `false`. But, when it is `true`, the caster will change its element to the element
@@ -208,19 +196,15 @@ class ActiveSkill(
 	constructor() : this(
 		"", "", Element(), 0, UUID.randomUUID(), false,
 		SkillTargetType.Single, null, 0, 0, false,
-		false, false, 0f, ArrayList(), ArrayList(),
-		ArrayList(), 0f, null, null, null,
+		false, ArrayList(), ArrayList(),
+		ArrayList(), 0f, null, null, "",
 		SkillCombatRequirement.OutsideCombat, 0, false, false,
-		false, null, false,
+		false, "", false,
 	)
-
-	/**
-	 * Whether this skill is supposed to be a 'positive' skill. Such skills should ignore defenses, unless the target
-	 * reverts healing (e.g. because its undead).
-	 */
-	fun isPositive() = isHealing || isBuff
 
 	override fun hashCode() = id.hashCode()
 
 	override fun equals(other: Any?) = other is ActiveSkill && id == other.id
+
+	fun isHealingSkill() = isPositive && damage != null
 }

@@ -47,7 +47,7 @@ object ParticleView {
 		nameOnly.markSimpleField(null, "name")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView<ParticleEffect>(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView<ParticleEffect>(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markSimpleField(null, "name", true, true)
@@ -76,7 +76,7 @@ object ParticleView {
 		flat.markSimpleField(null, "name")
 		flat.finishRegistration()
 
-		mainList = BitStructListConnectionView<ParticleEffect>(1, full.protocol, flat)
+		mainList = BitStructListConnectionView<ParticleEffect>(1, flat)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

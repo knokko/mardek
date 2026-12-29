@@ -26,14 +26,14 @@ object SoundEffectView {
 		nameOnly.markSimpleField(null, "flashName")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markSimpleField(null, "flashName", true, true)
 		full.markSimpleField(null, "oggData", true, true)
 		full.finishRegistration()
 
-		mainList = BitStructListConnectionView(1, full.protocol, null)
+		mainList = BitStructListConnectionView(1, SoundEffect::class.java, null)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

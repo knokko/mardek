@@ -104,7 +104,7 @@ object ParticleEmitterView {
 		flat.markStructField(null, "sprite", ParticleSpriteView.fullFlat)
 		flat.finishRegistration()
 
-		list = BitStructListConnectionView<ParticleEmitter>(1, emitter.protocol, flat)
+		list = BitStructListConnectionView<ParticleEmitter>(1, flat)
 		list.addElementsView(emitter)
 		operationAdd = list.addOperation()
 		list.finishRegistration()

@@ -9,7 +9,7 @@ import mardek.content.stats.EffectResistance
 object EffectResistanceView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(EffectResistance::class.java))
-	val list = BitStructListConnectionView<EffectResistance>(1, full.protocol, null)
+	val list = BitStructListConnectionView(1, EffectResistance::class.java, null)
 	val operationAdd: BitStructListOperation<EffectResistance>
 	val operationRemove: BitStructListOperation<EffectResistance>
 

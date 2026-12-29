@@ -9,7 +9,7 @@ import mardek.content.stats.ElementalDamageBonus
 object ElementalDamageBonusView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(ElementalDamageBonus::class.java))
-	val list = BitStructListConnectionView<ElementalDamageBonus>(1, full.protocol, null)
+	val list = BitStructListConnectionView(1, ElementalDamageBonus::class.java, null)
 	val operationAdd: BitStructListOperation<ElementalDamageBonus>
 	val operationRemove: BitStructListOperation<ElementalDamageBonus>
 

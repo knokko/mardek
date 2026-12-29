@@ -72,23 +72,21 @@ fun parseActiveSkills(
 		masteryPoints = if (rawAP != null) parseInt(rawAP) else 0,
 		accuracy = if (rawSkill.containsKey("cannot_miss")) 255 else parseInt(rawSkill["accuracy"] ?: "255"),
 		manaCost = parseInt(rawSkill["MP"]),
-		isHealing = isHealing,
 		isBreath = rawSkill.containsKey("BREATH"),
-		isBuff = isBuff,
-		healthDrain = if (rawSpecial != null && rawSpecial.contains("DRAIN")) 1f else 0f,
+		isPositive = isHealing || isBuff,
 		statModifiers = statModifiers,
 		addStatusEffects = parseStatusEffectList(content.stats, addEffects),
 		removeStatusEffects = parseStatusEffectList(content.stats, removeEffects),
 		revive = parseRevive(rawSkill["special"]),
 		particleEffect = particleEffect,
 		damageSound = damageSoundEffect,
-		animation = parseOptionalFlashString(rawSkill["anim"], "skill animation"),
+		animation = parseOptionalFlashString(rawSkill["anim"], "skill animation") ?: "",
 		combatRequirement = parseCombatRequirement(rawSkill["menuse"]),
 		delay = if (rawDelay == null) 0 else parseInt(rawDelay),
 		allParticleEffects = rawSkill.containsKey("ALL_PFX"),
 		centered = rawSkill.containsKey("CENTRED"),
 		arena = !rawSkill.containsKey("ARENA"),
-		rawSongPower = rawSkill["Song"],
+		rawSongPower = rawSkill["Song"] ?: "",
 		changeElement = isElementalShift,
 		id = UUID.nameUUIDFromBytes("ActiveSkillImporter$context$name$description".encodeToByteArray()),
 	)
@@ -152,7 +150,7 @@ private fun parseSkillDamage(statsContent: StatsContent, rawSkill: Map<String, S
 
 	var flatAttackValue = 0
 	var weaponModifier = 0f
-	var levelModifier = 0
+	var levelModifier = 0f
 	var spiritModifier = SkillSpiritModifier.None
 	var crescendoModifier = 0f
 	if (rawSkill.containsKey("USES_SPR")) spiritModifier = SkillSpiritModifier.SpiritBlade
@@ -183,12 +181,12 @@ private fun parseSkillDamage(statsContent: StatsContent, rawSkill: Map<String, S
 						}
 						rawLevelModifier = rawLevelModifier.substring(1 until rawLevelModifier.length - 1)
 
-						levelModifier = if (rawLevelModifier == "L") 1
+						levelModifier = if (rawLevelModifier == "L") 1f
 						else {
 							if (!rawLevelModifier.startsWith("L*")) {
 								throw SkillParseException("Unexpected level DMG expression $rawDamage")
 							}
-							parseInt(rawLevelModifier.substring(2))
+							parseFloat(rawLevelModifier.substring(2))
 						}
 					}
 				}
@@ -245,6 +243,7 @@ private fun parseSkillDamage(statsContent: StatsContent, rawSkill: Map<String, S
 		remainingTargetHpModifier = if (rawDamage == "[\"SPECIAL\",\"HP%\",0.5]") 0.5f else 0f,
 		potionModifier = if (rawDamage == "[\"SPECIAL\",\"potion\"]") 0.5f else 0f,
 		crescendoModifier = crescendoModifier,
-		critChance = if (rawCritical != null) parseInt(rawCritical) else null
+		critChance = if (rawCritical != null) parseInt(rawCritical) else null,
+		healthDrain = if (rawSpecial != null && rawSpecial.contains("DRAIN")) 1f else 0f,
 	)
 }

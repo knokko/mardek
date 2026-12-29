@@ -41,7 +41,7 @@ public class BitClientStructList<T> {
 
 		if (view.flatView != null) {
 			//noinspection unchecked
-			newElements = (T[]) Array.newInstance(view.elementsProtocol.objectClass, length);
+			newElements = (T[]) Array.newInstance(view.elementsBaseClass, length);
 		}
 		long[] newControllerIDs = new long[length];
 

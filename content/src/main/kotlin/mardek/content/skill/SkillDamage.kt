@@ -30,8 +30,8 @@ class SkillDamage(
 	 * Increases attack value by attacker level * modifier
 	 */
 	@BitField(id = 2)
-	@IntegerField(expectUniform = false, minValue = 0)
-	val levelModifier: Int,
+	@FloatField(expectMultipleOf = 0.1)
+	val levelModifier: Float,
 
 	/**
 	 * Whether damage should be divided by 2 when targeting multiple characters
@@ -132,4 +132,11 @@ class SkillDamage(
 	@BitField(id = 17, optional = true)
 	@IntegerField(expectUniform = true, minValue = 0, maxValue = 100)
 	val critChance: Int? = null,
+
+	/**
+	 * When this skill deals `X` damage against the target, the caster/attacker regains `X * healthDrain` HP.
+	 */
+	@BitField(id = 18)
+	@FloatField(expectMultipleOf = 0.1)
+	val healthDrain: Float,
 ) : Serializable

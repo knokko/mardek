@@ -21,6 +21,7 @@ import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor.client.skills.AllSkillsList
 import mardek.editor.client.stats.CreatureTypeBonusList
 import mardek.editor.client.stats.EditResistancesComponent
 import mardek.editor.client.stats.ElementalDamageBonusList
@@ -33,6 +34,7 @@ import mardek.editor.view.stats.ElementView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.skills.SkillsContentView
 import mardek.editor.view.stats.CreatureTypeBonusView
 import mardek.editor.view.stats.ElementalDamageBonusView
 import mardek.editor.view.stats.PossibleStatusEffectView
@@ -97,9 +99,12 @@ fun EquipmentPropertiesComponent(
 ) {
 	EditComponents.HeaderRow("Equipment properties")
 
-	// TODO BITSER skills
+	EditComponents.InlineReferenceCollection(
+		equipment, "skills", "Skills",
+		550.dp, SkillsContentView.combinedSkillsList,
+	) { AllSkillsList(it, context) }
 	EditComponents.InlineStructList(
-		equipment, "stats", "Stat modifiers", 450.dp,
+		equipment, "stats", "Stat modifiers", 500.dp,
 		StatModifierView.list, ::StatModifierList,
 	)
 	EditComponents.InlineStructList(

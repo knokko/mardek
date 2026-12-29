@@ -227,7 +227,7 @@ internal fun battleClick(battle: BattleState, context: BattleUpdateContext) {
 				SkillTargetType.AllEnemies -> BattleSkillTargetAllEnemies()
 				SkillTargetType.AllAllies -> BattleSkillTargetAllAllies()
 				else -> BattleSkillTargetSingle(
-					if (selectedMove.skill.isPositive()) state.onTurn else firstEnemyTarget
+					if (selectedMove.skill.isPositive) state.onTurn else firstEnemyTarget
 				)
 			}
 			changeSelectedMove(battle, BattleMoveSelectionSkill(selectedMove.skill, firstTarget), context)

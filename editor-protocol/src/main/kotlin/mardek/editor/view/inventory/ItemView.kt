@@ -12,10 +12,11 @@ import mardek.content.inventory.GemProperties
 import mardek.content.inventory.Item
 import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
-import mardek.content.sprite.KimSprite
 import mardek.content.stats.Element
 import mardek.editor.view.audio.SoundEffectView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.skills.SkillsContentView
+import mardek.editor.view.sprite.KimSpriteView
 import mardek.editor.view.stats.CreatureTypeBonusView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.stats.ElementalDamageBonusView
@@ -114,6 +115,10 @@ object ItemView {
 		gem.finishRegistration()
 
 		equipment.markAllSimpleFields(true, true)
+		equipment.markReferenceCollectionField(
+			null, "skills",
+			listOf(SkillsContentView.combinedSkillsList), true,
+		)
 		equipment.markStructListField(
 			null, "stats",
 			listOf(StatModifierView.list), true,
@@ -157,12 +162,6 @@ object ItemView {
 		)
 		fullItem.finishRegistration()
 
-		val flatSpriteInfo = BitFlatStructView(BITSER.getProtocol(KimSprite::class.java))
-		flatSpriteInfo.markSimpleField(null, "data")
-		flatSpriteInfo.markSimpleField(null, "version")
-		flatSpriteInfo.markSimpleField(null, "header")
-		flatSpriteInfo.finishRegistration()
-
 		val flatTypeInfo = BitFlatStructView(BITSER.getProtocol(ItemType::class.java))
 		flatTypeInfo.markSimpleField(null, "displayName")
 		flatTypeInfo.finishRegistration()
@@ -172,14 +171,14 @@ object ItemView {
 		flatElementInfo.finishRegistration()
 
 		val flatItemInfo = BitFlatStructView(fullItem.protocol)
-		flatItemInfo.markStructField(null, "sprite", flatSpriteInfo)
+		flatItemInfo.markStructField(null, "sprite", KimSpriteView.fullFlat)
 		flatItemInfo.markSimpleField(null, "displayName")
 		flatItemInfo.markStructField(null, "type", flatTypeInfo)
 		flatItemInfo.markStructField(null, "element", flatElementInfo)
 		flatItemInfo.markSimpleField(null, "cost")
 		flatItemInfo.finishRegistration()
 
-		list = BitStructListConnectionView<Item>(1, fullItem.protocol, flatItemInfo)
+		list = BitStructListConnectionView(1, flatItemInfo)
 		list.addElementsView(fullItem)
 		operationAddSimpleItem = list.addOperation()
 		operationAddWeapon = list.addOperation()

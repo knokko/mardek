@@ -365,7 +365,7 @@ class TestMonsterImporter {
 		assertEquals("Heh.", heh.name)
 		assertSame(content.battle.particles.find { it.name == "darkbolt" }!!, heh.particleEffect)
 		assertEquals(100, heh.damage!!.flatAttackValue)
-		assertEquals(1f, heh.healthDrain)
+		assertEquals(1f, heh.damage!!.healthDrain)
 		val storm = bernard.actions[1]
 		assertEquals("Thunderstorm", storm.name)
 		assertEquals(SkillTargetType.AllEnemies, storm.targetType)
@@ -424,7 +424,8 @@ class TestMonsterImporter {
 		assertEquals(SkillTargetType.AllAllies, massShield.targetType)
 		val cureAll = aalia.actions[3]
 		assertEquals(SkillTargetType.AllAllies, cureAll.targetType)
-		assertTrue(cureAll.isHealing)
+		assertTrue(cureAll.isPositive)
+		assertTrue(cureAll.isHealingSkill())
 
 		assertEquals(5, aalia.strategies.size)
 		val cureStrategy = aalia.strategies[0]

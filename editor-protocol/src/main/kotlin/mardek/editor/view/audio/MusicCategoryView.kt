@@ -23,14 +23,14 @@ object MusicCategoryView {
 		nameOnly.markSimpleField(null, "displayName")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markSimpleField(null, "displayName", true, true)
 		full.markStructFieldAsFlat(null, "icon", true, true)
 		full.finishRegistration()
 
-		mainList = BitStructListConnectionView(1, full.protocol, null)
+		mainList = BitStructListConnectionView(1, MusicCategory::class.java, null)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

@@ -323,7 +323,7 @@ class CombatantRenderer(
 	private fun chooseCastingAnimation() {
 		if (state !is BattleStateMachine.CastSkill) throw Error()
 
-		val castAnimation = animations[state.skill.animation ?: "spellcast"]
+		val castAnimation = animations[state.skill.animation.ifEmpty { "spellcast" }]
 		val relativeCastTime = context.context.timing.elapsedTimeSince(state.startTime)
 		val castTime = FRAME_LENGTH * castAnimation.frames.size
 		if (relativeCastTime < castTime) {

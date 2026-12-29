@@ -9,7 +9,7 @@ import mardek.content.stats.PossibleStatusEffect
 object PossibleStatusEffectView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(PossibleStatusEffect::class.java))
-	val list = BitStructListConnectionView<PossibleStatusEffect>(1, full.protocol, null)
+	val list = BitStructListConnectionView(1, PossibleStatusEffect::class.java, null)
 	val operationAdd: BitStructListOperation<PossibleStatusEffect>
 	val operationRemove: BitStructListOperation<PossibleStatusEffect>
 

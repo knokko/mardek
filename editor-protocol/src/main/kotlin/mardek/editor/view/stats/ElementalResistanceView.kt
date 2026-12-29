@@ -9,7 +9,7 @@ import mardek.content.stats.ElementalResistance
 object ElementalResistanceView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(ElementalResistance::class.java))
-	val list = BitStructListConnectionView<ElementalResistance>(1, full.protocol, null)
+	val list = BitStructListConnectionView(1, ElementalResistance::class.java, null)
 	val operationAdd: BitStructListOperation<ElementalResistance>
 	val operationRemove: BitStructListOperation<ElementalResistance>
 

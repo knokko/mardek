@@ -9,7 +9,7 @@ import mardek.content.stats.StatModifierRange
 object StatModifierRangeView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(StatModifierRange::class.java))
-	val list = BitStructListConnectionView<StatModifierRange>(1, full.protocol, null)
+	val list = BitStructListConnectionView(1, StatModifierRange::class.java, null)
 	val operationAdd: BitStructListOperation<StatModifierRange>
 	val operationRemove: BitStructListOperation<StatModifierRange>
 

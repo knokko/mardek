@@ -89,7 +89,8 @@ class TestSkillsImporter {
 		assertEquals("FIRE", boost.element.properName)
 		assertEquals(SkillTargetType.Self, boost.targetType)
 		assertSame(content.battle.particles.find { it.name == "boost" }!!, boost.particleEffect)
-		assertTrue(boost.isHealing)
+		assertTrue(boost.isPositive)
+		assertFalse(boost.isHealingSkill())
 	}
 
 	@Test
@@ -165,7 +166,8 @@ class TestSkillsImporter {
 		}
 		assertNotNull(hands.removeStatusEffects.find { it.effect.name == "Curse" })
 		assertNotNull(hands.removeStatusEffects.find { it.effect.name == "Zombie" })
-		assertTrue(hands.isHealing)
+		assertTrue(hands.isPositive)
+		assertTrue(hands.isHealingSkill())
 	}
 
 	@Test
@@ -181,7 +183,8 @@ class TestSkillsImporter {
 		assertFalse(healingWind.isMelee)
 		assertEquals(SkillTargetType.Any, healingWind.targetType)
 
-		assertTrue(healingWind.isHealing)
+		assertTrue(healingWind.isPositive)
+		assertTrue(healingWind.isHealingSkill())
 		assertEquals(SkillCombatRequirement.Always, healingWind.combatRequirement)
 	}
 
@@ -189,7 +192,8 @@ class TestSkillsImporter {
 	fun testNullAirOnce() {
 		val nullAir = getAction("Aeromancy", "Null Air Once")
 		assertNull(nullAir.damage)
-		assertTrue(nullAir.isBuff)
+		assertTrue(nullAir.isPositive)
+		assertFalse(nullAir.isHealingSkill())
 		assertEquals(1, nullAir.addStatusEffects.size)
 
 		val addEffect = nullAir.addStatusEffects[0]
@@ -233,7 +237,7 @@ class TestSkillsImporter {
 		val damage = drill.damage!!
 		assertEquals(0, damage.flatAttackValue)
 		assertEquals(0f, damage.weaponModifier, margin)
-		assertEquals(2, damage.levelModifier)
+		assertEquals(2f, damage.levelModifier)
 		assertTrue(damage.ignoresDefense)
 
 		assertEquals(0, drill.manaCost)
@@ -255,12 +259,13 @@ class TestSkillsImporter {
 		val damage = potionSpray.damage!!
 		assertEquals(0, damage.flatAttackValue)
 		assertEquals(0f, damage.weaponModifier, margin)
-		assertEquals(0, damage.levelModifier)
+		assertEquals(0f, damage.levelModifier)
 		assertEquals(0.5f, damage.potionModifier, margin)
 		assertTrue(damage.ignoresShield)
 		assertFalse(damage.ignoresDefense)
 
-		assertTrue(potionSpray.isHealing)
+		assertTrue(potionSpray.isPositive)
+		assertTrue(potionSpray.isHealingSkill())
 		assertEquals(-1, potionSpray.masteryPoints)
 		assertFalse(potionSpray.isMelee)
 		assertEquals(SkillTargetType.AllAllies, potionSpray.targetType)
@@ -274,7 +279,7 @@ class TestSkillsImporter {
 		assertEquals(0.8f, damage.weaponModifier, margin)
 
 		assertEquals("DARK", bloodDrain.element.properName)
-		assertEquals(1f, bloodDrain.healthDrain)
+		assertEquals(1f, bloodDrain.damage!!.healthDrain)
 	}
 
 	@Test
@@ -295,7 +300,7 @@ class TestSkillsImporter {
 		assertEquals(32, resurrect.manaCost)
 		assertFalse(resurrect.isMelee)
 		assertEquals(SkillTargetType.Single, resurrect.targetType)
-		assertTrue(resurrect.isHealing)
+		assertTrue(resurrect.isPositive)
 		assertEquals(0.5f, resurrect.revive, margin)
 	}
 
@@ -336,7 +341,8 @@ class TestSkillsImporter {
 		assertTrue(addEffect.effect.canWaterBreathe)
 		assertEquals(100, addEffect.chance)
 
-		assertTrue(aqualung.isHealing)
+		assertTrue(aqualung.isPositive)
+		assertFalse(aqualung.isHealingSkill())
 		assertEquals(SkillCombatRequirement.OutsideCombat, aqualung.combatRequirement)
 	}
 
@@ -362,7 +368,7 @@ class TestSkillsImporter {
 		val gas = getAction("Inventions", "Gas-O-Matic")
 		val damage = gas.damage!!
 		assertEquals(0, damage.flatAttackValue)
-		assertEquals(1, damage.levelModifier)
+		assertEquals(1f, damage.levelModifier)
 		assertFalse(damage.splitDamage)
 
 		assertTrue(gas.isBreath)
@@ -826,7 +832,7 @@ class TestSkillsImporter {
 	@Test
 	fun testDoubleMasteryPoints() {
 		val doubleAp = getPassive("Double AP")
-		assertEquals(doubleAp.masteryModifier, 1)
+		assertEquals(1, doubleAp.masteryModifier)
 		assertEquals(200, doubleAp.masteryPoints)
 
 		assertEquals(0f, doubleAp.experienceModifier, margin)

@@ -42,6 +42,7 @@ import mardek.editor.client.component.tracking.ChildReferenceCollection
 import mardek.editor.client.component.tracking.ChildStructList
 import mardek.editor.client.component.tracking.TrackFlatStructListElements
 import mardek.editor.client.component.tracking.TrackReferenceCollectionElements
+import mardek.editor.client.component.tracking.TrackStruct
 import mardek.editor_client.shared.generated.resources.Res
 import mardek.editor_client.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
@@ -52,6 +53,7 @@ abstract class ReferenceCollectionOverview<T>(
 
 	protected val columns = mutableListOf<Column<T>>()
 	protected val sources = mutableListOf<Source<T>>()
+	protected val indirectSources = mutableListOf<IndirectSource<T>>()
 
 	@Composable
 	protected open fun initializeState() {}
@@ -110,12 +112,31 @@ abstract class ReferenceCollectionOverview<T>(
 
 	@Composable
 	private fun RenderAddOptionDropdown(currentControllerIDs: LongArray) {
+		val nullableIndirectStructs = indirectSources.map { source -> source.parentStructs() }
+		val indirectStructs = nullableIndirectStructs.filterNotNull()
+		if (nullableIndirectStructs.size == indirectStructs.size) {
+			val combinedSources = sources.toMutableList()
+			for (index in indirectStructs.indices) {
+				val parentStructs = indirectStructs[index]
+				val source = indirectSources[index]
+				for (parentStruct in parentStructs) {
+					TrackStruct(parentStruct)
+					combinedSources.add(Source(parentStruct, source.declaringClass, source.fieldName, source.view))
+				}
+			}
+
+			RenderAddOptionDropdown(currentControllerIDs, combinedSources)
+		}
+	}
+
+	@Composable
+	private fun RenderAddOptionDropdown(currentControllerIDs: LongArray, combinedSources: List<Source<T>>) {
 		val mutateScope = rememberCoroutineScope()
 		val nullableOptionsLists = remember {
-			sources.map<Source<T>, BitClientStructList<T>?> { null }.toMutableStateList()
+			combinedSources.map<Source<T>, BitClientStructList<out T>?> { null }.toMutableStateList()
 		}
 
-		for ((index, source) in sources.withIndex()) {
+		for ((index, source) in combinedSources.withIndex()) {
 			ChildStructList(mutateScope, source.parentStruct, source.declaringClass, source.fieldName, source.view) {
 				nullableOptionsLists[index] = it
 			}
@@ -128,11 +149,11 @@ abstract class ReferenceCollectionOverview<T>(
 	}
 
 	@Composable
-	private fun RenderAddOptionDropdown(optionsLists: List<BitClientStructList<T>>, currentControllerIDs: LongArray) {
+	private fun RenderAddOptionDropdown(optionsLists: List<BitClientStructList<out T>>, currentControllerIDs: LongArray) {
 		val mutateScope = rememberCoroutineScope()
 
 		val nullableOptionsListsElements = remember {
-			optionsLists.map<BitClientStructList<T>, Pair<Array<T>, LongArray>?> { null }.toMutableStateList()
+			optionsLists.map<BitClientStructList<out T>, Pair<Array<out T>, LongArray>?> { null }.toMutableStateList()
 		}
 
 		for ((index, optionsList) in optionsLists.withIndex()) {
@@ -224,7 +245,14 @@ abstract class ReferenceCollectionOverview<T>(
 		val parentStruct: BitClientStruct,
 		val declaringClass: Class<*>?,
 		val fieldName: String,
-		val view: BitStructListConnectionView<T>
+		val view: BitStructListConnectionView<out T>
+	)
+
+	class IndirectSource<T>(
+		val parentStructs: @Composable () -> (List<BitClientStruct>?),
+		val declaringClass: Class<*>?,
+		val fieldName: String,
+		val view: BitStructListConnectionView<out T>
 	)
 
 	companion object {

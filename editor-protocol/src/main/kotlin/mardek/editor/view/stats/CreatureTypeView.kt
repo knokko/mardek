@@ -24,14 +24,14 @@ object CreatureTypeView {
 		nameOnly.markSimpleField(null, "name")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView<CreatureType>(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView<CreatureType>(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markAllSimpleFields(true, true)
 		full.markStructFieldAsFlat(null, "icon", true, true)
 		full.finishRegistration()
 
-		mainList = BitStructListConnectionView<CreatureType>(1, full.protocol, null)
+		mainList = BitStructListConnectionView(1, CreatureType::class.java, null)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

@@ -434,7 +434,7 @@ class BattleState(
 
 		if (state is BattleStateMachine.CastSkill) {
 
-			if (!state.hasPlayedChargeSoundEffect && state.skill.animation == null) {
+			if (!state.hasPlayedChargeSoundEffect && state.skill.animation.isEmpty()) {
 				val elapsedTime = context.campaignTime.virtualOffset(state.startTime)
 				if (elapsedTime >= BattleStateMachine.CastSkill.CHARGE_SOUND_DELAY) {
 					state.hasPlayedChargeSoundEffect = true

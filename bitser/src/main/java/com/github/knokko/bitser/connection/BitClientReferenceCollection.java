@@ -34,7 +34,7 @@ public class BitClientReferenceCollection<T> {
 		int length = IntegerBitser.decodeUnknownLength(null, "BitClient.StructList", fromServer);
 
 		//noinspection unchecked
-		T[] newElements = (T[]) Array.newInstance(view.elementsView.protocol.objectClass, length);
+		T[] newElements = (T[]) Array.newInstance(view.elementsView.baseClass, length);
 		long[] newControllerIDs = new long[length];
 
 		for (int index = 0; index < length; index++) {

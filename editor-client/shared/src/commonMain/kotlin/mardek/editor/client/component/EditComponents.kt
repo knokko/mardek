@@ -38,6 +38,7 @@ import mardek.editor.client.component.input.BitserBigTextField
 import mardek.editor.client.component.input.BitserCheckbox
 import mardek.editor.client.component.input.BitserColorFields
 import mardek.editor.client.component.input.BitserDurationField
+import mardek.editor.client.component.input.BitserEnumDropdown
 import mardek.editor.client.component.input.BitserFloatField
 import mardek.editor.client.component.input.BitserIntField
 import mardek.editor.client.component.input.BitserReferenceDropdown
@@ -106,6 +107,13 @@ object EditComponents {
 			structInstance.getStructReferenceField(null, fieldName),
 			sourceStruct, null, sourceFieldName, sourceView, width, createText,
 		)
+	}
+
+	@Composable
+	fun <T: Enum<T>> EnumDropdownRow(
+		structInstance: BitClientStruct, fieldName: String, label: String, enumClass: Class<T>, width: Dp,
+	) = FieldRow(label, "") {
+		BitserEnumDropdown(structInstance.getSimpleField(null, fieldName), enumClass, width)
 	}
 
 	@Composable

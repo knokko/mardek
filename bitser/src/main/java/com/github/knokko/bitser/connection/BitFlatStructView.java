@@ -8,7 +8,7 @@ public class BitFlatStructView {
 
 	public final BitStructProtocol protocol;
 	private final boolean[] simpleFields;
-	private final BitFlatStructView[] structFields;
+	private final BitFlatClassView[] structFields;
 	private final Set<Class<?>> involvedClasses = new HashSet<>();
 
 	private boolean finishedRegistration;
@@ -16,7 +16,7 @@ public class BitFlatStructView {
 	public BitFlatStructView(BitStructProtocol protocol) {
 		this.protocol = protocol;
 		this.simpleFields = new boolean[protocol.getNumFields()];
-		this.structFields = new BitFlatStructView[protocol.getNumFields()];
+		this.structFields = new BitFlatClassView[protocol.getNumFields()];
 		involvedClasses.add(protocol.objectClass);
 	}
 
@@ -29,7 +29,7 @@ public class BitFlatStructView {
 		if (finishedRegistration) throw new IllegalStateException("Registration is already closed");
 	}
 
-	public void markStructField(Class<?> declaringClass, String fieldName, BitFlatStructView childView) {
+	public void markStructField(Class<?> declaringClass, String fieldName, BitFlatClassView childView) {
 		assertRegistrationIsOpen();
 
 		int fieldID = protocol.getFieldId(declaringClass, fieldName);
@@ -43,6 +43,10 @@ public class BitFlatStructView {
 		structFields[fieldID] = childView;
 
 		involvedClasses.addAll(childView.getInvolvedClasses());
+	}
+
+	public void markStructField(Class<?> declaringClass, String fieldName, BitFlatStructView childView) {
+		markStructField(declaringClass, fieldName, new BitFlatClassView(childView.protocol.objectClass, childView));
 	}
 
 	public void markAllSimpleFields() {
@@ -83,7 +87,7 @@ public class BitFlatStructView {
 		return simpleFields[fieldID];
 	}
 
-	public BitFlatStructView getStructOrNull(int fieldID) {
+	public BitFlatClassView getStructOrNull(int fieldID) {
 		assertRegistrationIsClosed();
 		return structFields[fieldID];
 	}

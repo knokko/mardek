@@ -63,14 +63,14 @@ class ProtocolFactory {
 					fieldType = BitStructProtocol.FieldType.COLLECTION;
 
 					if (List.class.isAssignableFrom(field.classField().getType())) {
-						var elementsWrapper = collectionField.valuesWrapper;
-						if (elementsWrapper instanceof StructFieldWrapper) {
+						if (collectionField.valuesWrapper instanceof StructFieldWrapper) {
 							fieldType = BitStructProtocol.FieldType.STRUCT_LIST;
 						}
-						if (elementsWrapper instanceof ReferenceFieldWrapper referenceWrapper) {
-							fieldType = BitStructProtocol.FieldType.REFERENCE_COLLECTION;
-							elementsReferenceLabel = referenceWrapper.label;
-						}
+					}
+
+					if (collectionField.valuesWrapper instanceof ReferenceFieldWrapper referenceWrapper) {
+						fieldType = BitStructProtocol.FieldType.REFERENCE_COLLECTION;
+						elementsReferenceLabel = referenceWrapper.label;
 					}
 
 					elementsReferenceTargetLabel = collectionField.valuesWrapper.field.referenceTargetLabel;

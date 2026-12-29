@@ -315,9 +315,9 @@ sealed class BattleStateMachine : Serializable {
 				skill: ActiveSkill?, context: BattleUpdateContext
 			): ReactionChallenge? {
 				var primaryType: ReactionSkillType? = null
-				val isHealing = skill != null && skill.isPositive() && !target.revertsHealing()
+				val isPositive = skill != null && skill.isPositive && (!skill.isHealingSkill() || !target.revertsHealing())
 
-				if (target.hasReactions(context, ReactionSkillType.MeleeDefense) && !isHealing) {
+				if (target.hasReactions(context, ReactionSkillType.MeleeDefense) && !isPositive) {
 					primaryType = ReactionSkillType.MeleeDefense
 				}
 				if (attacker.hasReactions(context, ReactionSkillType.MeleeAttack)) {
@@ -726,9 +726,9 @@ sealed class BattleStateMachine : Serializable {
 			}
 
 			var primaryType: ReactionSkillType? = null
-			val isHealing = skill.isPositive()
 			for (target in targets) {
-				if (target.hasReactions(context, ReactionSkillType.RangedDefense) && (!isHealing || target.revertsHealing())) {
+				val isPositive = skill.isPositive && (!skill.isHealingSkill() || !target.revertsHealing())
+				if (target.hasReactions(context, ReactionSkillType.RangedDefense) && !isPositive) {
 					primaryType = ReactionSkillType.RangedDefense
 				}
 			}

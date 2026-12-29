@@ -13,8 +13,6 @@ import mardek.content.particle.ParticleEmitter
 import mardek.content.particle.ParticleOpacity
 import mardek.content.particle.ParticleSize
 import mardek.content.particle.ParticleSpawnProperties
-import mardek.content.particle.ParticleSprite
-import mardek.editor.server.operation.DummySprites
 import mardek.editor.server.operation.OperationAddElement
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

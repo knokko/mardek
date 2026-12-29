@@ -274,7 +274,7 @@ class MoveResultCalculator(private val context: BattleUpdateContext) {
 		var attackValue = skillDamage?.flatAttackValue ?: 0
 		if (skillDamage != null) {
 			attackValue += (skillDamage.weaponModifier * attacker.getStat(CombatStat.Attack, context)).roundToInt()
-			attackValue += (skillDamage.levelModifier * attacker.getLevel(context))
+			attackValue += (skillDamage.levelModifier * attacker.getLevel(context)).roundToInt()
 			if (skillDamage.spiritModifier == SkillSpiritModifier.GreenLightning) {
 				attackValue += 2 * attacker.getStat(CombatStat.Spirit, context)
 			}
@@ -339,7 +339,7 @@ class MoveResultCalculator(private val context: BattleUpdateContext) {
 				multiplierStat = multiplierStat,
 				defenseStat = defenseStat,
 				isMelee = skill.isMelee,
-				isHealing = skill.isPositive() && !target.revertsHealing(),
+				isHealing = skill.isHealingSkill() && !target.revertsHealing(),
 				attackReactionType = attackReactionType,
 				defenseReactionType = defenseReactionType,
 				baseFlatDamage = extraFlatDamage + revengeDamage,
@@ -348,7 +348,7 @@ class MoveResultCalculator(private val context: BattleUpdateContext) {
 				basicHitChance = skill.accuracy,
 				basicCritChance = critChance,
 				applyDamageSplit = targets.size > 1 && skillDamage != null && skillDamage.splitDamage,
-				basicHealthDrain = skill.healthDrain,
+				basicHealthDrain = skillDamage?.healthDrain ?: 0f,
 				basicManaDrain = 0f,
 				manaCost = skill.manaCost,
 				attackElement = skill.element,

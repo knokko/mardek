@@ -66,7 +66,7 @@ object StatusEffectView {
 		nameOnly.markSimpleField(null, "name")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView<StatusEffect>(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView<StatusEffect>(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markAllSimpleFields(true, true)
@@ -114,7 +114,7 @@ object StatusEffectView {
 		flatEffectInfo.markSimpleField(null, "isPositive")
 		flatEffectInfo.finishRegistration()
 
-		mainList = BitStructListConnectionView<StatusEffect>(1, full.protocol, flatEffectInfo)
+		mainList = BitStructListConnectionView<StatusEffect>(1, flatEffectInfo)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

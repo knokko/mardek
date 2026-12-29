@@ -2,23 +2,29 @@ package com.github.knokko.bitser.connection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class BitStructListConnectionView<T> extends BitConnectionView {
 
-	public final BitStructProtocol elementsProtocol;
-	public final BitFlatStructView flatView;
+	public final Class<T> elementsBaseClass;
+	public final BitFlatClassView flatView;
 	private final List<BitStructConnectionView> elementsViews = new ArrayList<>();
 	private int numOperations;
 
 	private boolean closedRegistration;
 
-	public BitStructListConnectionView(int viewID, BitStructProtocol elementsProtocol, BitFlatStructView flatView) {
+	public BitStructListConnectionView(int viewID, Class<T> elementsBaseClass, BitFlatClassView flatView) {
 		super(viewID);
+		this.elementsBaseClass = Objects.requireNonNull(elementsBaseClass);
 		this.flatView = flatView;
-		this.elementsProtocol = elementsProtocol;
-		if (flatView != null && flatView.protocol != elementsProtocol) {
-			throw new IllegalArgumentException("flatView.protocol must be elementsProtocol");
+		if (flatView != null && flatView.baseClass != elementsBaseClass) {
+			throw new IllegalArgumentException("flatView.baseClass must be elementsBaseClass");
 		}
+	}
+
+	public BitStructListConnectionView(int viewID, BitFlatStructView flatView) {
+		//noinspection unchecked
+		this(viewID, (Class<T>) flatView.protocol.objectClass, new BitFlatClassView(flatView.protocol.objectClass, flatView));
 	}
 
 	private void assertRegistrationIsOpen() {
@@ -65,12 +71,12 @@ public class BitStructListConnectionView<T> extends BitConnectionView {
 			BitServerContext context, Object targetObject, String elementsReferenceLabel, String referenceTargetLabel
 	) {
 		return new BitServerStructListController<>(
-				context, (List<?>) targetObject, elementsProtocol, referenceTargetLabel
+				context, (List<?>) targetObject, elementsBaseClass, referenceTargetLabel
 		);
 	}
 
 	@Override
 	public String toString() {
-		return "BitStructListConnectionView(" + localId + ", " + elementsProtocol + ")";
+		return "BitStructListConnectionView(" + localId + ", " + elementsBaseClass + ")";
 	}
 }

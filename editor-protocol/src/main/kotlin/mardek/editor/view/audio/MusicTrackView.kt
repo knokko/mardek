@@ -23,7 +23,7 @@ object MusicTrackView {
 		nameOnly.markSimpleField(null, "displayName")
 		nameOnly.finishRegistration()
 
-		flatList = BitStructListConnectionView(2, nameOnly.protocol, nameOnly)
+		flatList = BitStructListConnectionView(2, nameOnly)
 		flatList.finishRegistration()
 
 		full.markSimpleField(null, "displayName", true, true)
@@ -35,7 +35,7 @@ object MusicTrackView {
 		)
 		full.finishRegistration()
 
-		mainList = BitStructListConnectionView(1, full.protocol, null)
+		mainList = BitStructListConnectionView(1, MusicTrack::class.java, null)
 		mainList.addElementsView(full)
 		operationAdd = mainList.addOperation()
 		mainList.finishRegistration()

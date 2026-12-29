@@ -21,7 +21,7 @@ public class BitServerStructListController<T> extends BitServerController {
 	);
 
 	public final List<T> structList;
-	final BitStructProtocol elementsProtocol;
+	final Class<?> elementsBaseClass;
 	private final String elementsReferenceTargetLabel;
 	final List<BitStructListConnectionView<T>> views = new ArrayList<>();
 	final List<BitStructConnectionView> elementsViews = new ArrayList<>();
@@ -33,11 +33,11 @@ public class BitServerStructListController<T> extends BitServerController {
 
 	public BitServerStructListController(
 			BitServerContext context, List<T> structList,
-			BitStructProtocol elementsProtocol, String elementsReferenceTargetLabel
+			Class<?> elementsBaseClass, String elementsReferenceTargetLabel
 	) {
 		super(context);
 		this.structList = structList;
-		this.elementsProtocol = elementsProtocol;
+		this.elementsBaseClass = elementsBaseClass;
 		this.elementsReferenceTargetLabel = elementsReferenceTargetLabel;
 
 		var flatUpdateThread = new Thread(this::runFlatUpdateThread);
@@ -127,8 +127,8 @@ public class BitServerStructListController<T> extends BitServerController {
 	boolean addViewIfNotPresent(BitConnectionView view) {
 		@SuppressWarnings("unchecked")
 		var listView = (BitStructListConnectionView<T>) view;
-		if (listView.elementsProtocol != elementsProtocol) {
-			throw new IllegalArgumentException("Protocol mismatch: " + elementsProtocol + " vs " + listView.elementsProtocol);
+		if (listView.elementsBaseClass != elementsBaseClass) {
+			throw new IllegalArgumentException("Protocol mismatch: " + elementsBaseClass + " vs " + listView.elementsBaseClass);
 		}
 
 		if (views.contains(listView)) return false;

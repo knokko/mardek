@@ -29,6 +29,11 @@ import mardek.editor.server.operation.particle.OperationCreateParticleSprite
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterLinear
 import mardek.editor.server.operation.particle.OperationMakeParticleEmitterRadial
 import mardek.editor.server.operation.particle.OperationToggleParticleInheritance
+import mardek.editor.server.operation.skill.OperationCreateActiveSkill
+import mardek.editor.server.operation.skill.OperationCreatePassiveSkill
+import mardek.editor.server.operation.skill.OperationCreateReactionSkill
+import mardek.editor.server.operation.skill.OperationCreateSkillClass
+import mardek.editor.server.operation.skill.OperationToggleActiveSkillDamage
 import mardek.editor.server.operation.stats.OperationCreateCreatureType
 import mardek.editor.server.operation.stats.OperationCreateCreatureTypeBonus
 import mardek.editor.server.operation.stats.OperationCreateEffectResistance
@@ -50,6 +55,10 @@ import mardek.editor.view.inventory.ItemView
 import mardek.editor.view.particle.ParticleEmitterView
 import mardek.editor.view.particle.ParticleSpriteView
 import mardek.editor.view.particle.ParticleView
+import mardek.editor.view.skills.ActiveSkillView
+import mardek.editor.view.skills.PassiveSkillView
+import mardek.editor.view.skills.ReactionSkillView
+import mardek.editor.view.skills.SkillClassView
 import mardek.editor.view.stats.CreatureTypeBonusView
 import mardek.editor.view.stats.CreatureTypeView
 import mardek.editor.view.stats.EffectResistanceView
@@ -98,6 +107,12 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(EffectResistanceView.operationRemove) { OperationRemoveElement<EffectResistance>() }
 	operationRegistry.implement(PossibleStatusEffectView.operationAdd, ::OperationCreatePossibleStatusEffect)
 	operationRegistry.implement(PossibleStatusEffectView.operationRemove) { OperationRemoveElement<PossibleStatusEffect>() }
+
+	operationRegistry.implement(SkillClassView.operationAdd, ::OperationCreateSkillClass)
+	operationRegistry.implement(ActiveSkillView.operationAdd, ::OperationCreateActiveSkill)
+	operationRegistry.implement(ActiveSkillView.operationToggleDamage, ::OperationToggleActiveSkillDamage)
+	operationRegistry.implement(ReactionSkillView.operationAdd, ::OperationCreateReactionSkill)
+	operationRegistry.implement(PassiveSkillView.operationAdd, ::OperationCreatePassiveSkill)
 
 	operationRegistry.implement(ParticleSpriteView.operationAdd, ::OperationCreateParticleSprite)
 	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)
