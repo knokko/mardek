@@ -27,6 +27,7 @@ public class BitServerStructListController<T> extends BitServerController {
 	final List<BitStructConnectionView> elementsViews = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
 	private final Set<Class<?>> subscribedForClassChanges = new HashSet<>();
+	private final Set<Class<?>> subscribedForClassCollectionChanges = new HashSet<>();
 	private final Semaphore hasFlatUpdatesSemaphore = new Semaphore(0);
 
 	private volatile boolean isClosed;
@@ -145,6 +146,11 @@ public class BitServerStructListController<T> extends BitServerController {
 					context.changeNotifier().subscribe(hasFlatUpdatesSemaphore, relevantClass);
 				}
 			}
+			for (var relevantClass : listView.flatView.getInvolvedCollectionClasses()) {
+				if (subscribedForClassCollectionChanges.add(relevantClass)) {
+					context.changeNotifier().subscribeForCollections(hasFlatUpdatesSemaphore, relevantClass);
+				}
+			}
 		}
 
 		return true;
@@ -175,6 +181,7 @@ public class BitServerStructListController<T> extends BitServerController {
 					context, structList, elementsViews, null, elementsReferenceTargetLabel
 			);
 			hasFlatUpdatesSemaphore.release();
+			context.changeNotifier().notifyForCollections(elementsBaseClass);
 		} finally {
 			context.globalLock().readLock().unlock();
 		}

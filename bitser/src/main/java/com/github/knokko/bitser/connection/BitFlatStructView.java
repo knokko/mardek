@@ -9,7 +9,9 @@ public class BitFlatStructView {
 	public final BitStructProtocol protocol;
 	private final boolean[] simpleFields;
 	private final BitFlatClassView[] structFields;
+	private final BitFlatClassView[] structListFields;
 	private final Set<Class<?>> involvedClasses = new HashSet<>();
+	private final Set<Class<?>> involvedCollectionClasses = new HashSet<>();
 
 	private boolean finishedRegistration;
 
@@ -17,6 +19,7 @@ public class BitFlatStructView {
 		this.protocol = protocol;
 		this.simpleFields = new boolean[protocol.getNumFields()];
 		this.structFields = new BitFlatClassView[protocol.getNumFields()];
+		this.structListFields = new BitFlatClassView[protocol.getNumFields()];
 		involvedClasses.add(protocol.objectClass);
 	}
 
@@ -49,6 +52,28 @@ public class BitFlatStructView {
 		markStructField(declaringClass, fieldName, new BitFlatClassView(childView.protocol.objectClass, childView));
 	}
 
+	public void markStructListField(Class<?> declaringClass, String fieldName, BitFlatClassView childView) {
+		assertRegistrationIsOpen();
+
+		int fieldID = protocol.getFieldId(declaringClass, fieldName);
+		var fieldType = protocol.getFieldType(fieldID);
+		if (fieldType != BitStructProtocol.FieldType.STRUCT_LIST) {
+			throw new IllegalArgumentException(fieldName + " of " + declaringClass + " is not a struct list field");
+		}
+		if (structListFields[fieldID] != null) {
+			throw new IllegalStateException("Field " + fieldName + " is already a struct list");
+		}
+		structListFields[fieldID] = childView;
+
+		involvedClasses.addAll(childView.getInvolvedClasses());
+		involvedCollectionClasses.add(childView.baseClass);
+		involvedCollectionClasses.addAll(childView.getInvolvedCollectionClasses());
+	}
+
+	public void markStructListField(Class<?> declaringClass, String fieldName, BitFlatStructView childView) {
+		markStructListField(declaringClass, fieldName, new BitFlatClassView(childView.protocol.objectClass, childView));
+	}
+
 	public void markAllSimpleFields() {
 		assertRegistrationIsOpen();
 
@@ -79,7 +104,7 @@ public class BitFlatStructView {
 	}
 
 	public boolean isUsed(int fieldID) {
-		return isSimple(fieldID) || getStructOrNull(fieldID) != null;
+		return isSimple(fieldID) || getStructOrNull(fieldID) != null || getStructListOrNull(fieldID) != null;
 	}
 
 	public boolean isSimple(int fieldID) {
@@ -92,8 +117,18 @@ public class BitFlatStructView {
 		return structFields[fieldID];
 	}
 
+	public BitFlatClassView getStructListOrNull(int fieldID) {
+		assertRegistrationIsClosed();
+		return structListFields[fieldID];
+	}
+
 	public Set<Class<?>> getInvolvedClasses() {
 		assertRegistrationIsClosed();
 		return Collections.unmodifiableSet(involvedClasses);
+	}
+
+	public Set<Class<?>> getInvolvedCollectionClasses() {
+		assertRegistrationIsClosed();
+		return Collections.unmodifiableSet(involvedCollectionClasses);
 	}
 }

@@ -49,4 +49,12 @@ public class BitFlatClassView {
 		}
 		return involvedClasses;
 	}
+
+	public Set<Class<?>> getInvolvedCollectionClasses() {
+		var involvedClasses = new HashSet<Class<?>>();
+		for (var supported : supportedStructs) {
+			involvedClasses.addAll(supported.getInvolvedCollectionClasses());
+		}
+		return involvedClasses;
+	}
 }

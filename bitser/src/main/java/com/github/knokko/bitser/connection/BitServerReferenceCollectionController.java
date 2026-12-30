@@ -26,6 +26,7 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 	final List<BitReferenceCollectionConnectionView> views = new ArrayList<>();
 	final List<Connection> connections = new ArrayList<>();
 	private final Set<Class<?>> subscribedForClassChanges = new HashSet<>();
+	private final Set<Class<?>> subscribedForClassCollectionChanges = new HashSet<>();
 	private final Semaphore hasUpdatesSemaphore = new Semaphore(0);
 
 	private volatile boolean isClosed;
@@ -138,6 +139,12 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 		for (var relevantClass : listView.elementsView.getInvolvedClasses()) {
 			if (subscribedForClassChanges.add(relevantClass)) {
 				context.changeNotifier().subscribe(hasUpdatesSemaphore, relevantClass);
+			}
+		}
+
+		for (var relevantClass : listView.elementsView.getInvolvedCollectionClasses()) {
+			if (subscribedForClassCollectionChanges.add(relevantClass)) {
+				context.changeNotifier().subscribeForCollections(hasUpdatesSemaphore, relevantClass);
 			}
 		}
 
@@ -266,9 +273,13 @@ public class BitServerReferenceCollectionController<T> extends BitServerControll
 								//noinspection unchecked
 								referenceCollection.add((T) target);
 								hasUpdatesSemaphore.release();
+								context.changeNotifier().notifyForCollections(elementsBaseClass);
 							}
 
-							if (!isAddition && alreadyHad) hasUpdatesSemaphore.release();
+							if (!isAddition && alreadyHad) {
+								hasUpdatesSemaphore.release();
+								context.changeNotifier().notifyForCollections(elementsBaseClass);
+							}
 						}
 					} finally {
 						context.globalLock().readLock().unlock();
