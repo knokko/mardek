@@ -36,7 +36,7 @@ class AnimationContext(
 ) {
 	val stack = mutableListOf(TransformStackEntry(
 		parentMatrix, parentColorTransform,
-		null, combat?.rootSkin,
+		null, combat?.rootSkin ?: "",
 		null, Matrix3x2f(),
 		if (animationDuration == Duration.ZERO) 0f else ((
 				timing.elapsedTimeSince(referenceTime) % animationDuration
@@ -50,7 +50,7 @@ class CombatantAnimationContext(
 	val meleeElement: Element?,
 	val magicElement: Element?,
 	val isMoving: Boolean,
-	val rootSkin: String?,
+	val rootSkin: String,
 	val weaponName: String?,
 	val shieldName: String?,
 	val renderInfo: CombatantRenderInfo,
@@ -60,7 +60,7 @@ class TransformStackEntry(
 	val matrix: Matrix3x2f,
 	val colors: ColorTransform?,
 	val special: SpecialAnimationNode?,
-	val skin: String?,
+	val skin: String,
 	val mask: AnimationMask?,
 	val maskMatrix: Matrix3x2f,
 

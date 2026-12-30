@@ -115,7 +115,7 @@ internal fun importAnimationNode(
 		}
 	}
 
-	var selectSkin: String? = null
+	var selectSkin = ""
 	if (exportName == "torchlist" || childID == 516) {
 		selectSkin = "orange"
 		animationColor = ColorTransform(
@@ -153,7 +153,7 @@ internal fun importAnimationNode(
 		}
 	}
 
-	if (selectSkin != null) selectSkin = selectSkin.lowercase(Locale.ROOT)
+	selectSkin = selectSkin.lowercase(Locale.ROOT)
 	return AnimationNode(
 		depth = tag.depth,
 		animation = animation,

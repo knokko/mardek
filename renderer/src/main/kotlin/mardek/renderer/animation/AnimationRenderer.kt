@@ -52,7 +52,7 @@ internal fun renderCutsceneAnimation(frames: ReferenceLazyBits<AnimationFrames>,
 		sprite = null,
 		matrix = null,
 		color = null,
-		selectSkin = null,
+		selectSkin = "",
 		special = null,
 		mask = AnimationMask(emptyArray()),
 		particleEmitters = emptyArray(),
@@ -268,7 +268,7 @@ private fun renderAnimationNode(node: AnimationNode, context: AnimationContext) 
 
 				context.stack.add(TransformStackEntry(
 					globalMatrix, colorTransform,
-					special, node.selectSkin ?: context.stack.last().skin,
+					special, node.selectSkin.ifEmpty { context.stack.last().skin },
 					mask, maskMatrix, animationProgress
 				))
 				renderAnimationFrame(frame, context)
@@ -391,8 +391,8 @@ private fun chooseSkin(
 	}
 
 	var animation = skinned.skins[""]?.get()
-	val expectedSkin = node.selectSkin ?: context.stack.last().skin
-	if (expectedSkin != null) animation = skinned.skins[expectedSkin]?.get()
+	val expectedSkin = node.selectSkin.ifEmpty { context.stack.last().skin }
+	if (expectedSkin.isNotEmpty()) animation = skinned.skins[expectedSkin]?.get()
 
 	if (animation == null) animation = skinned.skins["d"]?.get()
 	if (animation == null) animation = skinned.skins[""]?.get()

@@ -180,7 +180,7 @@ internal fun importMonsters(content: Content, playerModelMapping: MutableMap<Str
 		importedMonsters.skins.remove(blacklisted)
 	}
 
-	var skin: String? = null
+	var skin = ""
 	var rootMatrix: AnimationMatrix? = null
 	for ((combatantName, rawCombatantAnimations) in importedMonsters.skins) {
 		val monsterScripts = context.scriptMapping[parseInt(battleTag.uniqueId)]!![combatantName] ?: emptyList()

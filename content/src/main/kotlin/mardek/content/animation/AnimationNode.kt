@@ -51,10 +51,10 @@ class AnimationNode(
 
 	/**
 	 * When the animation renderer encounters a `SkinnedAnimation`, it will choose the `selectSkin` of the closest
-	 * ancestor with a non-null `selectSkin` as skin.
+	 * ancestor with a non-empty `selectSkin` as skin.
 	 */
-	@BitField(id = 4, optional = true)
-	val selectSkin: String?,
+	@BitField(id = 4)
+	val selectSkin: String,
 
 	/**
 	 * When not null, this animation node has special rules
@@ -85,7 +85,7 @@ class AnimationNode(
 		val result = StringBuilder("AnimationNode(depth=$depth")
 		if (animation != null) result.append(", animation=$animation")
 		if (sprite != null) result.append(", sprite=$sprite")
-		if (selectSkin != null) result.append(", skin=$selectSkin")
+		if (selectSkin.isNotEmpty()) result.append(", skin=$selectSkin")
 		if (particleEmitters.isNotEmpty()) result.append(", #particles=${particleEmitters.size}")
 		result.append(")")
 		return result.toString()

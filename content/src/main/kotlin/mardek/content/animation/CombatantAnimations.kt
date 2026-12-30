@@ -25,12 +25,15 @@ class CombatantAnimations(
 	val skeleton: CombatantSkeleton,
 
 	/**
-	 * The skin of the monster, if applicable. Skins are mostly meaningful when multiple monsters share the same
-	 * skeleton.
+	 * The skin of the monster, or the empty string if not applicable.
+	 * Skins are mostly meaningful when multiple monsters share the same skeleton.
 	 */
-	@BitField(id = 1, optional = true)
-	val skin: String?,
+	@BitField(id = 1)
+	val skin: String,
 
+	/**
+	 * The 'root' animation/transformation matrix that is applied *before* the animation matrices of [skeleton]
+	 */
 	@BitField(id = 2)
 	val rootMatrix: AnimationMatrix,
 ) : Serializable {
