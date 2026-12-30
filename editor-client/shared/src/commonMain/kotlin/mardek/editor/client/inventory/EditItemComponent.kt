@@ -30,6 +30,7 @@ import mardek.editor.client.stats.StatModifierList
 import mardek.editor.client.stats.StatModifierRangeList
 import mardek.editor.client.stats.StatusEffectList
 import mardek.editor.view.audio.SoundEffectView
+import mardek.editor.view.characters.PlayableCharacterView
 import mardek.editor.view.stats.ElementView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
@@ -116,7 +117,10 @@ fun EquipmentPropertiesComponent(
 		equipment, "autoEffects", "Auto status effects",
 		350.dp, StatusEffectView.referenceList,
 	) { StatusEffectList(it, context) }
-	// TODO BITSER onlyUser
+	EditComponents.ReferenceDropdownRow(
+		equipment, "onlyUser", "Only usable by", 200.dp,
+		context.content, "playableCharacters", PlayableCharacterView.flatList,
+	) { it.name }
 	EditComponents.IntFieldRow(
 		equipment,
 		"charismaticPerformanceChance",

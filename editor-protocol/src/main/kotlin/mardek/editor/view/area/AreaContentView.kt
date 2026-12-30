@@ -11,7 +11,7 @@ object AreaContentView {
 	init {
 		full.markStructListField(
 			null, "characterSprites",
-			listOf(DirectionalSpritesView.mainList), true,
+			listOf(DirectionalSpritesView.mainList, DirectionalSpritesView.flatList), true,
 		)
 		full.finishRegistration()
 	}

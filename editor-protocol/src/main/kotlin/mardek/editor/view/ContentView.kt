@@ -6,6 +6,7 @@ import mardek.content.Content
 import mardek.editor.view.area.AreaContentView
 import mardek.editor.view.audio.AudioContentView
 import mardek.editor.view.battle.BattleContentView
+import mardek.editor.view.characters.PlayableCharacterView
 import mardek.editor.view.inventory.ItemsContentView
 import mardek.editor.view.portrait.PortraitContentView
 import mardek.editor.view.skills.SkillsContentView
@@ -27,6 +28,10 @@ object ContentView {
 		content.markChildStructField(null, "skills", listOf(SkillsContentView.full), true)
 		content.markChildStructField(null, "stats", listOf(StatsContentView.statsContent), true)
 		content.markChildStructField(null, "ui", listOf(UiSpritesView.all), true)
+		content.markStructListField(
+			null, "playableCharacters",
+			listOf(PlayableCharacterView.mainList, PlayableCharacterView.flatList), true,
+		)
 		content.finishRegistration()
 	}
 }

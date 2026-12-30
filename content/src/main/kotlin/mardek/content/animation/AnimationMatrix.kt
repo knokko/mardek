@@ -62,7 +62,6 @@ class AnimationMatrix(
 	)
 	val scaleY: Float,
 ) : Serializable {
-	constructor() : this(0f, 0f, 0f, 0f, 0f, 0f)
 
 	companion object {
 		val DEFAULT = AnimationMatrix(

@@ -14,6 +14,7 @@ import mardek.content.inventory.ItemType
 import mardek.content.inventory.WeaponProperties
 import mardek.content.stats.Element
 import mardek.editor.view.audio.SoundEffectView
+import mardek.editor.view.characters.PlayableCharacterView
 import mardek.editor.view.particle.ParticleView
 import mardek.editor.view.skills.SkillsContentView
 import mardek.editor.view.sprite.KimSpriteView
@@ -134,6 +135,10 @@ object ItemView {
 		equipment.markReferenceCollectionField(
 			null, "autoEffects",
 			listOf(StatusEffectView.referenceList), true,
+		)
+		equipment.markStructReferenceField(
+			null, "onlyUser",
+			listOf(PlayableCharacterView.nameOnlyReference), true, true,
 		)
 		equipment.markChildStructField(
 			null, "gem",

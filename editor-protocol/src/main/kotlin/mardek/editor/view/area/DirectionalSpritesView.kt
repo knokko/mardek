@@ -12,6 +12,9 @@ object DirectionalSpritesView {
 	val full = BitStructConnectionView(
 		1, BITSER.getProtocol(DirectionalSprites::class.java)
 	)
+	val nameOnlyReference = BitStructConnectionView(
+		2, BITSER.getProtocol(DirectionalSprites::class.java)
+	)
 	val mainList = BitStructListConnectionView(
 		1, DirectionalSprites::class.java, null
 	)
@@ -31,6 +34,9 @@ object DirectionalSpritesView {
 		val flatNameOnly = BitFlatStructView(full.protocol)
 		flatNameOnly.markSimpleField(null, "name")
 		flatNameOnly.finishRegistration()
+
+		nameOnlyReference.markSimpleField(null, "name", true, false)
+		nameOnlyReference.finishRegistration()
 
 		flatList = BitStructListConnectionView(2, flatNameOnly)
 		flatList.finishRegistration()

@@ -14,6 +14,9 @@ import mardek.editor.view.ui.FontsView
 object PortraitInfoView {
 
 	val full = BitStructConnectionView(1, BITSER.getProtocol(PortraitInfo::class.java))
+	val nameOnlyReference = BitStructConnectionView(
+		2, BITSER.getProtocol(PortraitInfo::class.java)
+	)
 	val list: BitStructListConnectionView<PortraitInfo>
 
 	val operationAdd: BitStructListOperation<PortraitInfo>
@@ -42,6 +45,9 @@ object PortraitInfoView {
 		)
 		operationToggleVoiceStyle = full.addOperation()
 		full.finishRegistration()
+
+		nameOnlyReference.markSimpleField(null, "flashName", true, false)
+		nameOnlyReference.finishRegistration()
 
 		val flatName = BitFlatStructView(BITSER.getProtocol(PortraitInfo::class.java))
 		flatName.markSimpleField(null, "flashName")
