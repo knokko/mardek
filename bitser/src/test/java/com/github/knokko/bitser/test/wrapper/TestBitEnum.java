@@ -3,6 +3,7 @@ package com.github.knokko.bitser.test.wrapper;
 import com.github.knokko.bitser.BitEnum;
 import com.github.knokko.bitser.BitStruct;
 import com.github.knokko.bitser.exceptions.InvalidBitFieldException;
+import com.github.knokko.bitser.exceptions.InvalidBitValueException;
 import com.github.knokko.bitser.field.BitField;
 import com.github.knokko.bitser.field.EnumField;
 import com.github.knokko.bitser.field.IntegerField;
@@ -167,11 +168,11 @@ public class TestBitEnum {
 		Bitser bitser = new Bitser();
 		byte[] bytes = bitser.toBytes(new DirectionStruct());
 
-		String errorMessage = assertThrows(InvalidBitFieldException.class, () -> bitser.fromBytes(
+		String errorMessage = assertThrows(InvalidBitValueException.class, () -> bitser.fromBytes(
 				MissingDirectionStruct.class, bytes
 		)).getMessage();
-		assertContains(errorMessage, "Missing enum ordinal 3");
-		assertContains(errorMessage, "-> direction");
+		assertContains(errorMessage, "MissingDirectionStruct");
+		assertContains(errorMessage, "-> direction: 3 exceeds 2");
 	}
 
 	@BitStruct(backwardCompatible = false)

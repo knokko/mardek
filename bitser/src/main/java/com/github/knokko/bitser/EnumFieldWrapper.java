@@ -101,9 +101,6 @@ class EnumFieldWrapper extends BitFieldWrapper {
 		if (field.type == null) return ordinal;
 
 		Object[] constants = field.type.getEnumConstants();
-		if (ordinal >= constants.length) {
-			throw new InvalidBitFieldException("Missing enum ordinal " + ordinal + " in " + field.type);
-		}
 		return constants[ordinal];
 	}
 

@@ -425,7 +425,11 @@ public class IntegerBitser {
 			value |= (long) (input.read(8)) << startBit;
 		}
 		value |= (long) (input.read(numBits - startBit)) << startBit;
-		return value + minValue;
+		value += minValue;
+		if (value > maxValue) {
+			throw new InvalidBitValueException(value + " exceeds " + maxValue);
+		}
+		return value;
 	}
 
 	/**
