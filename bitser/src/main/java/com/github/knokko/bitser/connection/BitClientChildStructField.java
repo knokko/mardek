@@ -85,10 +85,14 @@ class BitClientChildStructField extends BitClientField {
 		}
 
 		return subscribeControllerID(controllerID -> {
-			var childStream = streamFactory.createStream(controllerID, childView.localId);
-			updateChildStruct.accept(new BitClientStruct(
-					childView, childStream, streamFactory, controllerID
-			));
+			if (controllerID == NULL_CONTROLLER_ID) {
+				updateChildStruct.accept(null);
+			} else {
+				var childStream = streamFactory.createStream(controllerID, childView.localId);
+				updateChildStruct.accept(new BitClientStruct(
+						childView, childStream, streamFactory, controllerID
+				));
+			}
 		});
 	}
 

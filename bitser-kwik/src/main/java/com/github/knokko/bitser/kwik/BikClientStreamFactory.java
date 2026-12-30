@@ -26,6 +26,9 @@ class BikClientStreamFactory implements BitClientStream.Factory {
 
 	@Override
 	public BitClientStream createStream(long controllerID, int viewID) {
+		if (controllerID < 0) {
+			throw new IllegalArgumentException("Invalid controller ID " + controllerID);
+		}
 		return new BikClientStream(() -> requestActualStream(controllerID, viewID), this);
 	}
 
@@ -58,6 +61,9 @@ class BikClientStreamFactory implements BitClientStream.Factory {
 			int streamID = nextStreamID.incrementAndGet();
 			try {
 				mainOutput.writeInt(streamID);
+				if (controllerID < 0L) {
+					throw new IllegalArgumentException("Invalid controller ID " + controllerID);
+				}
 				mainOutput.writeLong(controllerID);
 				mainOutput.writeInt(viewID);
 				mainOutput.flush();

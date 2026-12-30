@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import static com.github.knokko.bitser.connection.ConnectionHelper.INVALID_CONTROLLER_ID;
+import static com.github.knokko.bitser.connection.ConnectionHelper.NULL_CONTROLLER_ID;
 
 class BitClientStructListField extends BitClientField {
 
@@ -38,15 +39,20 @@ class BitClientStructListField extends BitClientField {
 
 	private void notifyListeners() {
 		for (var listener : listeners) {
-			var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
 			//noinspection unchecked
 			var objectListener = (Listener<Object>) listener;
-			//noinspection unchecked
-			objectListener.callback.accept(new BitClientStructList<>(
-					(BitStructListConnectionView<Object>) listener.view,
-					streamFactory,
-					childStream
-			));
+
+			if (serverControllerID == NULL_CONTROLLER_ID) {
+				objectListener.callback.accept(null);
+			} else {
+				var childStream = streamFactory.createStream(serverControllerID, listener.view.localId);
+				//noinspection unchecked
+				objectListener.callback.accept(new BitClientStructList<>(
+						(BitStructListConnectionView<Object>) listener.view,
+						streamFactory,
+						childStream
+				));
+			}
 		}
 	}
 
@@ -75,6 +81,9 @@ class BitClientStructListField extends BitClientField {
 		listeners.add(listener);
 
 		if (serverControllerID != INVALID_CONTROLLER_ID) {
+			if (serverControllerID == NULL_CONTROLLER_ID) {
+				throw new IllegalStateException("Encountered NULL_CONTROLLER_ID");
+			}
 			var childViews = Objects.requireNonNull(view.getStructListViewsOrNull(fieldID));
 			if (!childViews.contains(listView)) {
 				throw new IllegalArgumentException("Unexpected view " + listView + "; expected one of " + childViews);
