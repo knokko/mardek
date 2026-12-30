@@ -237,6 +237,8 @@ object TestReactionSounds {
 			prepareReactionMasterySound(instance, state, reactionChallenge, updateContext, "disabled")
 
 			assertNotNull(updateContext.soundQueue.take()) // either "punch" or "miss"
+			val critOrNull = updateContext.soundQueue.take()
+			assertTrue(critOrNull == null || critOrNull === content.audio.fixedEffects.battle.critical)
 			assertNull(updateContext.soundQueue.take())
 		}
 	}
