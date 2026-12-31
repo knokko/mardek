@@ -31,7 +31,7 @@ fun EditResistancesComponent(parent: BitClientStruct, fieldName: String, context
 		) { EffectResistanceList(it, context) }
 	}
 
-	ChildStruct(mutateScope, parent, null, fieldName, ResistancesView.view) {
+	ChildStruct(mutateScope, parent, null, fieldName, ResistancesView.full) {
 		resistances = it
 	}
 }

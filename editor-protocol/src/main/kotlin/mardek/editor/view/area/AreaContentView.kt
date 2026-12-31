@@ -13,6 +13,10 @@ object AreaContentView {
 			null, "characterSprites",
 			listOf(DirectionalSpritesView.mainList, DirectionalSpritesView.flatList), true,
 		)
+		full.markStructListField(
+			null, "objectSprites",
+			listOf(ObjectSpritesView.mainList, ObjectSpritesView.flatList), true,
+		)
 		full.finishRegistration()
 	}
 }

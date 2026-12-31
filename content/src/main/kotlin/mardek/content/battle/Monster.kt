@@ -146,7 +146,7 @@ class Monster(
 	val plotLoot: ArrayList<PotentialPlotItem>,
 
 	/**
-	 * The dreamstones that this monster may drop after it has been slain in combat.
+	 * The dreamstones that this monster will drop after it has been slain in combat.
 	 */
 	@BitField(id = 15)
 	@ReferenceField(stable = false, label = "dreamstones")

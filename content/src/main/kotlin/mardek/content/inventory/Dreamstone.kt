@@ -23,7 +23,7 @@ class Dreamstone(
 	val index: Int,
 
 	/**
-	 * The unique ID of the dreamstone, which is use for (de)serialization.
+	 * The unique ID of the dreamstone, which is used for (de)serialization.
 	 */
 	@BitField(id = 1)
 	@StableReferenceFieldId

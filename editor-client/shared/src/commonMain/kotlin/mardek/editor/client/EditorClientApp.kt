@@ -10,6 +10,7 @@ import mardek.editor.EDITOR_APPLICATION_PROTOCOL_NAME
 import mardek.editor.client.area.AreaContentTabs
 import mardek.editor.client.audio.AudioContentTabs
 import mardek.editor.client.audio.EditorAudioPlayer
+import mardek.editor.client.battle.BattleContentTabs
 import mardek.editor.client.characters.CharactersContentTabs
 import mardek.editor.view.EditorView
 import mardek.editor.client.component.tracking.ChildStruct
@@ -111,6 +112,7 @@ private fun InnerApp(
             ItemsContentTabs(context, currentTab)
             AreaContentTabs(context, currentTab)
             SkillsContentTabs(context, currentTab)
+            BattleContentTabs(context, currentTab)
             CharactersContentTabs(context, currentTab)
             ParticleTabs(context, currentTab)
             PortraitContentTabs(context, currentTab)

@@ -6,17 +6,17 @@ import mardek.content.stats.Resistances
 
 object ResistancesView {
 
-	val view = BitStructConnectionView(1, BITSER.getProtocol(Resistances::class.java))
+	val full = BitStructConnectionView(1, BITSER.getProtocol(Resistances::class.java))
 
 	init {
-		view.markStructListField(
+		full.markStructListField(
 			null, "elements",
 			listOf(ElementalResistanceView.list), true,
 		)
-		view.markStructListField(
+		full.markStructListField(
 			null, "effects",
 			listOf(EffectResistanceView.list), true,
 		)
-		view.finishRegistration()
+		full.finishRegistration()
 	}
 }

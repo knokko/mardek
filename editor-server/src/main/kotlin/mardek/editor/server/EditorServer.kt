@@ -2,6 +2,12 @@ package mardek.editor.server
 
 import com.github.knokko.bitser.connection.BitServerOperationRegistry
 import com.github.knokko.bitser.kwik.BikServer
+import mardek.content.battle.CounterAttack
+import mardek.content.battle.ElementalShiftResistanceEntry
+import mardek.content.battle.PotentialItem
+import mardek.content.battle.PotentialPlotItem
+import mardek.content.battle.StrategyEntry
+import mardek.content.battle.StrategyPool
 import mardek.content.particle.ParticleEmitter
 import mardek.content.stats.CreatureTypeBonus
 import mardek.content.stats.EffectResistance
@@ -21,12 +27,21 @@ import mardek.editor.server.operation.inventory.OperationCreatePotion
 import mardek.editor.server.operation.inventory.OperationCreateSimpleItem
 import mardek.editor.server.operation.inventory.OperationCreateWeapon
 import mardek.editor.server.operation.OperationSyncForExport
+import mardek.editor.server.operation.battle.OperationCreateCounterAttack
 import mardek.editor.server.operation.area.OperationCreateDirectionalSprites
+import mardek.editor.server.operation.area.OperationCreateObjectSprites
 import mardek.editor.server.operation.audio.OperationCreateMusicCategory
 import mardek.editor.server.operation.audio.OperationCreateMusicTrack
 import mardek.editor.server.operation.audio.OperationCreateSoundEffect
+import mardek.editor.server.operation.battle.OperationCreateElementalShiftResistanceEntry
+import mardek.editor.server.operation.battle.OperationCreateMonster
+import mardek.editor.server.operation.battle.OperationCreatePotentialItem
+import mardek.editor.server.operation.battle.OperationCreatePotentialPlotItem
+import mardek.editor.server.operation.battle.OperationCreateStrategyEntry
+import mardek.editor.server.operation.battle.OperationCreateStrategyPool
 import mardek.editor.server.operation.characters.OperationCreateCharacterClass
 import mardek.editor.server.operation.inventory.OperationCreateEquipmentSlot
+import mardek.editor.server.operation.inventory.OperationCreatePlotItem
 import mardek.editor.server.operation.particle.OperationCreateParticle
 import mardek.editor.server.operation.particle.OperationCreateParticleEmitter
 import mardek.editor.server.operation.particle.OperationCreateParticleSprite
@@ -54,13 +69,22 @@ import mardek.editor.server.operation.stats.OperationToggleDamagePerTurn
 import mardek.editor.server.operation.stats.OperationToggleDamageWhileWalking
 import mardek.editor.server.operation.stats.OperationToggleSkipTurn
 import mardek.editor.view.area.DirectionalSpritesView
+import mardek.editor.view.area.ObjectSpritesView
 import mardek.editor.view.audio.MusicCategoryView
 import mardek.editor.view.audio.MusicTrackView
 import mardek.editor.view.audio.SoundEffectView
+import mardek.editor.view.battle.CounterAttackView
+import mardek.editor.view.battle.ElementalShiftResistanceEntryView
+import mardek.editor.view.battle.MonsterView
+import mardek.editor.view.battle.PotentialItemView
+import mardek.editor.view.battle.PotentialPlotItemView
+import mardek.editor.view.battle.StrategyEntryView
+import mardek.editor.view.battle.StrategyPoolView
 import mardek.editor.view.characters.CharacterClassView
 import mardek.editor.view.inventory.EquipmentSlotView
 import mardek.editor.view.inventory.ItemTypeView
 import mardek.editor.view.inventory.ItemView
+import mardek.editor.view.inventory.PlotItemView
 import mardek.editor.view.particle.ParticleEmitterView
 import mardek.editor.view.particle.ParticleSpriteView
 import mardek.editor.view.particle.ParticleView
@@ -97,6 +121,7 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(StatusEffectView.operationToggleSkipTurn, ::OperationToggleSkipTurn)
 
 	operationRegistry.implement(ItemTypeView.operationAdd, ::OperationCreateItemType)
+	operationRegistry.implement(PlotItemView.operationAdd, ::OperationCreatePlotItem)
 	operationRegistry.implement(ItemView.operationAddSimpleItem, ::OperationCreateSimpleItem)
 	operationRegistry.implement(ItemView.operationAddWeapon, ::OperationCreateWeapon)
 	operationRegistry.implement(ItemView.operationAddArmor, ::OperationCreateArmor)
@@ -119,6 +144,7 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(PossibleStatusEffectView.operationRemove) { OperationRemoveElement<PossibleStatusEffect>() }
 
 	operationRegistry.implement(DirectionalSpritesView.operationAdd, ::OperationCreateDirectionalSprites)
+	operationRegistry.implement(ObjectSpritesView.operationAdd, ::OperationCreateObjectSprites)
 
 	operationRegistry.implement(SkillClassView.operationAdd, ::OperationCreateSkillClass)
 	operationRegistry.implement(ActiveSkillView.operationAdd, ::OperationCreateActiveSkill)
@@ -128,6 +154,20 @@ fun main(args: Array<String>) {
 
 	operationRegistry.implement(CharacterClassView.operationAdd, ::OperationCreateCharacterClass)
 	operationRegistry.implement(EquipmentSlotView.operationAdd, ::OperationCreateEquipmentSlot)
+
+	operationRegistry.implement(CounterAttackView.operationAdd, ::OperationCreateCounterAttack)
+	operationRegistry.implement(CounterAttackView.operationRemove) { OperationRemoveElement<CounterAttack>() }
+	operationRegistry.implement(ElementalShiftResistanceEntryView.operationAdd, ::OperationCreateElementalShiftResistanceEntry)
+	operationRegistry.implement(ElementalShiftResistanceEntryView.operationRemove) { OperationRemoveElement<ElementalShiftResistanceEntry>() }
+	operationRegistry.implement(MonsterView.operationAdd, ::OperationCreateMonster)
+	operationRegistry.implement(PotentialItemView.operationAdd, ::OperationCreatePotentialItem)
+	operationRegistry.implement(PotentialItemView.operationRemove) { OperationRemoveElement<PotentialItem>() }
+	operationRegistry.implement(PotentialPlotItemView.operationAdd, ::OperationCreatePotentialPlotItem)
+	operationRegistry.implement(PotentialPlotItemView.operationRemove) { OperationRemoveElement<PotentialPlotItem>() }
+	operationRegistry.implement(StrategyEntryView.operationAdd, ::OperationCreateStrategyEntry)
+	operationRegistry.implement(StrategyEntryView.operationRemove) { OperationRemoveElement<StrategyEntry>() }
+	operationRegistry.implement(StrategyPoolView.operationAdd, ::OperationCreateStrategyPool)
+	operationRegistry.implement(StrategyPoolView.operationRemove) { OperationRemoveElement<StrategyPool>() }
 
 	operationRegistry.implement(ParticleSpriteView.operationAdd, ::OperationCreateParticleSprite)
 	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)

@@ -35,7 +35,7 @@ object PassiveSkillView {
 		)
 		full.markChildStructField(
 			null, "resistances",
-			listOf(ResistancesView.view), true,
+			listOf(ResistancesView.full), true,
 		)
 		full.markReferenceCollectionField(
 			null, "autoEffects",

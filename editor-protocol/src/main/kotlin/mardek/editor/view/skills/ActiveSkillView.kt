@@ -22,6 +22,9 @@ object ActiveSkillView {
 	val full = BitStructConnectionView(
 		1, BITSER.getProtocol(ActiveSkill::class.java)
 	)
+	val nameOnlyReference = BitStructConnectionView(
+		2, BITSER.getProtocol(ActiveSkill::class.java)
+	)
 	val mainList: BitStructListConnectionView<ActiveSkill>
 	val flatList: BitStructListConnectionView<ActiveSkill>
 	val damageView = BitStructConnectionView(
@@ -92,5 +95,8 @@ object ActiveSkillView {
 
 		flatList = BitStructListConnectionView(2, nameOnlyInfo)
 		flatList.finishRegistration()
+
+		nameOnlyReference.markSimpleField(null, "name", true, false)
+		nameOnlyReference.finishRegistration()
 	}
 }

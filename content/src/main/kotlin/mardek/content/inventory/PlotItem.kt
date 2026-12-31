@@ -51,7 +51,5 @@ class PlotItem(
 	val cost: Int?,
 ) : Serializable {
 
-	constructor() : this("", KimSprite(), "", null, null)
-
 	override fun toString() = displayName
 }

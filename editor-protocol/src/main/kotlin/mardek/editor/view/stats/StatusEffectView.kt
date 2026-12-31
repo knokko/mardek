@@ -76,7 +76,7 @@ object StatusEffectView {
 			listOf(StatModifierView.list), true,
 		)
 		full.markChildStructField(
-			null, "resistances", listOf(ResistancesView.view), true
+			null, "resistances", listOf(ResistancesView.full), true
 		)
 		full.markChildStructField(
 			null, "damagePerTurn",

@@ -16,6 +16,10 @@ object BattleContentView {
 			listOf(CombatantSkeletonView.list), true,
 		)
 		view.markStructListField(
+			null, "monsters",
+			listOf(MonsterView.mainList), true,
+		)
+		view.markStructListField(
 			null, "particleSprites",
 			listOf(ParticleSpriteView.mainList, ParticleSpriteView.flatList), true,
 		)

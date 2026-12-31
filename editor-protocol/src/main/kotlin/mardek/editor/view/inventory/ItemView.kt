@@ -45,7 +45,9 @@ object ItemView {
 	val consumable = BitStructConnectionView(
 		1, BITSER.getProtocol(ConsumableProperties::class.java)
 	)
-	val list: BitStructListConnectionView<Item>
+	val nameOnlyReference = BitStructConnectionView(1, fullItem.protocol)
+	val mainList: BitStructListConnectionView<Item>
+	val flatList: BitStructListConnectionView<Item>
 
 	val operationAddSimpleItem: BitStructListOperation<Item>
 	val operationAddWeapon: BitStructListOperation<Item>
@@ -130,7 +132,7 @@ object ItemView {
 		)
 		equipment.markChildStructField(
 			null, "resistances",
-			listOf(ResistancesView.view), true,
+			listOf(ResistancesView.full), true,
 		)
 		equipment.markReferenceCollectionField(
 			null, "autoEffects",
@@ -183,14 +185,24 @@ object ItemView {
 		flatItemInfo.markSimpleField(null, "cost")
 		flatItemInfo.finishRegistration()
 
-		list = BitStructListConnectionView(1, flatItemInfo)
-		list.addElementsView(fullItem)
-		operationAddSimpleItem = list.addOperation()
-		operationAddWeapon = list.addOperation()
-		operationAddArmor = list.addOperation()
-		operationAddGem = list.addOperation()
-		operationAddPotion = list.addOperation()
-		operationAddGrenade = list.addOperation()
-		list.finishRegistration()
+		mainList = BitStructListConnectionView(1, flatItemInfo)
+		mainList.addElementsView(fullItem)
+		operationAddSimpleItem = mainList.addOperation()
+		operationAddWeapon = mainList.addOperation()
+		operationAddArmor = mainList.addOperation()
+		operationAddGem = mainList.addOperation()
+		operationAddPotion = mainList.addOperation()
+		operationAddGrenade = mainList.addOperation()
+		mainList.finishRegistration()
+
+		val flatNameOnly = BitFlatStructView(fullItem.protocol)
+		flatNameOnly.markSimpleField(null, "displayName")
+		flatNameOnly.finishRegistration()
+
+		flatList = BitStructListConnectionView(2, flatNameOnly)
+		flatList.finishRegistration()
+
+		nameOnlyReference.markSimpleField(null, "displayName", true, false)
+		nameOnlyReference.finishRegistration()
 	}
 }

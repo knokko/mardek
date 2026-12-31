@@ -17,7 +17,15 @@ object ItemsContentView {
 		)
 		itemsContent.markStructListField(
 			null, "items",
-			listOf(ItemView.list), true
+			listOf(ItemView.mainList, ItemView.flatList), true
+		)
+		itemsContent.markStructListField(
+			null, "plotItems",
+			listOf(PlotItemView.mainList, PlotItemView.flatList), true
+		)
+		itemsContent.markStructListField(
+			null, "dreamstones",
+			listOf(DreamstoneView.list), true
 		)
 		itemsContent.finishRegistration()
 	}
