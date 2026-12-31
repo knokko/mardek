@@ -88,11 +88,17 @@ class TestMonsterImporter {
 
 	private fun getItem(name: String) = content.items.items.find { it.displayName == name }!!
 
-	private fun getStatValue(monster: Monster, name: String) = monster.baseStats[CombatStat.entries.find { it.flashName == name }!!] ?: 0
+	private fun getStatValue(monster: Monster, name: String) = monster.getBaseStatValue(
+		CombatStat.entries.find { it.flashName == name }!!
+	)
 
-	private fun getElementalResistance(monster: Monster, element: String) = monster.resistances.elements.find { it.element.rawName == element }?.modifier ?: 0f
+	private fun getElementalResistance(monster: Monster, element: String) = monster.resistances.elements.find {
+		it.element.rawName == element
+	}?.modifier ?: 0f
 
-	private fun getStatusResistance(monster: Monster, rawName: String) = monster.resistances.effects.find { it.effect.abbreviation == rawName }?.percentage ?: 0
+	private fun getStatusResistance(monster: Monster, rawName: String) = monster.resistances.effects.find {
+		it.effect.abbreviation == rawName
+	}?.percentage ?: 0
 
 	private fun assertBasicAttack(strategy: StrategyEntry) {
 		assertNull(strategy.skill)
@@ -685,7 +691,7 @@ class TestMonsterImporter {
 		assertEquals(arrayListOf(content.stats.statusEffects.find { it.name == "Haste" }!!), stone.initialEffects)
 
 		val fire = content.stats.elements.find { it.rawName == "FIRE" }!!
-		val fireResistances = stone.elementalShiftResistances[fire]!!
+		val fireResistances = stone.getElementalShiftResistances(fire)!!
 		for (name in arrayOf("NONE", "AIR", "EARTH", "DARK", "LIGHT", "ETHER", "FIG")) {
 			assertEquals(1f, fireResistances.elements.find { it.element.rawName == name }!!.modifier)
 		}

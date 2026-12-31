@@ -52,10 +52,10 @@ private fun determineEnemyMaxHealth(
 	monster: Monster, level: Int, bonusVitality: Int, statusEffects: Set<StatusEffect>
 ): Int {
 	if (monster.playerStatModifier == 0) {
-		return monster.baseStats[CombatStat.MaxHealth]!! + level * monster.hpPerLevel
+		return monster.getBaseStatValue(CombatStat.MaxHealth) + level * monster.hpPerLevel
 	} else {
-		var vitality = monster.baseStats[CombatStat.Vitality] ?: 0
-		var extra = monster.baseStats[CombatStat.MaxHealth] ?: 0
+		var vitality = monster.getBaseStatValue(CombatStat.Vitality)
+		var extra = monster.getBaseStatValue(CombatStat.MaxHealth)
 		vitality += bonusVitality
 		for (effect in statusEffects) {
 			vitality += effect.getModifier(CombatStat.Vitality)
@@ -69,10 +69,10 @@ private fun determineEnemyMaxMana(
 	monster: Monster, level: Int, bonusSpirit: Int, statusEffects: Set<StatusEffect>
 ): Int {
 	if (monster.playerStatModifier == 0) {
-		return monster.baseStats[CombatStat.MaxMana]!!
+		return monster.getBaseStatValue(CombatStat.MaxMana)
 	} else {
-		var spirit = monster.baseStats[CombatStat.Spirit] ?: 0
-		var extra = monster.baseStats[CombatStat.MaxMana] ?: 0
+		var spirit = monster.getBaseStatValue(CombatStat.Spirit)
+		var extra = monster.getBaseStatValue(CombatStat.MaxMana)
 		spirit += bonusSpirit
 		for (effect in statusEffects) {
 			spirit += effect.getModifier(CombatStat.Spirit)
@@ -717,7 +717,7 @@ class MonsterCombatantState(
 	override fun getWeapon(context: BattleUpdateContext) = equipment[0]
 
 	override fun getNatural(stat: CombatStat, context: BattleUpdateContext): Int {
-		var natural = monster.baseStats.getOrDefault(stat, 0)!!
+		var natural = monster.getBaseStatValue(stat)
 		if (stat == CombatStat.Attack && getWeapon(context) == null) {
 			natural += monster.unarmedAttackPower
 			if (monster.attackPerLevelDenominator != 0) {
@@ -729,7 +729,7 @@ class MonsterCombatantState(
 	}
 
 	override fun getStat(stat: CombatStat, context: BattleUpdateContext): Int {
-		var result = monster.baseStats.getOrDefault(stat, 0)
+		var result = monster.getBaseStatValue(stat)
 		result += statModifiers.getOrDefault(stat, 0)
 
 		if (stat == CombatStat.Attack) {
@@ -758,14 +758,14 @@ class MonsterCombatantState(
 
 	override fun getResistance(element: Element, context: BattleUpdateContext): Float {
 		var resistance = super.getResistance(element, context)
-		val shiftResistances = monster.elementalShiftResistances[this.element]
+		val shiftResistances = monster.getElementalShiftResistances(this.element)
 		resistance += shiftResistances?.get(element) ?: monster.resistances.get(element)
 		return resistance
 	}
 
 	override fun getResistance(effect: StatusEffect, context: BattleUpdateContext): Int {
 		var resistance = super.getResistance(effect, context)
-		val shiftResistances = monster.elementalShiftResistances[element]
+		val shiftResistances = monster.getElementalShiftResistances(element)
 		resistance += shiftResistances?.get(effect) ?: monster.resistances.get(effect)
 		return resistance
 	}

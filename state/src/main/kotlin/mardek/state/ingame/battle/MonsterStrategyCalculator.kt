@@ -52,7 +52,7 @@ class MonsterStrategyCalculator(
 				StrategyTarget.AllAllies -> BattleSkillTargetAllAllies()
 				else -> BattleSkillTargetSingle(chooseSingleTarget(entry, pool.criteria, "skill ${skill.name}"))
 			}
-			val nextElement = if (skill.changeElement) monster.elementalShiftResistances.keys.random() else null
+			val nextElement = if (skill.changeElement) monster.elementalShiftResistances.random().element else null
 			val oldMana = myState.currentMana
 			myState.currentMana -= skill.manaCost
 			myState.renderInfo.manaHistory.insert(oldMana, myState.currentMana, currentTime)

@@ -99,7 +99,7 @@ object TestMoveResultCalculator {
 			}
 			assertTrue(critCounter in 200 .. 400, "Expected $critCounter to be 300")
 
-			val monsterStrength = monster.baseStats[CombatStat.Strength]!!
+			val monsterStrength = monster.getBaseStatValue(CombatStat.Strength)
 			assertEquals(monsterStrength, battle.livingOpponents()[0].getStat(CombatStat.Strength, battleUpdateContext(campaign)))
 			battle.livingOpponents()[0].statModifiers[CombatStat.Strength] = 2 * monsterStrength
 

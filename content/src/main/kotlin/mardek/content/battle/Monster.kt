@@ -3,7 +3,6 @@ package mardek.content.battle
 import com.github.knokko.bitser.BitStruct
 import com.github.knokko.bitser.field.BitField
 import com.github.knokko.bitser.field.IntegerField
-import com.github.knokko.bitser.field.NestedFieldSetting
 import com.github.knokko.bitser.field.ReferenceField
 import com.github.knokko.bitser.field.ReferenceFieldTarget
 import com.github.knokko.bitser.field.StableReferenceFieldId
@@ -14,7 +13,6 @@ import mardek.content.skill.ActiveSkill
 import mardek.content.sprite.DirectionalSprites
 import mardek.content.sprite.ObjectSprites
 import java.io.Serializable
-import java.util.EnumMap
 import java.util.UUID
 
 /**
@@ -75,8 +73,7 @@ class Monster(
 	 * modifiers (or stat-increasing equipment), these will be their effective stats.
 	 */
 	@BitField(id = 6)
-	@IntegerField(expectUniform = false, digitSize = 2)
-	val baseStats: EnumMap<CombatStat, Int>,
+	val baseStats: ArrayList<StatModifier>,
 
 	/**
 	 * For almost all monsters, the `playerStatModifier` is 0, which means that the maximum HP/MP of the monster are
@@ -204,8 +201,7 @@ class Monster(
 	 * overridden by the mapped value.
 	 */
 	@BitField(id = 23)
-	@NestedFieldSetting(path = "k", fieldName = "SHIFT_RESISTANCES_KEY_PROPERTIES")
-	val elementalShiftResistances: HashMap<Element, Resistances>,
+	val elementalShiftResistances: ArrayList<ElementalShiftResistanceEntry>,
 
 	/**
 	 * When this monster hits a melee attack, the target may get these status effects.
@@ -318,10 +314,10 @@ class Monster(
 		className = "",
 		type = CreatureType(),
 		element = Element(),
-		baseStats = EnumMap(mapOf(
-			Pair(CombatStat.MaxHealth, 1),
-			Pair(CombatStat.MaxMana, 1),
-		)),
+		baseStats = arrayListOf(
+			StatModifier(CombatStat.MaxHealth, 1),
+			StatModifier(CombatStat.MaxMana, 1),
+		),
 		playerStatModifier = 0,
 		hpPerLevel = 0,
 		attackPerLevelNumerator = 0,
@@ -338,7 +334,7 @@ class Monster(
 		accessory1 = PotentialEquipment(),
 		accessory2 = PotentialEquipment(),
 		resistances = Resistances(),
-		elementalShiftResistances = HashMap(0),
+		elementalShiftResistances = ArrayList(0),
 		attackEffects = ArrayList(),
 		initialEffects = ArrayList(),
 		actions = ArrayList(),
@@ -353,11 +349,9 @@ class Monster(
 
 	override fun toString() = name
 
-	companion object {
+	fun getBaseStatValue(stat: CombatStat) = baseStats.filter { it.stat == stat }.sumOf { it.adder }
 
-		@Suppress("unused")
-		@JvmStatic
-		@ReferenceField(stable = false, label = "elements")
-		private val SHIFT_RESISTANCES_KEY_PROPERTIES = false
-	}
+	fun getElementalShiftResistances(element: Element) = elementalShiftResistances.find {
+		it.element === element
+	}?.resistances
 }

@@ -38,7 +38,6 @@ import mardek.importer.util.*
 import org.joml.Matrix3x2f
 import java.io.File
 import java.lang.Integer.parseInt
-import java.util.EnumMap
 import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
@@ -346,15 +345,17 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 	val elementName = parseFlashString(mdlMap["cElem"]!!, "monster element")!!
 
 	val hpPerLevel = parseInt(mdlMap["hpGrowth"]!!)
-	val baseStats = HashMap<CombatStat, Int>()
+	val baseStats = ArrayList<StatModifier>()
 	var unarmedAttack = 0
 	val rawBaseStats = parseActionScriptObject(mdlMap["baseStats"]!!)
 	for ((statName, statValue) in rawBaseStats) {
 		val stat = CombatStat.entries.find { it.flashName == statName }!!
-		baseStats[stat] = parseInt(statValue)
+		var intStatValue = parseInt(statValue)
 
 		// The vanilla hpGrowth starts at level 1, whereas my hpPerLevel starts at level 0
-		if (stat == CombatStat.MaxHealth) baseStats[stat] = baseStats[stat]!! - hpPerLevel
+		if (stat == CombatStat.MaxHealth) intStatValue -= hpPerLevel
+
+		baseStats.add(StatModifier(stat, intStatValue))
 	}
 
 	var playerStatModifier = 0
@@ -377,7 +378,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 		else CombatStat.entries.find { it.flashName == statName }!!
 
 		if (stat == CombatStat.Attack) unarmedAttack = parseInt(statValue)
-		else baseStats[stat] = parseInt(statValue)
+		else baseStats.add(StatModifier(stat, parseInt(statValue)))
 	}
 
 	var attackPerLevelNumerator = 0
@@ -505,21 +506,22 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 	}
 
 	val rawShiftResistances = propertiesCode.variableAssignments["ShiftResistances"]
-	val shiftResistances = HashMap<Element, Resistances>()
+	val shiftResistances = ArrayList<ElementalShiftResistanceEntry>()
 	if (rawShiftResistances != null) {
 		val myMap = parseActionScriptObject(rawShiftResistances)
 		for ((myRawElement, rawResistances) in myMap) {
 			val myElement = content.stats.elements.find { it.rawName == myRawElement }!!
-			shiftResistances[myElement] = Resistances()
+			val currentResistances = Resistances()
+			shiftResistances.add(ElementalShiftResistanceEntry(myElement, currentResistances))
 			val resistanceMap = parseActionScriptObject(rawResistances)
 			for ((rawResistedObject, rawPercentage) in resistanceMap) {
 				val percentage = parseInt(rawPercentage)
 				val resistedElement = content.stats.elements.find { it.rawName == rawResistedObject }
 				if (resistedElement != null) {
-					shiftResistances[myElement]!!.elements.add(ElementalResistance(resistedElement, percentage / 100f))
+					currentResistances.elements.add(ElementalResistance(resistedElement, percentage / 100f))
 				} else {
 					val resistedEffect = content.stats.statusEffects.find { it.abbreviation == rawResistedObject }!!
-					shiftResistances[myElement]!!.effects.add(EffectResistance(resistedEffect, percentage))
+					currentResistances.effects.add(EffectResistance(resistedEffect, percentage))
 				}
 			}
 		}
@@ -543,7 +545,7 @@ internal fun importMonsterStats(name: String, animations: CombatantAnimations, p
 		className = parseFlashString(mdlMap["Class"]!!, "monster class")!!,
 		type = content.stats.creatureTypes.find { it.name == typeName }!!,
 		element = content.stats.elements.find { it.rawName == elementName }!!,
-		baseStats = EnumMap(baseStats),
+		baseStats = baseStats,
 		playerStatModifier = playerStatModifier,
 		hpPerLevel = hpPerLevel,
 		attackPerLevelNumerator = attackPerLevelNumerator,

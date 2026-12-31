@@ -148,7 +148,6 @@ private fun renderPersonDetails(menuContext: MenuRenderContext, region: Rectangl
 				line, minDescriptionX, descriptionY, 0.02f * region.height, baseFont,
 				MardekTextStyles.Encyclopedia.DESCRIPTION, TextAlignment.LEFT,
 			)
-			@Suppress("AssignedValueIsNeverRead")
 			descriptionY += 0.035f * region.height
 		}
 
@@ -238,7 +237,6 @@ private fun renderPlaceDetails(menuContext: MenuRenderContext, region: Rectangle
 				line, minDescriptionX, descriptionY, 0.02f * region.height, baseFont,
 				MardekTextStyles.Encyclopedia.DESCRIPTION, TextAlignment.LEFT,
 			)
-			@Suppress("AssignedValueIsNeverRead")
 			descriptionY += 0.035f * region.height
 		}
 
@@ -302,7 +300,6 @@ private fun renderArtefactDetails(menuContext: MenuRenderContext, region: Rectan
 				line, minDescriptionX, descriptionY, 0.02f * region.height, baseFont,
 				MardekTextStyles.Encyclopedia.DESCRIPTION, TextAlignment.LEFT,
 			)
-			@Suppress("AssignedValueIsNeverRead")
 			descriptionY += 0.035f * region.height
 		}
 
@@ -358,7 +355,6 @@ private fun renderMonsterDetails(menuContext: MenuRenderContext, region: Rectang
 				line, minDescriptionX, descriptionY, 0.02f * region.height, baseFont,
 				MardekTextStyles.Encyclopedia.DESCRIPTION, TextAlignment.LEFT,
 			)
-			@Suppress("AssignedValueIsNeverRead")
 			descriptionY += 0.035f * region.height
 		}
 
@@ -386,18 +382,18 @@ private fun renderMonsterDetails(menuContext: MenuRenderContext, region: Rectang
 			Pair("Type", monster.type.name),
 			null,
 			Pair("HP", describeAmountPerLevel(
-				monster.baseStats[CombatStat.MaxHealth], monster.hpPerLevel, 1
+				monster.getBaseStatValue(CombatStat.MaxHealth), monster.hpPerLevel, 1
 			)),
 			Pair("ATK", describeAmountPerLevel(
-				if (monster.weapon.entries.any { it.item != null }) monster.baseStats[CombatStat.Attack]
+				if (monster.weapon.entries.any { it.item != null }) monster.getBaseStatValue(CombatStat.Attack)
 				else monster.unarmedAttackPower,
 				monster.attackPerLevelNumerator,
 				monster.attackPerLevelDenominator,
 			)),
-			Pair("STR", monster.baseStats[CombatStat.Strength]?.toString() ?: "0"),
-			Pair("VIT", monster.baseStats[CombatStat.Vitality]?.toString() ?: "0"),
-			Pair("SPR", monster.baseStats[CombatStat.Spirit]?.toString() ?: "0"),
-			Pair("AGL", monster.baseStats[CombatStat.Agility]?.toString() ?: "0"),
+			Pair("STR", monster.getBaseStatValue(CombatStat.Strength).toString()),
+			Pair("VIT", monster.getBaseStatValue(CombatStat.Vitality).toString()),
+			Pair("SPR", monster.getBaseStatValue(CombatStat.Spirit).toString()),
+			Pair("AGL", monster.getBaseStatValue(CombatStat.Agility).toString()),
 			null,
 			// Dividing by 2 is needed to match the vanilla EXP.
 			// - In vanilla, the EXP gained is 2 * monster.EXP * ...
@@ -407,10 +403,10 @@ private fun renderMonsterDetails(menuContext: MenuRenderContext, region: Rectang
 
 		val propertyPairs2 = arrayOf(
 			null, null, null, null, null,
-			Pair("MP", monster.baseStats[CombatStat.MaxMana]?.toString() ?: "0"),
-			Pair("DEF", monster.baseStats[CombatStat.MeleeDefense]?.toString() ?: "0"),
-			Pair("MDEF", monster.baseStats[CombatStat.RangedDefense]?.toString() ?: "0"),
-			Pair("EVA", monster.baseStats[CombatStat.Evasion]?.let { "$it%" } ?: "0%"),
+			Pair("MP", monster.getBaseStatValue(CombatStat.MaxMana).toString()),
+			Pair("DEF", monster.getBaseStatValue(CombatStat.MeleeDefense).toString()),
+			Pair("MDEF", monster.getBaseStatValue(CombatStat.RangedDefense).toString()),
+			Pair("EVA", monster.getBaseStatValue(CombatStat.Evasion).let { "$it%" }),
 		)
 
 		fun renderPropertyPairs(propertyPairs: Array<Pair<String, String>?>, valueX: Float) {
@@ -727,7 +723,7 @@ private fun renderOutside(tab: EncyclopediaTab, menuContext: MenuRenderContext, 
 			),
 			Section(
 				"Places",
-				"All the places you've visisted in your travels are listed here.",
+				"All the places you've visited in your travels are listed here.",
 				context.content.ui.encyclopediaPlaces,
 			),
 			Section(
