@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -228,7 +228,10 @@ abstract class ReferenceCollectionOverview<T>(
 				}
 			}
 			Column(modifier = Modifier.width(100.dp).align(alignment = Alignment.CenterVertically)) {
-				Button(onClick = { collection.removeReference(controllerID) }) {
+				IconButton(
+					onClick = { collection.removeReference(controllerID) },
+					colors = StructListOverview.DELETE_ICON_COLOR,
+				) {
 					Icon(painterResource(Res.drawable.trash), contentDescription = "Delete element")
 				}
 			}

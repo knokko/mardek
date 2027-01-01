@@ -17,6 +17,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,14 +33,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import com.github.knokko.bitser.IntegerBitser
 import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
+import com.github.knokko.bitser.connection.BitStructListOperation
 import kotlinx.coroutines.launch
 import mardek.editor.client.component.tracking.ChildStructList
+import mardek.editor.client.component.tracking.InlineStructsSaveButton
 import mardek.editor.client.component.tracking.TrackNestedStructListElements
 import mardek.editor.client.component.tracking.TrackStruct
+import mardek.editor_client.shared.generated.resources.Res
+import mardek.editor_client.shared.generated.resources.trash
+import org.jetbrains.compose.resources.painterResource
 
 abstract class StructListOverview<T>(
 	protected val list: BitClientStructList<T>
@@ -47,6 +56,29 @@ abstract class StructListOverview<T>(
 	protected val rightButtons = mutableListOf<RightButton>()
 	protected val bottomButtons = mutableListOf<BottomButton>()
 	private lateinit var lazyListState: LazyListState
+
+	protected fun addDeleteButton(operation: BitStructListOperation<T>) {
+		rightButtons.add(RightButton(Modifier) { element ->
+			IconButton(
+				colors = DELETE_ICON_COLOR,
+				onClick = {
+					list.executeOperation(operation) {
+						IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
+							element.controllerID, 0, Long.MAX_VALUE, it
+						)
+					}
+				}
+			) {
+				Icon(painterResource(Res.drawable.trash), contentDescription = "Delete")
+			}
+		})
+	}
+
+	protected fun addSaveButton() {
+		rightButtons.add(RightButton(Modifier) { element ->
+			InlineStructsSaveButton(arrayOf(element))
+		})
+	}
 
 	@Composable
 	fun Compose() {
@@ -158,5 +190,12 @@ abstract class StructListOverview<T>(
 
 			ChildStructList(mutateScope, parent, null, fieldName, view) { list = it }
 		}
+
+		val DELETE_ICON_COLOR = IconButtonColors(
+			containerColor = Color(200, 100, 100),
+			contentColor = Color.White,
+			disabledContainerColor = Color.Transparent,
+			disabledContentColor = Color.Gray,
+		)
 	}
 }

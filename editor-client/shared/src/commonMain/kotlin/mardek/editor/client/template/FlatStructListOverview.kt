@@ -12,14 +12,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -33,16 +33,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import com.github.knokko.bitser.IntegerBitser
 import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitClientStruct
 import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
+import com.github.knokko.bitser.connection.BitStructListOperation
 import kotlinx.coroutines.launch
 import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.tracking.ChildStructList
 import mardek.editor.client.component.tracking.TrackFlatStructListElements
 import mardek.editor_client.shared.generated.resources.Res
 import mardek.editor_client.shared.generated.resources.edit_24px
+import mardek.editor_client.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 
 abstract class FlatStructListOverview<T>(
@@ -57,13 +60,32 @@ abstract class FlatStructListOverview<T>(
 
 	private lateinit var lazyListState: LazyListState
 
+	protected fun addDeleteButton(operation: BitStructListOperation<T>) {
+		rightButtons.add(RightButton(Modifier) { _, controllerID ->
+			IconButton(
+				colors = StructListOverview.DELETE_ICON_COLOR,
+				onClick = {
+					list.executeOperation(operation) {
+						IntegerBitser.encodeVariableIntegerUsingTerminatorBits(
+							controllerID, 0, Long.MAX_VALUE, it
+						)
+					}
+				}
+			) {
+				Icon(painterResource(Res.drawable.trash), contentDescription = "Delete")
+			}
+		})
+	}
+
 	@Composable
 	fun Compose() {
 		for (editScreen in editScreens) {
 			if (editScreen.Init()) {
-				rightButtons.add(0, RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
-					Button(onClick = { editScreen.controllerToEdit.value = controllerID }) {
-						// TODO BITSER Try IconButton
+				rightButtons.add(0, RightButton(Modifier) { _, controllerID ->
+					IconButton(
+						colors = IconButtonDefaults.filledIconButtonColors(),
+						onClick = { editScreen.controllerToEdit.value = controllerID }
+					) {
 						Icon(painterResource(Res.drawable.edit_24px), contentDescription = "Edit")
 					}
 				})

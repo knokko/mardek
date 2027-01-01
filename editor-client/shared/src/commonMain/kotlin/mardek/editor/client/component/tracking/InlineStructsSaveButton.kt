@@ -1,7 +1,8 @@
 package mardek.editor.client.component.tracking
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
@@ -19,10 +20,12 @@ fun InlineStructsSaveButton(structs: Array<BitClientStruct?>) {
 	val properStructs = structs.filterNotNull()
 	val canSave = properStructs.map { remember { mutableStateOf(false) } }
 
-	Button(onClick = {
-		properStructs.forEach { it.save() }
-	}, enabled = canSave.any { it.value }) {
-		Icon(painterResource(Res.drawable.save_24px), contentDescription = null)
+	IconButton(
+		colors = IconButtonDefaults.filledIconButtonColors(),
+		onClick = { properStructs.forEach { it.save() } },
+		enabled = canSave.any { it.value },
+	) {
+		Icon(painterResource(Res.drawable.save_24px), contentDescription = "Save")
 	}
 
 	for ((index, bitStruct) in properStructs.withIndex()) {
