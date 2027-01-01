@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,26 +35,41 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.github.knokko.bitser.connection.BitClientStructList
 import com.github.knokko.bitser.connection.BitClientStruct
+import com.github.knokko.bitser.connection.BitStructConnectionView
 import com.github.knokko.bitser.connection.BitStructListConnectionView
 import kotlinx.coroutines.launch
+import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.tracking.ChildStructList
 import mardek.editor.client.component.tracking.TrackFlatStructListElements
+import mardek.editor_client.shared.generated.resources.Res
+import mardek.editor_client.shared.generated.resources.edit_24px
+import org.jetbrains.compose.resources.painterResource
 
 abstract class FlatStructListOverview<T>(
-	protected val list: BitClientStructList<T>
+	protected val list: BitClientStructList<T>,
+	protected val context: EditorClientContext,
 ) {
 
 	protected val columns = mutableListOf<Column<T>>()
 	protected val rightButtons = mutableListOf<RightButton<T>>()
 	protected val bottomButtons = mutableListOf<BottomButton>()
+	protected val editScreens = mutableListOf<EditScreen>()
+
 	private lateinit var lazyListState: LazyListState
 
 	@Composable
-	protected open fun initializeState() {}
-
-	@Composable
 	fun Compose() {
-		initializeState()
+		for (editScreen in editScreens) {
+			if (editScreen.Init()) {
+				rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
+					Button(onClick = { editScreen.controllerToEdit.value = controllerID }) {
+						// TODO BITSER Try IconButton
+						Icon(painterResource(Res.drawable.edit_24px), contentDescription = "Edit")
+					}
+				})
+			}
+		}
+
 		lazyListState = rememberLazyListState()
 
 		val mutateScope = rememberCoroutineScope()
@@ -76,7 +95,13 @@ abstract class FlatStructListOverview<T>(
 	}
 
 	@Composable
-	protected open fun RenderListOrChildScreen(elements: Array<T>, controllerIDs: LongArray) {
+	protected fun RenderListOrChildScreen(elements: Array<T>, controllerIDs: LongArray) {
+		for (screen in editScreens) {
+			val controllerToEdit = screen.controllerToEdit.value ?: continue
+			val element = list.createConnectionToElement(controllerToEdit, screen.view)
+			screen.renderContent(element, context) { screen.controllerToEdit.value = null }
+			return
+		}
 		RenderList(elements, controllerIDs)
 	}
 
@@ -143,6 +168,20 @@ abstract class FlatStructListOverview<T>(
 		val modifier: Modifier,
 		val content: @Composable ColumnScope.(element: T, controllerID: Long) -> Unit
 	)
+
+	class EditScreen(
+		val view: BitStructConnectionView,
+		val renderContent: @Composable (BitClientStruct, EditorClientContext, goBack: () -> Unit) -> Unit,
+	) {
+		lateinit var controllerToEdit: MutableState<Long?>
+
+		@Composable
+		fun Init(): Boolean {
+			if (this::controllerToEdit.isInitialized) return false
+			controllerToEdit = remember { mutableStateOf(null) }
+			return true
+		}
+	}
 
 	typealias BottomButton = @Composable RowScope.() -> Unit
 

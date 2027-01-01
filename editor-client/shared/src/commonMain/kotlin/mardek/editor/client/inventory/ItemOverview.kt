@@ -4,12 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStructList
@@ -19,16 +14,11 @@ import mardek.editor.client.component.info.BitserText
 import mardek.editor.client.component.sprite.ShowKimSprite
 import mardek.editor.client.template.FlatStructListOverview
 import mardek.editor.view.inventory.ItemView
-import mardek.editor_client.shared.generated.resources.Res
-import mardek.editor_client.shared.generated.resources.edit_24px
-import org.jetbrains.compose.resources.painterResource
 
 class ItemOverview(
 	list: BitClientStructList<Item>,
-	private val context: EditorClientContext,
-) : FlatStructListOverview<Item>(list) {
-
-	private lateinit var itemControllerToEdit: MutableState<Long?>
+	context: EditorClientContext,
+) : FlatStructListOverview<Item>(list, context) {
 
 	init {
 		columns.add(Column(
@@ -54,41 +44,25 @@ class ItemOverview(
 			modifier = Modifier.width(100.dp),
 		) { item, _ -> BitserText(item.cost.toString()) })
 
-		rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
-			Button(onClick = { itemControllerToEdit.value = controllerID }) {
-				Icon(painterResource(Res.drawable.edit_24px), contentDescription = "Edit")
-			}
-		})
+		editScreens.add(EditScreen(ItemView.fullItem, ::EditItemComponent))
 
 		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ItemView.operationAddSimpleItem) {} }) { Text("Add simple item") }
+		}
+		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ItemView.operationAddWeapon) {} }) { Text("Add weapon") }
+		}
+		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ItemView.operationAddArmor) {} }) { Text("Add armor") }
+		}
+		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ItemView.operationAddGem) {} }) { Text("Add gem") }
+		}
+		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ItemView.operationAddPotion) {} }) { Text("Add potion") }
+		}
+		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ItemView.operationAddGrenade) {} }) { Text("Add grenade") }
 		}
-	}
-
-	@Composable
-	override fun initializeState() {
-		super.initializeState()
-		itemControllerToEdit = remember { mutableStateOf(null) }
-	}
-
-	@Composable
-	override fun RenderListOrChildScreen(elements: Array<Item>, controllerIDs: LongArray) {
-		val controllerToEdit = this.itemControllerToEdit.value
-		if (controllerToEdit == null) {
-			super.RenderListOrChildScreen(elements, controllerIDs)
-		} else {
-			RenderEditScreen(controllerToEdit)
-		}
-	}
-
-	@Composable
-	private fun RenderEditScreen(controllerToEdit: Long) {
-		val item = list.createConnectionToElement(controllerToEdit, ItemView.fullItem)
-		EditItemComponent(item, context) { itemControllerToEdit.value = null }
 	}
 }
