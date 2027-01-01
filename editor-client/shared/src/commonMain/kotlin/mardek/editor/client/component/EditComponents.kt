@@ -46,6 +46,8 @@ import mardek.editor.client.component.sprite.BitserKimSpriteEdit
 import mardek.editor.client.component.input.BitserTextField
 import mardek.editor.client.component.tracking.ChildStruct
 import mardek.editor.client.component.tracking.InlineStructsSaveButton
+import mardek.editor.client.template.FlatStructListOverview
+import mardek.editor.client.template.InlineFlatStructListOverview
 import mardek.editor.client.template.InlineStructListOverview
 import mardek.editor.client.template.ReferenceCollectionOverview
 import mardek.editor.client.template.StructListOverview
@@ -198,6 +200,17 @@ object EditComponents {
 		Row { Text("$label: ", fontSize = 1.05.em) }
 		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
 			StructListOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
+		}
+	}
+
+	@Composable
+	fun <T> InlineFlatStructList(
+		structInstance: BitClientStruct, fieldName: String, label: String, width: Dp,
+		view: BitStructListConnectionView<T>, constructor: (list: BitClientStructList<T>) -> InlineFlatStructListOverview<T>
+	) {
+		Row { Text("$label: ", fontSize = 1.05.em) }
+		Row(modifier = Modifier.padding(start = 30.dp).border(2.dp, Color.Gray).width(width)) {
+			FlatStructListOverview.ComposeFromParent(structInstance, fieldName, view, constructor)
 		}
 	}
 

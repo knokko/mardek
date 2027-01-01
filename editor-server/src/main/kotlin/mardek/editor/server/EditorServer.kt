@@ -2,6 +2,7 @@ package mardek.editor.server
 
 import com.github.knokko.bitser.connection.BitServerOperationRegistry
 import com.github.knokko.bitser.kwik.BikServer
+import mardek.content.particle.ParticleEmitter
 import mardek.content.stats.CreatureTypeBonus
 import mardek.content.stats.EffectResistance
 import mardek.content.stats.ElementalDamageBonus
@@ -132,6 +133,7 @@ fun main(args: Array<String>) {
 	operationRegistry.implement(ParticleView.operationAdd, ::OperationCreateParticle)
 	operationRegistry.implement(ParticleView.operationToggleInheritance, ::OperationToggleParticleInheritance)
 	operationRegistry.implement(ParticleEmitterView.operationAdd, ::OperationCreateParticleEmitter)
+	operationRegistry.implement(ParticleEmitterView.operationRemove) { OperationRemoveElement<ParticleEmitter>() }
 	operationRegistry.implement(ParticleEmitterView.operationMakeLinear, ::OperationMakeParticleEmitterLinear)
 	operationRegistry.implement(ParticleEmitterView.operationMakeRadial, ::OperationMakeParticleEmitterRadial)
 

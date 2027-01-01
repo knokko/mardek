@@ -49,6 +49,7 @@ object ParticleEmitterView {
 
 	val list: BitStructListConnectionView<ParticleEmitter>
 	val operationAdd: BitStructListOperation<ParticleEmitter>
+	val operationRemove: BitStructListOperation<ParticleEmitter>
 	val operationMakeLinear: BitStructOperation
 	val operationMakeRadial: BitStructOperation
 
@@ -107,6 +108,7 @@ object ParticleEmitterView {
 		list = BitStructListConnectionView<ParticleEmitter>(1, flat)
 		list.addElementsView(emitter)
 		operationAdd = list.addOperation()
+		operationRemove = list.addOperation()
 		list.finishRegistration()
 	}
 }

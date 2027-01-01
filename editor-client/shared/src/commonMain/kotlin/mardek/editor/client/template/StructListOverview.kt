@@ -49,11 +49,7 @@ abstract class StructListOverview<T>(
 	private lateinit var lazyListState: LazyListState
 
 	@Composable
-	protected open fun initializeState() {}
-
-	@Composable
 	fun Compose() {
-		initializeState()
 		lazyListState = rememberLazyListState()
 		val mutateScope = rememberCoroutineScope()
 		val controllerIDs = remember { mutableStateListOf<Long>() }
@@ -62,7 +58,7 @@ abstract class StructListOverview<T>(
 		if (isLoading) {
 			Text("Loading...")
 		} else {
-			RenderListOrChildScreen(controllerIDs)
+			RenderList(controllerIDs)
 		}
 
 		TrackNestedStructListElements(list) {
@@ -72,11 +68,6 @@ abstract class StructListOverview<T>(
 				isLoading = false
 			}
 		}
-	}
-
-	@Composable
-	protected open fun RenderListOrChildScreen(controllerIDs: List<Long>) {
-		RenderList(controllerIDs)
 	}
 
 	@Composable

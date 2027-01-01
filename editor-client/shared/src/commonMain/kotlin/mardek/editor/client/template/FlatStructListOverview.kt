@@ -61,7 +61,7 @@ abstract class FlatStructListOverview<T>(
 	fun Compose() {
 		for (editScreen in editScreens) {
 			if (editScreen.Init()) {
-				rightButtons.add(RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
+				rightButtons.add(0, RightButton(modifier = Modifier.width(100.dp)) { _, controllerID ->
 					Button(onClick = { editScreen.controllerToEdit.value = controllerID }) {
 						// TODO BITSER Try IconButton
 						Icon(painterResource(Res.drawable.edit_24px), contentDescription = "Edit")
@@ -95,7 +95,7 @@ abstract class FlatStructListOverview<T>(
 	}
 
 	@Composable
-	protected fun RenderListOrChildScreen(elements: Array<T>, controllerIDs: LongArray) {
+	protected open fun RenderListOrChildScreen(elements: Array<T>, controllerIDs: LongArray) {
 		for (screen in editScreens) {
 			val controllerToEdit = screen.controllerToEdit.value ?: continue
 			val element = list.createConnectionToElement(controllerToEdit, screen.view)
@@ -106,7 +106,7 @@ abstract class FlatStructListOverview<T>(
 	}
 
 	@Composable
-	private fun RenderList(elements: Array<T>, controllerIDs: LongArray) {
+	protected open fun RenderList(elements: Array<T>, controllerIDs: LongArray) {
 		val scrollState = rememberScrollState()
 
 		Column(modifier = Modifier.fillMaxSize()) {
@@ -143,16 +143,21 @@ abstract class FlatStructListOverview<T>(
 	@Composable
 	private fun RenderOuterRow(element: T, controllerID: Long, scrollState: ScrollState) {
 		Row(modifier = Modifier.horizontalScroll(scrollState)) {
-			Row {
-				for (column in columns) {
-					Column(modifier = column.modifier.align(alignment = Alignment.CenterVertically)) {
-						column.content(this, element, controllerID)
-					}
+			RenderInnerRow(element, controllerID)
+		}
+	}
+
+	@Composable
+	protected fun RenderInnerRow(element: T, controllerID: Long) {
+		Row {
+			for (column in columns) {
+				Column(modifier = column.modifier.align(alignment = Alignment.CenterVertically)) {
+					column.content(this, element, controllerID)
 				}
-				for (button in rightButtons) {
-					Column(modifier = button.modifier.align(alignment = Alignment.CenterVertically)) {
-						button.content(this, element, controllerID)
-					}
+			}
+			for (button in rightButtons) {
+				Column(modifier = button.modifier.align(alignment = Alignment.CenterVertically)) {
+					button.content(this, element, controllerID)
 				}
 			}
 		}
