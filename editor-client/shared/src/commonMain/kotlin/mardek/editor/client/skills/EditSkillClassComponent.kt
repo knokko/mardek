@@ -6,65 +6,39 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.knokko.bitser.connection.BitClientStruct
-import kotlinx.coroutines.launch
 import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.EditComponents
 import mardek.editor.client.component.tracking.DedicatedStructsSaveButtons
 import mardek.editor.client.component.tracking.TrackStruct
-import mardek.editor.client.template.FlatStructListOverview
 import mardek.editor.view.skills.ActiveSkillView
 
 @Composable
 fun EditSkillClassComponent(skillClass: BitClientStruct, context: EditorClientContext, goBack: () -> Unit) {
 	val scrollState = rememberScrollState()
-	val mutateScope = rememberCoroutineScope()
 
-	var showActions by remember { mutableStateOf(false) }
-	var canSave by remember { mutableStateOf(false) }
-
-	if (showActions) {
-		FlatStructListOverview.ComposeFromParent(
-			skillClass, "actions", ActiveSkillView.mainList
-		) { ActiveSkillOverview(it, context) { showActions = false } }
-	} else {
-		Column(modifier = Modifier.fillMaxHeight()) {
-			Box(modifier = Modifier.weight(1f)) {
-				Column(modifier = Modifier.fillMaxHeight().verticalScroll(scrollState)) {
-					EditComponents.HeaderRow("Edit skill class")
-					EditComponents.TextFieldRow(skillClass, "name", "Name", 150.dp)
-					EditComponents.TextAreaRows(
-						skillClass, "description",
-						"Description", 900.dp, 100.dp,
-					)
-					EditComponents.KimSpriteRow(skillClass, "icon", "Icon")
-					Row {
-						Button(
-							onClick = { showActions = true },
-							enabled = !canSave,
-						) { Text("Active skills...") }
-					}
-				}
+	Column(modifier = Modifier.fillMaxHeight()) {
+		Box(modifier = Modifier.weight(1f)) {
+			Column(modifier = Modifier.fillMaxHeight().verticalScroll(scrollState)) {
+				EditComponents.HeaderRow("Edit skill class")
+				EditComponents.TextFieldRow(skillClass, "name", "Name", 150.dp)
+				EditComponents.TextAreaRows(
+					skillClass, "description",
+					"Description", 900.dp, 100.dp,
+				)
+				EditComponents.KimSpriteRow(skillClass, "icon", "Icon")
+				EditComponents.InlineFlatStructList(
+					skillClass, "actions", "Actions",
+					400.dp, ActiveSkillView.mainList,
+				) { ActiveSkillList(it, context) }
 			}
-
-			Row { DedicatedStructsSaveButtons(arrayOf(skillClass), goBack) }
 		}
+
+		Row { DedicatedStructsSaveButtons(arrayOf(skillClass), goBack) }
 	}
 
 	TrackStruct(skillClass)
-	DisposableEffect(skillClass) {
-		val subscription = skillClass.subscribeCanSave { mutateScope.launch { canSave = it } }
-		onDispose { skillClass.cancelSubscription(subscription) }
-	}
 }

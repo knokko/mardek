@@ -17,14 +17,13 @@ import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.info.BitserBoolean
 import mardek.editor.client.component.info.BitserText
 import mardek.editor.client.component.tracking.TrackNestedStructListElements
-import mardek.editor.client.template.FlatStructListOverview
+import mardek.editor.client.template.InlineFlatStructListOverview
 import mardek.editor.view.inventory.EquipmentSlotView
 
-class EquipmentSlotOverview(
+class EquipmentSlotList(
 	list: BitClientStructList<EquipmentSlot>,
 	context: EditorClientContext,
-	private val goBack: () -> Unit,
-) : FlatStructListOverview<EquipmentSlot>(list, context) {
+) : InlineFlatStructListOverview<EquipmentSlot>(list, context) {
 
 	init {
 		columns.add(Column(
@@ -38,9 +37,6 @@ class EquipmentSlotOverview(
 
 		editScreens.add(EditScreen(EquipmentSlotView.full, ::EditEquipmentSlotComponent))
 
-		bottomButtons.add {
-			Button(onClick = goBack) { Text("Back") }
-		}
 		bottomButtons.add {
 			val mutateScope = rememberCoroutineScope()
 			var controllerIDs by remember { mutableStateOf<LongArray?>(null) }

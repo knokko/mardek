@@ -12,14 +12,13 @@ import mardek.content.skill.ActiveSkill
 import mardek.editor.client.EditorClientContext
 import mardek.editor.client.component.info.BitserText
 import mardek.editor.client.component.sprite.ShowBcSprite
-import mardek.editor.client.template.FlatStructListOverview
+import mardek.editor.client.template.InlineFlatStructListOverview
 import mardek.editor.view.skills.ActiveSkillView
 
-class ActiveSkillOverview(
+class ActiveSkillList(
 	list: BitClientStructList<ActiveSkill>,
 	context: EditorClientContext,
-	private val goBack: () -> Unit,
-) : FlatStructListOverview<ActiveSkill>(list, context) {
+) : InlineFlatStructListOverview<ActiveSkill>(list, context) {
 
 	init {
 		columns.add(Column(
@@ -38,9 +37,6 @@ class ActiveSkillOverview(
 
 		editScreens.add(EditScreen(ActiveSkillView.full, ::EditActiveSkillComponent))
 
-		bottomButtons.add {
-			Button(onClick = goBack) { Text("Back") }
-		}
 		bottomButtons.add {
 			Button(onClick = { list.executeOperation(ActiveSkillView.operationAdd) {} }) { Text("Add active skill") }
 		}
